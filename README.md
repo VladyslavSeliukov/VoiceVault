@@ -7,16 +7,16 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
 
 ## 🛠 Tech Stack
 
-* **Backend**: Python 3.12, FastAPI, Pydantic v2
-* **Database**: PostgreSQL 16 (Async SQLAlchemy 2.0 + raw SQL via psycopg3 for
-  performance-critical queries)
-* **Vector Search**: Qdrant
-* **Caching & Idempotency**: Redis 8
-* **Message Broker**: RabbitMQ (DLX, Manual ACKs)
-* **Background Jobs**: Taskiq (taskiq-aio-pika)
-* **Infra & DevOps**: Docker Compose, GitHub Actions (CI/CD)
-* **Observability**: Prometheus, Grafana
-* **AI / ML**: whisper.cpp (Local STT), Qwen 3.5 (Local LLM), Qdrant (Embeddings)
+* **Backend:** Python 3.12, aiogram 3.x, Pydantic v2
+* **Database:** PostgreSQL 16 (Async SQLAlchemy 2.0 + asyncpg)
+* **Vector Search:** Qdrant
+* **Caching & Idempotency:** Redis 8
+* **Message Broker:** RabbitMQ (DLX, Manual ACKs)
+* **Background Jobs:** Taskiq (taskiq-aio-pika)
+* **Infra & DevOps:** Docker Compose, GitHub Actions (CI/CD)
+* **Observability:** Prometheus, Grafana
+* **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
+  Embeddings)
 
 ---
 
