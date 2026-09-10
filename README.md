@@ -262,5 +262,5 @@ docker compose exec backend alembic upgrade head
 
 **Vladyslav Seliukov** - Python Backend & AI Infrastructure Engineer
 
-* LinkedIn Profile
+* [LinkedIn Profile](https://www.linkedin.com/in/vladyslav-seliukov/)
 * seliukovvladyslav@gmail.com
