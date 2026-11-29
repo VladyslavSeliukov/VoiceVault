@@ -114,6 +114,12 @@ class WorkerMetrics:
         ["task_name", "status"],
     )
 
+    TASKS_DEAD_LETTERED = Counter(
+        "worker_tasks_dead_lettered_total",
+        "Total number of tasks routed to the dead-letter queue after final failure",
+        ["task_name"],
+    )
+
     QUEUE_DEPTH = Gauge(
         "worker_queue_depth",
         "Current number of pending tasks in the broker queue",
