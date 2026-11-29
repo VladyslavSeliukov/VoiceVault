@@ -51,7 +51,8 @@ services:
   worker:
     build: .
     container_name: worker
-    command: taskiq worker worker:broker --workers 1
+    command: taskiq worker worker:broker --workers 1 --ack-type when_saved
+    stop_grace_period: 180s
     env_file: .env
     volumes:
       - obsidian_vault:${OBSIDIAN_DIR}
