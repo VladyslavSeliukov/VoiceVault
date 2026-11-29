@@ -1,19 +1,19 @@
 # 🎙️ VoiceVault: AI-Native Note Taker
 
-An event-driven backend that turns voice into structured knowledge and solving Message
-Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
+An event-driven backend that turns voice into structured knowledge, built around message
+delivery reliability, multi-store consistency, and semantic retrieval.
 
 ---
 
 ## 🛠 Tech Stack
 
 * **Backend:** Python 3.12, aiogram 3.x, Pydantic v2
-* **Database:** PostgreSQL 16 (Async SQLAlchemy 2.0 + asyncpg)
+* **Database:** PostgreSQL 16 (Async SQLAlchemy 2.0 + psycopg 3, Alembic)
 * **Vector Search:** Qdrant
 * **Caching & Idempotency:** Redis 8
-* **Message Broker:** RabbitMQ (DLX, Manual ACKs)
+* **Message Broker:** RabbitMQ 4 (quorum queues, Dead Letter Queue)
 * **Background Jobs:** Taskiq (taskiq-aio-pika)
-* **Infra & DevOps:** Docker Compose, GitHub Actions (CI/CD)
+* **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
 * **Observability:** Prometheus, Grafana
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
   Embeddings)
@@ -26,19 +26,30 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
 
 * **Problem**: RabbitMQ guarantees at-least-once delivery, meaning a worker crash
   mid-processing causes message redelivery - risking duplicate note creation on retry.
-* **Solution**: Manual ACKs sent only after the note is fully committed to disk and
-  Postgres. Combined with Redis-based idempotency keys hashed per audio batch,
-  redelivered messages are detected and skipped before reprocessing.
+* **Solution**: Heavy work runs in a separate Taskiq worker, and a message is
+  acknowledged only after the task function finishes (explicit `--ack-type when_saved`),
+  so a crash before completion makes RabbitMQ redeliver it. Redis idempotency keys
+  (`SET NX`, keyed by the Telegram `file_id` for STT and by a hash of the combined
+  transcript for LLM) skip duplicate deliveries. The worker has a 180 s stop grace
+  period, so a redeploy lets in-flight tasks finish.
+* **Known gap**: The idempotency key is set before the work starts and is released only
+  on handled errors. If the worker process dies mid-task, the redelivered message is
+  treated as a duplicate and dropped, so crash recovery is currently at-most-once.
+  Tracked in Phase 14.14.
 
-### 2. Multi-Store Consistency (Postgres ↔ Qdrant)
+### 2. Multi-Store Consistency (Obsidian ↔ Postgres ↔ Qdrant)
 
-* **Problem**: Note metadata and its vector embedding live in two separate stores with
-  no
-  shared transaction - a crash between writes leaves a note searchable in Obsidian but
-  invisible to RAG, or vice versa.
-* **Solution**: Vectorization is a separate downstream task, only enqueued after the
-  Postgres write is confirmed committed - never speculative. A reconciliation job
-  periodically scans for metadata with no matching vector and re-enqueues it.
+* **Problem**: Notes live as Markdown files in the Obsidian vault and their embeddings
+  live in Qdrant, with no shared transaction - a crash between writes leaves a note
+  visible in Obsidian but invisible to RAG.
+* **Solution**: The vault is the source of truth. A scheduled reconciliation task scans
+  `Processed/` and compares each file's modification time with a `notes_index` ledger in
+  Postgres; new or changed files are embedded and upserted into Qdrant before the ledger
+  is updated. Point IDs are a deterministic UUID5 of the file path, so re-indexing
+  overwrites instead of duplicating, and a crash between the two writes only causes a
+  re-index on the next run. Indexing is also triggered right after a note is saved.
+* **Known gap**: Deleting a note from the vault does not remove its vector from Qdrant.
+  Tracked in Phase 14.25.
 
 ### 3. Debounce Buffering (Fragmented Thought Capture)
 
@@ -47,26 +58,34 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
   in isolation fragments a single train of thought into disconnected notes.
 * **Solution**: Incoming voice messages are buffered in Redis under a rolling
   silence-timer.
-  New messages within the window extend the same session; only on timeout is the full
-  batch dispatched as one unit.
+  New messages within the window extend the same session; the full batch is dispatched
+  as one unit on timeout (checked every minute) or on manual flush.
 
-### 4. Failure Isolation (Dead Letter Exchange)
+### 4. Failure Isolation (Dead Letter Queue)
 
-* **Problem**: Transient failures (LLM timeout, Whisper OOM) and permanent failures (
-  malformed payload) need fundamentally different handling - blind infinite retries
-  waste resources on unrecoverable tasks.
-* **Solution**: A dedicated domain exception hierarchy distinguishes retryable from
-  non-retryable failures. Non-recoverable tasks are routed to a Dead Letter Exchange for
-  inspection instead of retrying indefinitely.
+* **Problem**: Transient failures (LLM timeout, Whisper server errors) must not silently
+  lose a note, and a failing task must neither retry forever nor vanish without a trace.
+* **Solution**: STT and LLM tasks are retried up to 3 times by `SimpleRetryMiddleware`.
+  Taskiq acknowledges a failed task just like a successful one, so RabbitMQ would never
+  dead-letter it on its own; a custom `DeadLetterMiddleware` publishes the final failed
+  attempt to a quorum dead-letter queue (`taskiq.dead_letter`) with the exception type
+  and message in headers and counts it in `worker_tasks_dead_lettered_total`. Repeated
+  worker crashes are capped by `x-delivery-limit: 3`, after which RabbitMQ dead-letters
+  the message itself.
+* **Known gap**: All exceptions are retried the same way. Splitting them into retryable
+  and permanent failures is tracked in Phase 14.10.
 
 ### 5. Non-Blocking UI Under Load
 
-* **Problem**: Long-running AI processing (transcription, LLM analysis) directly inside
-  a
-  Telegram handler blocks the bot's event loop, freezing responses for all users.
-* **Solution**: Handlers only enqueue work; a Redis pub-sub layer decouples background
-  workers from the Telegram UI, pushing status updates back to the user asynchronously
-  as processing completes.
+* **Problem**: Transcription and note structuring can take minutes; running them inside
+  a Telegram handler ties every request to the bot process, with no retries and no
+  recovery if the bot restarts.
+* **Solution**: The voice handler only downloads the audio and enqueues a task. Workers
+  publish status updates to Redis pub/sub, and a listener in the bot process relays them
+  to Telegram. aiogram processes each update in its own asyncio task, so one slow
+  request does not block other users.
+* **Known gap**: `/rag` still runs the embedding, vector search, and LLM call inline in
+  the handler.
 
 ### 6. Observability Across the AI Pipeline
 
@@ -74,8 +93,8 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
   degrading
   embedding step doesn't crash anything, it just quietly erodes UX.
 * **Solution**: Instrumented every stage - voice processing, LLM duration/errors, vector
-  indexing, DB connection pool - with Prometheus metrics, visualized via provisioned
-  Grafana dashboards.
+  indexing, worker task duration/status, dead-lettered tasks, DB connection pool - with
+  Prometheus metrics, visualized via provisioned Grafana dashboards.
 
 ---
 
@@ -94,32 +113,33 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
 - [x] **Phase 3: LLM Structuring.** Send the transcript to Qwen, generate JSON, and
   enforce strict schema validation using `Pydantic v2`.
 - [x] **Phase 3.1: Dual-Storage Routing.** Update the Obsidian service to save the
-  raw transcript to an `Inbox` directory and the LLM-generated summary to a
+  raw transcript to a `RAW` directory and the LLM-generated summary to a
   `Processed` directory. Inject a bidirectional Obsidian link (`[[raw_filename]]`)
   into the summary note for traceability.
 - [x] **Phase 4: Synchronous MVP.** Construct a `.md` file with YAML frontmatter and
   write it directly to the Obsidian Volume.
 - [x] **Phase 5: Long-Tail Debounce & Manual Flush.** Introduce Redis for batching.
   Implement a 1-hour silence timer to merge spaced-out thoughts into a single context,
-  plus an inline button for immediate manual flush when switching topics.
+  plus a reply-keyboard button for immediate manual flush when switching topics.
 - [x] **Phase 6: RabbitMQ & Taskiq.** Isolate heavy ML processing into asynchronous
-  workers. Implement **Manual ACKs** (message is acknowledged *only* after a successful
-  physical disk write).
-- [x] **Phase 7: Idempotency Layer.** Hash incoming audio payloads in Redis to strictly
-  prevent duplicate notes during message redeliveries (at-least-once delivery
-  protection).
-- [x] **Phase 8: Dead Letter Exchange (DLX).** Route continuously failing tasks (e.g.,
-  LLM timeouts, Whisper OOMs) to a DLQ instead of blocking the main queue with infinite
-  retries.
+  workers. A message is acknowledged only after the task finishes
+  (`--ack-type when_saved`).
+- [x] **Phase 7: Idempotency Layer.** Redis `SET NX` keys (Telegram `file_id` for STT, a
+  transcript hash for LLM) skip duplicate deliveries of the same message. Crash-safe
+  redelivery is tracked in Phase 14.14.
+- [x] **Phase 8: Dead Letter Queue.** Retry failing STT/LLM tasks up to 3 times, then
+  route the final failure to a quorum DLQ with error metadata via a custom Taskiq
+  middleware instead of dropping it. Cap crash redeliveries with `x-delivery-limit`.
 - [x] **Phase 9: Vectorization.** Add an independent downstream task to generate
-  embeddings for completed notes and store them in Qdrant (linked via PostgreSQL IDs).
+  embeddings for completed notes and store them in Qdrant (point IDs derived from the
+  file path, sync state tracked in a PostgreSQL ledger).
     - [x] **Phase 9.1: Dynamic Taxonomy & Tag Management.** Introduce PostgreSQL tables
       to store custom predefined tags. Add Telegram commands to manage this list
       dynamically. Update the LLM system prompt to fetch and enforce these allowed
       topics during classification.
 - [x] **Phase 10: RAG Mode.** Implement `/rag` command handling: embed the user's
-  question, execute vector search in Qdrant, retrieve full text from Postgres, and
-  generate context-aware answers via Qwen.
+  question, execute vector search in Qdrant, read the matching notes from the Obsidian
+  vault, and generate context-aware answers via Qwen.
 - [x] **Phase 11: Technical Debt Resolution.** Fast-paced development naturally leaves
   behind technical debt. This phase is dedicated to stabilizing the core architecture
   and preparing the system for production.
@@ -148,12 +168,16 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
           establishes a single source of truth for all Telegram routing and
           interactions.
     - [x] **Phase 12: Prometheus and Grafana**
-    - [x] **Phase 13: End-to-End Testing.** Implement unit and integration tests on
-      the stabilized codebase. Validate RabbitMQ queue reliability, database
-      transactions, LLM fallback mechanisms, and Telegram UI consistency under load.
-        - [x] **Phase 13.1:** Fixed task retry mechanism (implemented Taskiq
-          RetryMiddleware and fixed idempotency lock behavior).
+    - [x] **Phase 13: Automated Testing.** Unit tests for handlers, clients, and
+      pipelines, plus integration tests against real Postgres, Redis, and Qdrant via
+      testcontainers. Coverage of at least 80% is enforced in CI.
+        - [x] **Phase 13.1:** Registered Taskiq `SimpleRetryMiddleware` and release the
+          idempotency lock on handled errors so a retry can re-run the task.
         - [x] **Phase 13.2:** TODO Resolution & Codebase Cleanup
+        - [x] **Phase 13.3: Broker Reliability Fixes.** Queue arguments were silently
+          ignored by the broker and failed tasks were acknowledged and lost. Fixed the
+          queue configuration, enabled retries on STT/LLM tasks, and added the
+          dead-letter middleware, verified against a live RabbitMQ 4 broker.
 
 <div align="center">
 
@@ -204,10 +228,11 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
       capabilities by adding a dedicated pipeline for standard text messages. This
       routes text directly to the AI formatting and vectorization queues, bypassing
       the Whisper STT middleware entirely.
-    - [ ] **Phase 14.10: Centralized Exception Registry.** Create a comprehensive
-      `exceptions.py` module containing custom, domain-specific exception classes.
-      This enforces strict typing, robust error handling, and precise routing within
-      the Taskiq workers.
+    - [ ] **Phase 14.10: Retryable vs Permanent Errors.** Split the domain exception
+      hierarchy in `core/exceptions.py` into retryable failures (timeouts, network
+      errors, 5xx) and permanent ones (4xx, invalid input, code bugs). Retry only
+      retryable errors, with backoff via `SmartRetryMiddleware`, and send permanent
+      failures to the dead-letter queue on the first attempt.
     - [ ] **Phase 14.11: Nightly Vault Analysis Mode.** Implement a scheduled batch
       processing job for off-peak hours. This agentic routine will thoroughly analyze
       the Obsidian vault, map connections between notes, and generate daily insights
@@ -225,6 +250,41 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
       typos in commands — leaving the user without clear feedback. This handler ensures
       the system gracefully catches all unhandled updates and explicitly guides the user
       back to supported interaction formats.
+    - [ ] **Phase 14.14: Crash-Safe Idempotency.** Make a redelivery after a worker
+      crash re-run the task instead of dropping it as a duplicate: idempotent writes
+      (deterministic note names, buffer entries keyed by `file_id`) instead of a
+      "started" lock, and atomic note writes (temp file + `os.replace`). Cover it with
+      an integration test that kills the consumer mid-task on a real RabbitMQ.
+    - [ ] **Phase 14.15: Explicit ACK After Commit.** Acknowledge the RabbitMQ message
+      from application code only after the note is written to disk and its metadata is
+      committed to Postgres, instead of relying on Taskiq's `when_saved` default.
+    - [ ] **Phase 14.16: Postgres as Note Metadata Store.** Persist every processed note
+      (title, tags, summary, file path, full text) in Postgres. Link Qdrant points to
+      Postgres IDs and let `/rag` read note text from Postgres instead of the vault.
+    - [ ] **Phase 14.17: Metadata-Driven Reconciliation.** Enqueue vectorization only
+      after the Postgres write is committed. Replace the file-mtime scan with a
+      reconciliation job that finds note rows without a matching vector and re-enqueues
+      them.
+    - [ ] **Phase 14.18: Content-Hash Idempotency.** Key STT idempotency on a hash of
+      the audio payload (per batch) instead of the Telegram `file_id`, so the same audio
+      is never processed twice.
+    - [ ] **Phase 14.19: Asynchronous RAG.** Move the `/rag` pipeline (embedding, vector
+      search, LLM answer) into a Taskiq task and deliver the answer through Redis
+      pub/sub, so Telegram handlers only enqueue work.
+    - [ ] **Phase 14.20: HTTP API with Swagger.** Add a FastAPI service exposing notes
+      and semantic search, with OpenAPI docs at `http://localhost:8000/docs`.
+    - [ ] **Phase 14.21: asyncpg Driver.** Switch the SQLAlchemy engine from psycopg 3 to
+      asyncpg (already declared as a dependency) or drop the unused dependency.
+    - [ ] **Phase 14.22: Continuous Deployment.** Extend the GitHub Actions pipeline
+      with a CD stage that builds and deploys the Docker images.
+    - [ ] **Phase 14.23: Reliability & Load Testing.** Integration tests against a real
+      RabbitMQ (retries, dead-lettering, crash redelivery), database transaction tests,
+      LLM fallback tests, and load tests for Telegram UI consistency.
+    - [ ] **Phase 14.24: Inline Flush Button.** Replace the reply-keyboard flush button
+      with an inline keyboard and a callback-query handler.
+    - [ ] **Phase 14.25: Vector Deletion Sync.** Detect notes removed from the vault
+      during reconciliation and delete their points from Qdrant and their rows from
+      `notes_index`, so `/rag` never cites a note that no longer exists.
 
 <div align="center">
 
@@ -240,21 +300,24 @@ Delivery Reliability, Multi-Store Consistency, and Semantic Retrieval.
 
 ```bash
 git clone https://github.com/VladyslavSeliukov/VoiceVault.git
-cd voicevault
+cd VoiceVault
 
 # Start the local Whisper server for STT processing
 bash scripts/run_whisper.sh
 
-# Start infrastructure (Postgres, RabbitMQ, Redis, Qdrant) and App
+# Start infrastructure (Postgres, RabbitMQ, Redis, Qdrant), bot, worker and scheduler
 docker compose up --build -d
 
 # Run DB Migrations
-docker compose exec backend alembic upgrade head
+docker compose exec bot alembic upgrade head
 
 ```
 
-* **API Docs (Swagger)**: `http://localhost:8000/docs`
-* **Run Tests**: `uv run pytest`
+* **Interface**: the Telegram bot (there is no HTTP API).
+* **Monitoring** (dev override): Grafana at `http://localhost:3000`, Prometheus at
+  `http://localhost:9090`.
+* **Run Tests**: `uv run pytest` (integration tests need a running Docker daemon for
+  testcontainers).
 
 ---
 
