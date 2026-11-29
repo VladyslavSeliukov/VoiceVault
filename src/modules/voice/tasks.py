@@ -26,7 +26,7 @@ from modules.voice.schema import (
 from modules.voice.stt import transcribe
 
 
-@broker.task(task_name="stt_pipeline", max_retries=3)
+@broker.task(task_name="stt_pipeline", max_retries=3, retry_on_error=True)
 async def process_voice_task(
     file_id: str, b64_audio: str, user_id: int, status_message_id: int
 ) -> None:
@@ -121,7 +121,7 @@ async def process_voice_task(
         raise
 
 
-@broker.task(task_name="llm_pipeline", max_retries=3)
+@broker.task(task_name="llm_pipeline", max_retries=3, retry_on_error=True)
 async def process_llm_note_task(
     combined_transcript: str,
     raw_filename: str,
