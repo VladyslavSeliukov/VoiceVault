@@ -1,21 +1,28 @@
 from taskiq import TaskiqEvents, TaskiqState
 from taskiq.middlewares import SimpleRetryMiddleware
-from taskiq_aio_pika import AioPikaBroker
+from taskiq_aio_pika import AioPikaBroker, Queue, QueueType
 
 from core.config import settings
 from core.logger import logger
-from core.middleware import MetricsMiddleware
+from core.middleware import DeadLetterMiddleware, MetricsMiddleware
+
+MAX_DELIVERY_ATTEMPTS = 3
+
+DEAD_LETTER_QUEUE = Queue(name="taskiq.dead_letter", type=QueueType.QUORUM)
+
+TASK_QUEUE = Queue(
+    name="taskiq",
+    type=QueueType.QUORUM,
+    arguments={"x-delivery-limit": MAX_DELIVERY_ATTEMPTS},
+)
 
 broker = AioPikaBroker(
     url=settings.RABBITMQ_URL,
-    declare_queues_kwargs={
-        "arguments": {
-            "x-queue-type": "quorum",
-            "x-delivery-limit": 3,
-        }
-    },
+    task_queues=[TASK_QUEUE],
+    dead_letter_queue=DEAD_LETTER_QUEUE,
 ).with_middlewares(
     MetricsMiddleware(),
+    DeadLetterMiddleware(queue_name=DEAD_LETTER_QUEUE.name),
     SimpleRetryMiddleware(
         default_retry_count=3,
     ),
