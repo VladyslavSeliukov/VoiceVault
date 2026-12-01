@@ -20,10 +20,10 @@ from modules.vector.qdrant import init_qdrant, upsert_note_vector
     task_name="sync_vault_to_qdrant", schedule=[{"cron": "* * * * *"}]
 )  # TODO: change to "*/15 * * * *" after basic app implementation
 async def sync_vault_to_qdrant_task() -> None:
-    """Synchronize raw Obsidian markdown files with the Qdrant vector database.
+    """Synchronize processed Obsidian markdown notes with the Qdrant vector database.
 
-    This scheduled background task scans the 'RAW' subdirectory of the Obsidian
-    vault for '.md' files. It compares their OS-level modification timestamps
+    This scheduled background task scans the 'Processed' subdirectory of the
+    Obsidian vault for '.md' files. It compares their OS-level modification timestamps
     against the state stored in the PostgreSQL database (`NoteIndex`). For any
     new or modified files, it reads the content, generates a semantic embedding
     using the local model, upserts the vector to Qdrant, and updates the
