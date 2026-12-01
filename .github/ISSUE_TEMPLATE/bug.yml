@@ -1,0 +1,31 @@
+name: Bug
+description: Something works incorrectly
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What goes wrong, where (file:line), and what the user or system loses.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Minimal steps or the failing scenario.
+  - type: textarea
+    id: fix
+    attributes:
+      label: Proposed fix
+      description: Root cause and the fix, in a few lines.
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: Checkable outcomes. Include the test that would have caught this.
+      value: |
+        - [ ]
+        - [ ] Regression test fails before the fix and passes after
+    validations:
+      required: true
