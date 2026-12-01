@@ -35,7 +35,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Known gap**: The idempotency key is set before the work starts and is released only
   on handled errors. If the worker process dies mid-task, the redelivered message is
   treated as a duplicate and dropped, so crash recovery is currently at-most-once.
-  Tracked in Phase 14.14.
+  Tracked in [#22](https://github.com/VladyslavSeliukov/VoiceVault/issues/22).
 
 ### 2. Multi-Store Consistency (Obsidian ↔ Postgres ↔ Qdrant)
 
@@ -49,7 +49,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
   overwrites instead of duplicating, and a crash between the two writes only causes a
   re-index on the next run. Indexing is also triggered right after a note is saved.
 * **Known gap**: Deleting a note from the vault does not remove its vector from Qdrant.
-  Tracked in Phase 14.25.
+  Tracked in [#35](https://github.com/VladyslavSeliukov/VoiceVault/issues/35).
 
 ### 3. Debounce Buffering (Fragmented Thought Capture)
 
@@ -73,7 +73,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
   worker crashes are capped by `x-delivery-limit: 3`, after which RabbitMQ dead-letters
   the message itself.
 * **Known gap**: All exceptions are retried the same way. Splitting them into retryable
-  and permanent failures is tracked in Phase 14.10.
+  and permanent failures is tracked in [#26](https://github.com/VladyslavSeliukov/VoiceVault/issues/26).
 
 ### 5. Non-Blocking UI Under Load
 
@@ -126,7 +126,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
   (`--ack-type when_saved`).
 - [x] **Phase 7: Idempotency Layer.** Redis `SET NX` keys (Telegram `file_id` for STT, a
   transcript hash for LLM) skip duplicate deliveries of the same message. Crash-safe
-  redelivery is tracked in Phase 14.14.
+  redelivery is tracked in [#22](https://github.com/VladyslavSeliukov/VoiceVault/issues/22).
 - [x] **Phase 8: Dead Letter Queue.** Retry failing STT/LLM tasks up to 3 times, then
   route the final failure to a quorum DLQ with error metadata via a custom Taskiq
   middleware instead of dropping it. Cap crash redeliveries with `x-delivery-limit`.
