@@ -5,13 +5,13 @@ import pytest
 from pydantic import BaseModel
 
 from core.exceptions import LLMProcessingError
-from modules.llm.client import (
+from modules.ai.llm.client import (
     _call_llm,
     analyze_transcript,
     extract_structured_data,
     generate_rag_response,
 )
-from modules.llm.schemas import NoteAnalysis
+from modules.ai.llm.schemas import NoteAnalysis
 
 pytestmark = pytest.mark.asyncio
 
@@ -31,7 +31,8 @@ class TestLowLevelLLMCall:
         mock_client.post.return_value = mock_response
 
         mocker.patch(
-            "modules.llm.client.httpx.AsyncClient.__aenter__", return_value=mock_client
+            "modules.ai.llm.client.httpx.AsyncClient.__aenter__",
+            return_value=mock_client,
         )
 
         result: dict[str, Any] = await _call_llm("sys", "user")
@@ -53,7 +54,8 @@ class TestLowLevelLLMCall:
         mock_client: Any = mocker.AsyncMock()
         mock_client.post.return_value = mock_response
         mocker.patch(
-            "modules.llm.client.httpx.AsyncClient.__aenter__", return_value=mock_client
+            "modules.ai.llm.client.httpx.AsyncClient.__aenter__",
+            return_value=mock_client,
         )
 
         with pytest.raises(LLMProcessingError, match="error status code"):
@@ -66,7 +68,8 @@ class TestLowLevelLLMCall:
             "Network Error", request=mocker.Mock()
         )
         mocker.patch(
-            "modules.llm.client.httpx.AsyncClient.__aenter__", return_value=mock_client
+            "modules.ai.llm.client.httpx.AsyncClient.__aenter__",
+            return_value=mock_client,
         )
 
         with pytest.raises(LLMProcessingError, match="Network issue"):
@@ -81,7 +84,8 @@ class TestLowLevelLLMCall:
         mock_client: Any = mocker.AsyncMock()
         mock_client.post.return_value = mock_response
         mocker.patch(
-            "modules.llm.client.httpx.AsyncClient.__aenter__", return_value=mock_client
+            "modules.ai.llm.client.httpx.AsyncClient.__aenter__",
+            return_value=mock_client,
         )
 
         with pytest.raises(
@@ -102,7 +106,7 @@ class TestStructuredDataExtraction:
     async def test_extract_structured_data_success(self, mocker: Any) -> None:
         """Verifies correct parsing of payloads, including stripping markdown blocks."""
         mock_call: Any = mocker.patch(
-            "modules.llm.client._call_llm", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client._call_llm", new_callable=mocker.AsyncMock
         )
         mock_call.return_value = {
             "content": '```json\n{"title": "Valid Title"}\n```',
@@ -120,7 +124,7 @@ class TestStructuredDataExtraction:
     ) -> None:
         """Verify fallback to reasoning content when primary content is empty."""
         mock_call: Any = mocker.patch(
-            "modules.llm.client._call_llm", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client._call_llm", new_callable=mocker.AsyncMock
         )
         mock_call.return_value = {
             "content": "",
@@ -135,7 +139,7 @@ class TestStructuredDataExtraction:
     async def test_extract_structured_data_empty_response(self, mocker: Any) -> None:
         """Verify LLMProcessingError is raised on empty LLM responses."""
         mock_call: Any = mocker.patch(
-            "modules.llm.client._call_llm", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client._call_llm", new_callable=mocker.AsyncMock
         )
         mock_call.return_value = {"content": "   ", "reasoning_content": "\n"}
 
@@ -145,7 +149,7 @@ class TestStructuredDataExtraction:
     async def test_extract_structured_data_validation_error(self, mocker: Any) -> None:
         """Verifies Pydantic validation failures raise LLMProcessingError."""
         mock_call: Any = mocker.patch(
-            "modules.llm.client._call_llm", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client._call_llm", new_callable=mocker.AsyncMock
         )
         mock_call.return_value = {
             "content": '{"wrong_field": 123}',
@@ -164,7 +168,8 @@ class TestDomainWrappers:
     async def test_analyze_transcript_calls_extractor(self, mocker: Any) -> None:
         """Verify transcript analysis delegates to structured extractor."""
         mock_extract: Any = mocker.patch(
-            "modules.llm.client.extract_structured_data", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client.extract_structured_data",
+            new_callable=mocker.AsyncMock,
         )
         mock_extract.return_value = NoteAnalysis(
             title="A", summary="B", action_points=[], tags=[]
@@ -180,7 +185,7 @@ class TestDomainWrappers:
     async def test_generate_rag_response_success(self, mocker: Any) -> None:
         """Verifies successful RAG response generation."""
         mock_call: Any = mocker.patch(
-            "modules.llm.client._call_llm", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client._call_llm", new_callable=mocker.AsyncMock
         )
         mock_call.return_value = {"content": "RAG Answer", "reasoning_content": ""}
 
@@ -190,7 +195,7 @@ class TestDomainWrappers:
     async def test_generate_rag_response_fallback(self, mocker: Any) -> None:
         """Verify RAG fallback to reasoning content on empty response."""
         mock_call: Any = mocker.patch(
-            "modules.llm.client._call_llm", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client._call_llm", new_callable=mocker.AsyncMock
         )
         mock_call.return_value = {
             "content": "  ",
@@ -203,7 +208,7 @@ class TestDomainWrappers:
     async def test_generate_rag_response_empty(self, mocker: Any) -> None:
         """Verify safe fallback returned when LLM text generation fails."""
         mock_call: Any = mocker.patch(
-            "modules.llm.client._call_llm", new_callable=mocker.AsyncMock
+            "modules.ai.llm.client._call_llm", new_callable=mocker.AsyncMock
         )
         mock_call.return_value = {"content": "", "reasoning_content": ""}
 

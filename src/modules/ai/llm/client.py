@@ -9,8 +9,8 @@ from core.config import settings
 from core.exceptions import LLMProcessingError
 from core.logger import logger
 from core.metrics.definitions import AIMetrics
-from modules.llm.prompts import EXTRACT_JSON_SYSTEM_PROMPT, RAG_SYSTEM_PROMPT
-from modules.llm.schemas import NoteAnalysis
+from modules.ai.llm.prompts import EXTRACT_JSON_SYSTEM_PROMPT, RAG_SYSTEM_PROMPT
+from modules.ai.llm.schemas import NoteAnalysis
 
 T = TypeVar("T", bound=BaseModel)
 

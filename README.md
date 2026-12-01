@@ -217,7 +217,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
       reply keyboards from the initial "added to queue" notification messages. This
       keeps the chat history visually clean and prevents accidental duplicate task
       submissions while the user waits for processing.
-    - [ ] **Phase 14.6: Architectural Isolation: AI Module.** Extract all LLM
+    - [x] **Phase 14.6: Architectural Isolation: AI Module.** Extract all LLM
       generation, prompting, and vector embedding logic into a dedicated, isolated
       `ai` directory to strictly separate ML infrastructure from business logic.
     - [ ] **Phase 14.8: Scheduled Task Jitter.** Introduce randomized delay intervals
@@ -285,6 +285,20 @@ delivery reliability, multi-store consistency, and semantic retrieval.
     - [ ] **Phase 14.25: Vector Deletion Sync.** Detect notes removed from the vault
       during reconciliation and delete their points from Qdrant and their rows from
       `notes_index`, so `/rag` never cites a note that no longer exists.
+    - [ ] **Phase 14.26: Dedicated Embedding Error.** Add an `EmbeddingError` to
+      `core/exceptions.py` and raise it from `ai/embeddings.py` instead of
+      `VectorStorageError`, so a failed model call is not reported as a Qdrant failure.
+    - [ ] **Phase 14.27: Regular Python Packages.** Add `__init__.py` to every package
+      under `src` and `tests`, then drop `explicit_package_bases` from the mypy config.
+    - [ ] **Phase 14.28: Standalone Unit Test Run.** Add the `POSTGRES_*` variables to
+      `.env.test` so `pytest tests/unit` runs without starting the integration
+      containers.
+    - [ ] **Phase 14.29: Unused Session Dependency.** Decide whether `core.db.get_session`
+      is still needed: nothing calls it, while every caller opens `AsyncSessionLocal()`
+      directly. Either adopt it consistently or remove it.
+    - [ ] **Phase 14.30: Fail-Fast Settings Validation.** Reject empty required secrets
+      such as `BOT_TOKEN` at settings load time (`Field(min_length=1)` or `SecretStr`),
+      so a misconfigured `.env` fails with a clear message instead of deep inside aiogram.
 
 <div align="center">
 

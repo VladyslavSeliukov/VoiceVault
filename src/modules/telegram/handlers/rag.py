@@ -5,11 +5,11 @@ from aiogram.types import Message
 from core.exceptions import VoiceVaultError
 from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
-from modules.llm.client import generate_rag_response
+from modules.ai.embeddings import generate_embedding
+from modules.ai.llm.client import generate_rag_response
 from modules.obsidian.service import read_note_content
 from modules.telegram.templates import UI
 from modules.telegram.utils import md_to_telegram_html
-from modules.vector.embeddings import generate_embedding
 from modules.vector.qdrant import search_vectors
 
 router = Router()

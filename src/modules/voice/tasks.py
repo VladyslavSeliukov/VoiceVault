@@ -7,7 +7,7 @@ from core.exceptions import VoiceVaultError
 from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
 from core.redis import RedisKeys
-from modules.llm.client import analyze_transcript
+from modules.ai.llm.client import analyze_transcript
 from modules.obsidian.service import save_processed_note
 from modules.tags.service import get_all_tags
 from modules.vector.cron import sync_vault_to_qdrant_task

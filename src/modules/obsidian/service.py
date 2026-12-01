@@ -8,7 +8,7 @@ from core.config import settings
 from core.exceptions import VaultIOError
 from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
-from modules.llm.schemas import NoteAnalysis
+from modules.ai.llm.schemas import NoteAnalysis
 
 
 async def _write_obsidian_note(

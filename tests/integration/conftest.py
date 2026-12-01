@@ -37,7 +37,7 @@ def pytest_sessionfinish(session: Any, exitstatus: int) -> None:
 from core.config import settings  # noqa: E402
 from core.db import engine  # noqa: E402
 from core.redis import redis_client  # noqa: E402
-from modules.llm.schemas import NoteAnalysis  # noqa: E402
+from modules.ai.llm.schemas import NoteAnalysis  # noqa: E402
 from modules.vector.qdrant import init_qdrant, qdrant_client  # noqa: E402
 
 
