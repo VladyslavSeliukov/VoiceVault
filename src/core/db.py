@@ -1,5 +1,4 @@
 from collections.abc import AsyncGenerator
-from sqlite3 import DatabaseError
 
 from prometheus_client.core import REGISTRY as PROM_REGISTRY
 from sqlalchemy import exc
@@ -10,6 +9,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from core.config import settings
+from core.exceptions import DatabaseError
 from core.logger import logger
 from core.metrics.db import SQLAlchemyPoolCollector
 
