@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from modules.llm.schemas import NoteAnalysis
+from modules.ai.llm.schemas import NoteAnalysis
 from tests.fixtures.mock_data import MINIMAL_LLM_RESPONSE, VALID_LLM_RESPONSE
 
 

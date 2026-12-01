@@ -12,7 +12,7 @@ from core.exceptions import DatabaseError, VoiceVaultError
 from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
 from models.note_index import NoteIndex
-from modules.vector.embeddings import generate_embedding
+from modules.ai.embeddings import generate_embedding
 from modules.vector.qdrant import init_qdrant, upsert_note_vector
 
 

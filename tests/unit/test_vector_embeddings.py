@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from core.exceptions import VectorStorageError
-from modules.vector.embeddings import generate_embedding
+from modules.ai.embeddings import generate_embedding
 
 pytestmark = pytest.mark.asyncio
 
@@ -22,7 +22,7 @@ class TestEmbeddingGeneration:
         mock_client.post.return_value = mock_response
 
         mocker.patch(
-            "modules.vector.embeddings.httpx.AsyncClient.__aenter__",
+            "modules.ai.embeddings.httpx.AsyncClient.__aenter__",
             return_value=mock_client,
         )
 
@@ -44,7 +44,7 @@ class TestEmbeddingErrorHandling:
         mock_client.post.return_value = mock_response
 
         mocker.patch(
-            "modules.vector.embeddings.httpx.AsyncClient.__aenter__",
+            "modules.ai.embeddings.httpx.AsyncClient.__aenter__",
             return_value=mock_client,
         )
 
@@ -59,7 +59,7 @@ class TestEmbeddingErrorHandling:
         )
 
         mocker.patch(
-            "modules.vector.embeddings.httpx.AsyncClient.__aenter__",
+            "modules.ai.embeddings.httpx.AsyncClient.__aenter__",
             return_value=mock_client,
         )
 
@@ -76,7 +76,7 @@ class TestEmbeddingErrorHandling:
         mock_client.post.return_value = mock_response
 
         mocker.patch(
-            "modules.vector.embeddings.httpx.AsyncClient.__aenter__",
+            "modules.ai.embeddings.httpx.AsyncClient.__aenter__",
             return_value=mock_client,
         )
 

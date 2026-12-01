@@ -5,7 +5,7 @@ import pytest
 
 from core.config import settings
 from core.exceptions import VaultIOError
-from modules.llm.schemas import NoteAnalysis
+from modules.ai.llm.schemas import NoteAnalysis
 from modules.obsidian.service import (
     _write_obsidian_note,
     read_note_content,
