@@ -111,6 +111,9 @@ jobs:
       OLLAMA_TIMEOUT_EMBEDDING: 30.0
       OLLAMA_TIMEOUT_LLM: 120.0
 
+      AGENT_PROVIDER: "ollama"
+      JUDGE_PROVIDER: "ollama"
+
       REDIS_URL: "redis://localhost:6379/0"
       FLUSH_TIMEOUT_MINUTES: 60
       IDEMPOTENCY_TTL_SECONDS: 86400

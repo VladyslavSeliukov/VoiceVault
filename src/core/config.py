@@ -1,4 +1,9 @@
+from typing import Literal
+
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings
+
+ChatProvider = Literal["ollama", "anthropic"]
 
 
 class Settings(BaseSettings):
@@ -35,6 +40,13 @@ class Settings(BaseSettings):
         OLLAMA_KEEP_ALIVE: The duration to keep the LLM/embedding model loaded in memory
             after requests.
 
+        AGENT_PROVIDER: The chat model provider used by the agent ("ollama" or
+            "anthropic").
+        JUDGE_PROVIDER: The chat model provider used by the eval judge.
+        ANTHROPIC_API_KEY: The Anthropic API key, required only when a role uses the
+            "anthropic" provider.
+        ANTHROPIC_MODEL: The Claude model name used by the "anthropic" provider.
+
         REDIS_URL: The connection string for the Redis instance used for buffer state.
         FLUSH_TIMEOUT_MINUTES: The inactivity duration in minutes before triggering an
             auto-flush.
@@ -67,6 +79,7 @@ class Settings(BaseSettings):
         RABBITMQ_URL: Dynamically constructs the AMQP connection string for RabbitMQ.
         POSTGRES_URL: Dynamically constructs the async connection string for PostgreSQL
             via psycopg3.
+        OLLAMA_BASE_URL: The Ollama server root URL without the '/api' suffix.
     """
 
     ENVIRONMENT: str
@@ -98,6 +111,11 @@ class Settings(BaseSettings):
     WHISPER_TIMEOUT: float = 120.0
     OLLAMA_TIMEOUT_EMBEDDING: float = 30.0
     OLLAMA_TIMEOUT_LLM: float = 120.0
+
+    AGENT_PROVIDER: ChatProvider = "ollama"
+    JUDGE_PROVIDER: ChatProvider = "anthropic"
+    ANTHROPIC_API_KEY: SecretStr | None = None
+    ANTHROPIC_MODEL: str = "claude-haiku-5-5"
 
     REDIS_URL: str = "redis://localhost:6379/0"
     FLUSH_TIMEOUT_MINUTES: int = 60
@@ -133,6 +151,11 @@ class Settings(BaseSettings):
     def POSTGRES_URL(self) -> str:
         """Dynamically constructs the connection string for PostgreSQL via psycopg3."""
         return f"postgresql+psycopg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+
+    @property
+    def OLLAMA_BASE_URL(self) -> str:
+        """Ollama server root without the '/api' suffix, as LangChain expects."""
+        return self.OLLAMA_API_BASE.removesuffix("/api")
 
 
 settings = Settings()

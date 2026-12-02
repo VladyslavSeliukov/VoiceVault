@@ -44,3 +44,9 @@ class PipelineError(VoiceVaultError):
     """Raised when the background pipeline orchestration or message broker fails."""
 
     pass
+
+
+class LLMConfigurationError(VoiceVaultError):
+    """Raised when a chat model provider is selected but not configured."""
+
+    pass
