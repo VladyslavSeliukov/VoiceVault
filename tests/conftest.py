@@ -19,8 +19,6 @@ def isolate_filesystem(tmp_path: Path, monkeypatch: Any) -> Path:
     for folder in [
         obsidian_dir,
         voices_dir,
-        obsidian_dir / "Processed",
-        obsidian_dir / "RAW",
     ]:
         folder.mkdir(parents=True, exist_ok=True)
 

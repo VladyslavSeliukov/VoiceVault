@@ -134,6 +134,7 @@ async def save_processed_note(analysis: NoteAnalysis, raw_filename: str) -> str:
         counter += 1
 
     try:
+        base_path.mkdir(parents=True, exist_ok=True)
         async with aiofiles.open(file_path, "w", encoding="utf-8") as f:
             await f.write(note_content)
 
