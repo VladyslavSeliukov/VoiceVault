@@ -114,6 +114,7 @@ async def save_processed_note(analysis: NoteAnalysis, raw_filename: str) -> str:
             body += f"- [ ] {task}\n"
 
     frontmatter = "---\ntype: Analysed\n"
+    frontmatter += f"created: {datetime.now(UTC).isoformat(timespec='seconds')}\n"
 
     if analysis.tags:
         frontmatter += "tags:\n"
