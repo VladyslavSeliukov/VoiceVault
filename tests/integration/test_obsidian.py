@@ -6,6 +6,7 @@ import pytest
 from core.config import settings
 from core.exceptions import VaultIOError
 from modules.ai.llm.schemas import NoteAnalysis
+from modules.obsidian.frontmatter import parse_note
 from modules.obsidian.service import (
     _write_obsidian_note,
     read_note_content,
@@ -59,6 +60,23 @@ class TestProcessedNoteOperations:
         assert "  - pytest" in content
         assert "## Summary\nThis is a standardized summary" in content
         assert "- [ ] First test action" in content
+
+    async def test_save_processed_note_is_readable_by_parser(
+        self, isolate_filesystem: Any, dummy_analysis: NoteAnalysis
+    ) -> None:
+        """Verify the written frontmatter round-trips through parse_note."""
+        filename: str = await save_processed_note(dummy_analysis, "raw_voice_123.md")
+        content = (Path(settings.OBSIDIAN_DIR) / "Processed" / filename).read_text(
+            encoding="utf-8"
+        )
+
+        meta = parse_note(content).meta
+
+        assert meta.type == "Analysed"
+        assert meta.tags == dummy_analysis.tags
+        assert meta.source == "[[raw_voice_123.md]]"
+        assert meta.created is not None
+        assert meta.created.tzinfo is not None
 
     async def test_save_processed_note_name_collision(
         self, isolate_filesystem: Any, dummy_analysis: NoteAnalysis
