@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -44,6 +45,46 @@ class TestVaultSynchronization:
         mock_embed.reset_mock()
         await sync_vault_to_qdrant_task()
         mock_embed.assert_not_called()
+
+    async def test_sync_passes_frontmatter_metadata_to_qdrant(
+        self, isolate_filesystem: Any, mocker: Any
+    ) -> None:
+        """Verify tags, created date and type from frontmatter reach the payload."""
+        processed_dir: Path = Path(settings.OBSIDIAN_DIR) / "Processed"
+        processed_dir.mkdir(parents=True, exist_ok=True)
+        (processed_dir / "gym.md").write_text(
+            "---\ntype: Analysed\ncreated: 2026-11-12T18:30:00+00:00\n"
+            "tags:\n  - health\n---\n\n## Summary\nGym day."
+        )
+        mocker.patch("modules.vector.cron.generate_embedding", return_value=[0.1])
+        mock_upsert: Any = mocker.patch("modules.vector.cron.upsert_note_vector")
+
+        await sync_vault_to_qdrant_task()
+
+        mock_upsert.assert_called_once_with(
+            filepath="gym.md",
+            vector=[0.1],
+            tags=["health"],
+            created_at=datetime(2026, 11, 12, 18, 30, tzinfo=UTC),
+            note_type="Analysed",
+        )
+
+    async def test_sync_falls_back_to_mtime_without_created(
+        self, isolate_filesystem: Any, mocker: Any
+    ) -> None:
+        """Verify notes without a 'created' field use the file mtime instead."""
+        processed_dir: Path = Path(settings.OBSIDIAN_DIR) / "Processed"
+        processed_dir.mkdir(parents=True, exist_ok=True)
+        note: Path = processed_dir / "old.md"
+        note.write_text("---\ntype: Analysed\n---\n\nLegacy note.")
+        mtime = datetime.fromtimestamp(note.stat().st_mtime, tz=UTC)
+        mocker.patch("modules.vector.cron.generate_embedding", return_value=[0.1])
+        mock_upsert: Any = mocker.patch("modules.vector.cron.upsert_note_vector")
+
+        await sync_vault_to_qdrant_task()
+
+        assert mock_upsert.call_args.kwargs["created_at"] == mtime
+        assert mock_upsert.call_args.kwargs["tags"] == []
 
     async def test_synchronization_bypasses_individual_file_errors(
         self, isolate_filesystem: Any, mocker: Any
