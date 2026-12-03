@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from qdrant_client import AsyncQdrantClient, models
 
@@ -14,10 +15,13 @@ async def init_qdrant() -> None:
 
     Checks if the target collection exists on the Qdrant server. If not,
     creates a new collection using the vector dimensions and distance metric
-    (Cosine) defined in the application environment settings.
+    (Cosine) defined in the application environment settings. Then ensures the
+    payload indexes used by filtered search exist ('tags' as keyword,
+    'created_at' as datetime); this is idempotent, so existing collections
+    created before the indexes were introduced get them too.
 
     Raises:
-        VectorStorageError: If checking for or creating the Qdrant collection fails.
+        VectorStorageError: If initializing the collection or its indexes fails.
     """
     try:
         exists = await qdrant_client.collection_exists(settings.QDRANT_COLLECTION_NAME)
@@ -33,23 +37,44 @@ async def init_qdrant() -> None:
             logger.info(
                 f"[qdrant] Created collection '{settings.QDRANT_COLLECTION_NAME}'"
             )
+
+        await qdrant_client.create_payload_index(
+            collection_name=settings.QDRANT_COLLECTION_NAME,
+            field_name="tags",
+            field_schema=models.PayloadSchemaType.KEYWORD,
+        )
+        await qdrant_client.create_payload_index(
+            collection_name=settings.QDRANT_COLLECTION_NAME,
+            field_name="created_at",
+            field_schema=models.PayloadSchemaType.DATETIME,
+        )
     except Exception as e:
         logger.exception("[qdrant] Failed to initialize Qdrant collection.")
         raise VectorStorageError("Failed to initialize Qdrant collection.") from e
 
 
-async def upsert_note_vector(filepath: str, vector: list[float]) -> None:
+async def upsert_note_vector(
+    filepath: str,
+    vector: list[float],
+    tags: list[str],
+    created_at: datetime,
+    note_type: str | None,
+) -> None:
     """Insert or update a vectorized note in the Qdrant database.
 
     Generates a deterministic UUID based on the file path (using UUID5).
     This ensures that subsequent modifications to the same file overwrite
-    its existing vector rather than creating duplicates. The file path is
-    also stored in the vector's payload to allow mapping search results
-    back to the original file.
+    its existing vector rather than creating duplicates. The file path and
+    note metadata are stored in the payload, so search results map back to
+    the original file and can be filtered by tags and creation date.
 
     Args:
         filepath (str): The relative path to the markdown file within the vault.
         vector (list[float]): The generated numerical embedding array.
+        tags (list[str]): Note tags, stored for keyword filtering.
+        created_at (datetime): Timezone-aware note creation time, stored as an
+            ISO 8601 string for datetime range filtering.
+        note_type (str | None): Note kind from the frontmatter, e.g. 'Analysed'.
 
     Raises:
         VectorStorageError: If the operation to insert or update the vector in the
@@ -62,7 +87,14 @@ async def upsert_note_vector(filepath: str, vector: list[float]) -> None:
             collection_name=settings.QDRANT_COLLECTION_NAME,
             points=[
                 models.PointStruct(
-                    id=point_id, vector=vector, payload={"filepath": filepath}
+                    id=point_id,
+                    vector=vector,
+                    payload={
+                        "filepath": filepath,
+                        "tags": tags,
+                        "created_at": created_at.isoformat(),
+                        "note_type": note_type,
+                    },
                 )
             ],
         )
