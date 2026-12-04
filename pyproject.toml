@@ -25,6 +25,7 @@ dependencies = [
     "langchain-core>=1.8.5",
     "langchain-ollama>=1.2.0",
     "langchain-anthropic>=1.7.13",
+    "pyyaml>=6.0.3",
 ]
 
 [dependency-groups]
@@ -39,6 +40,7 @@ dev = [
     "ruff>=0.15.2",
     "testcontainers[postgres,qdrant,redis]>=4.15.0",
     "types-aiofiles>=25.1.0.20260518",
+    "types-pyyaml>=6.0.12.20261122",
     "types-redis>=4.6.0.20241004",
 ]
 

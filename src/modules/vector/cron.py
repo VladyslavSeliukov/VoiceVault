@@ -13,6 +13,7 @@ from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
 from models.note_index import NoteIndex
 from modules.ai.embeddings import generate_embedding
+from modules.obsidian.frontmatter import parse_note
 from modules.vector.qdrant import init_qdrant, upsert_note_vector
 
 
@@ -25,9 +26,11 @@ async def sync_vault_to_qdrant_task() -> None:
     This scheduled background task scans the 'Processed' subdirectory of the
     Obsidian vault for '.md' files. It compares their OS-level modification timestamps
     against the state stored in the PostgreSQL database (`NoteIndex`). For any
-    new or modified files, it reads the content, generates a semantic embedding
-    using the local model, upserts the vector to Qdrant, and updates the
-    synchronization state in PostgreSQL.
+    new or modified files, it reads the content, parses the frontmatter,
+    generates a semantic embedding using the local model, upserts the vector to
+    Qdrant together with the note's tags, creation date and type, and updates
+    the synchronization state in PostgreSQL. Notes without a 'created' field fall
+    back to the file's modification time.
 
     Individual file processing errors (e.g., read errors or embedding generation
     failures) are caught and logged, allowing the rest of the batch to complete
@@ -66,9 +69,16 @@ async def sync_vault_to_qdrant_task() -> None:
                     if not content.strip():
                         continue
 
+                    note = parse_note(content)
                     vector = await generate_embedding(content)
 
-                    await upsert_note_vector(filepath=rel_path, vector=vector)
+                    await upsert_note_vector(
+                        filepath=rel_path,
+                        vector=vector,
+                        tags=note.meta.tags,
+                        created_at=note.meta.created or curr_mtime,
+                        note_type=note.meta.type,
+                    )
 
                     upsert_stmt = (
                         insert(NoteIndex)
