@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
-from modules.obsidian.frontmatter import NoteMeta, parse_note
+from modules.obsidian.frontmatter import parse_note
+from modules.obsidian.schemas import NoteMeta
 
 PROCESSED_NOTE = """---
 type: Analysed
