@@ -1,13 +1,19 @@
+import hashlib
 from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.exceptions import NoteNotFoundError
+from core.logger import logger
+from core.redis import RedisKeys
 from modules.ai.embeddings import generate_embedding
-from modules.obsidian.service import read_note_content
+from modules.ai.llm.schemas import NoteAnalysis
+from modules.ai.tools.schemas import CreatedNote
+from modules.obsidian.service import read_note_content, save_processed_note
 from modules.tags.service import get_all_tags
 from modules.vector import qdrant
 from modules.vector.schemas import NoteHit
+from modules.voice.buffer import check_and_set_idempotency, remove_idempotency_lock
 
 
 def _day_start(day: date) -> datetime:
@@ -84,3 +90,75 @@ async def list_tags(session: AsyncSession) -> list[str]:
         All tag names, sorted alphabetically.
     """
     return await get_all_tags(session)
+
+
+def _note_lock_key(thread_id: str, source: str) -> str:
+    """Build the idempotency key for the note created from one voice message.
+
+    Uses only values set by the caller, never the model's arguments: after a
+    retry the model may word the same note differently, but the conversation
+    and the voice message stay the same.
+
+    Args:
+        thread_id: Conversation the agent runs in.
+        source: Raw transcript file the conversation started from.
+
+    Returns:
+        The Redis key of the lock.
+    """
+    # The separator keeps ('ab', 'c') and ('a', 'bc') from colliding.
+    note_hash = hashlib.sha256(f"{thread_id}\n{source}".encode()).hexdigest()
+    return RedisKeys.agent_note_idempotency(note_hash)
+
+
+async def create_note(
+    session: AsyncSession,
+    *,
+    title: str,
+    summary: str,
+    tags: list[str],
+    action_points: list[str],
+    thread_id: str,
+    source: str,
+) -> CreatedNote | None:
+    """Save a processed note, at most once per voice message.
+
+    Tags are matched against the taxonomy in code rather than trusted to the
+    prompt: unknown ones are dropped and reported back. The taxonomy is read
+    before the lock is taken, so a database failure leaves no lock behind.
+    If saving fails, the lock is released and the error re-raised, so a retry
+    can still save the note.
+
+    Args:
+        session: Open database session to read the tag taxonomy from.
+        title: Short title, also used as the filename.
+        summary: Main points of the voice message.
+        tags: Requested tags, normalized like stored ones before matching.
+        action_points: Tasks mentioned in the voice message.
+        thread_id: Conversation the agent runs in.
+        source: Raw transcript file, linked from the note's frontmatter.
+
+    Returns:
+        The saved file and any dropped tags, or None if a note was already
+        saved for this voice message.
+    """
+    allowed = set(await get_all_tags(session))
+    requested = list(dict.fromkeys(tag.strip().lower() for tag in tags))
+    kept = [tag for tag in requested if tag in allowed]
+    dropped = [tag for tag in requested if tag not in allowed]
+
+    lock_key = _note_lock_key(thread_id, source)
+    if not await check_and_set_idempotency(lock_key):
+        logger.info(f"[tools] Note for '{source}' already saved, skipping")
+        return None
+
+    analysis = NoteAnalysis(
+        title=title, summary=summary, tags=kept, action_points=action_points
+    )
+    try:
+        filename = await save_processed_note(analysis, raw_filename=source)
+    except Exception:
+        await remove_idempotency_lock(lock_key)
+        raise
+
+    return CreatedNote(filename=filename, dropped_tags=dropped)

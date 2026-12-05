@@ -4,17 +4,25 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from langchain_core.messages import ToolMessage
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
-from core.exceptions import DatabaseError, NoteNotFoundError
+from core.exceptions import DatabaseError, NoteNotFoundError, VaultIOError
 from modules.ai.tools import core
 from modules.ai.tools.langchain import (
+    create_note_tool,
     get_note_tool,
     list_tags_tool,
     search_notes_tool,
 )
+from modules.ai.tools.schemas import CreatedNote
 from modules.vector.schemas import NoteHit
+
+NOTE_ARGS = {"title": "Gym plan", "summary": "Go three times a week."}
+RUN_CONFIG: RunnableConfig = {
+    "configurable": {"thread_id": "tg-42", "source": "2026-12-05_1432_a8f3.md"}
+}
 
 
 @pytest.fixture
@@ -68,22 +76,23 @@ def mock_session_factory(mocker: Any) -> MagicMock:
     return factory
 
 
-async def _call_as_model(tool: BaseTool, args: dict[str, Any]) -> ToolMessage:
+async def _call_as_model(
+    tool: BaseTool, args: dict[str, Any], config: RunnableConfig | None = None
+) -> ToolMessage:
     """Invoke a tool the way an agent does, with a tool call from the model.
 
     Args:
         tool: The tool to invoke.
         args: Arguments as the model sent them, before validation.
+        config: Run config the agent would pass along, if any.
 
     Returns:
         The tool message that would go back to the model.
     """
-    message = await tool.ainvoke({
-        "type": "tool_call",
-        "id": "call_1",
-        "name": tool.name,
-        "args": args,
-    })
+    message = await tool.ainvoke(
+        {"type": "tool_call", "id": "call_1", "name": tool.name, "args": args},
+        config=config,
+    )
     assert isinstance(message, ToolMessage)
     return message
 
@@ -274,3 +283,117 @@ async def test_list_tags_tool_reports_database_error(
         "Do not retry; tell the user to try again later."
     )
     mock_session_factory.return_value.__aexit__.assert_awaited_once()
+
+
+@pytest.fixture
+def mock_core_create_note(mocker: Any) -> AsyncMock:
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.create_note",
+        new_callable=AsyncMock,
+        return_value=CreatedNote(filename="Gym plan.md"),
+    )
+    return mock
+
+
+async def test_core_create_note_takes_no_lock_when_taxonomy_fails(
+    mock_get_all_tags: AsyncMock, mocker: Any
+) -> None:
+    mock_get_all_tags.side_effect = DatabaseError("connection refused")
+    lock = mocker.patch(
+        "modules.ai.tools.core.check_and_set_idempotency", new_callable=AsyncMock
+    )
+
+    with pytest.raises(DatabaseError):
+        await core.create_note(
+            MagicMock(name="session"),
+            title="Gym plan",
+            summary="Go three times a week.",
+            tags=[],
+            action_points=[],
+            thread_id="tg-42",
+            source="2026-12-05_1432_a8f3.md",
+        )
+
+    lock.assert_not_awaited()
+
+
+def test_create_note_schema_hides_run_context() -> None:
+    function = convert_to_openai_tool(create_note_tool)["function"]
+
+    assert function["name"] == "create_note"
+    assert set(function["parameters"]["properties"]) == {
+        "title",
+        "summary",
+        "tags",
+        "action_points",
+    }
+
+
+async def test_create_note_tool_passes_run_context_to_core(
+    mock_core_create_note: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    message = await _call_as_model(
+        create_note_tool, {**NOTE_ARGS, "tags": ["health"]}, RUN_CONFIG
+    )
+
+    assert message.status == "success"
+    assert message.content == "Saved note 'Gym plan.md'."
+    kwargs = mock_core_create_note.call_args.kwargs
+    assert kwargs["thread_id"] == "tg-42"
+    assert kwargs["source"] == "2026-12-05_1432_a8f3.md"
+    assert kwargs["tags"] == ["health"]
+    assert kwargs["action_points"] == []
+
+
+async def test_create_note_tool_reports_dropped_tags(
+    mock_core_create_note: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    mock_core_create_note.return_value = CreatedNote(
+        filename="Gym plan.md", dropped_tags=["wrk", "gymm"]
+    )
+
+    message = await _call_as_model(create_note_tool, NOTE_ARGS, RUN_CONFIG)
+
+    assert message.content == (
+        "Saved note 'Gym plan.md'. Dropped unknown tags: wrk, gymm."
+    )
+
+
+async def test_create_note_tool_reports_duplicate_as_success(
+    mock_core_create_note: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    mock_core_create_note.return_value = None
+
+    message = await _call_as_model(create_note_tool, NOTE_ARGS, RUN_CONFIG)
+
+    assert message.status == "success"
+    assert message.content == (
+        "A note for this voice message is already saved. Do not create it again."
+    )
+
+
+async def test_create_note_tool_reports_storage_error(
+    mock_core_create_note: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    mock_core_create_note.side_effect = VaultIOError("disk full")
+
+    message = await _call_as_model(create_note_tool, NOTE_ARGS, RUN_CONFIG)
+
+    assert message.status == "error"
+    assert message.content == (
+        "The note was not saved due to a storage error. "
+        "Do not retry; tell the user to try again later."
+    )
+
+
+async def test_create_note_tool_fails_loudly_without_source(
+    mock_core_create_note: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    with pytest.raises(KeyError, match="source"):
+        await _call_as_model(
+            create_note_tool,
+            NOTE_ARGS,
+            {"configurable": {"thread_id": "tg-42"}},
+        )
+
+    mock_core_create_note.assert_not_awaited()

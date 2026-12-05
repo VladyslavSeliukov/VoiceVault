@@ -84,3 +84,15 @@ class RedisKeys:
             str: Formatted Redis key string.
         """
         return f"voicevault:idempotency:llm:{transcript_hash}"
+
+    @staticmethod
+    def agent_note_idempotency(note_hash: str) -> str:
+        """Generates the Redis key for the agent's note creation lock.
+
+        Args:
+            note_hash (str): SHA-256 of the conversation and source voice message.
+
+        Returns:
+            str: Formatted Redis key string.
+        """
+        return f"voicevault:idempotency:agent_note:{note_hash}"

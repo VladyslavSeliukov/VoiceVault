@@ -48,3 +48,40 @@ class GetNoteArgs(BaseModel):
     filename: str = Field(
         description="Exact filename from search_notes results, e.g. 'Gym plan.md'."
     )
+
+
+class CreateNoteArgs(BaseModel):
+    """Arguments of the note creation tool, as the model sees them.
+
+    The conversation and the source voice message are deliberately absent:
+    the tool takes them from the run config, so the model cannot alter them.
+
+    Attributes:
+        title: Short title, also used as the filename.
+        summary: Main points of the voice message.
+        tags: Tags for the note, expected to come from the tag list.
+        action_points: Tasks mentioned in the voice message.
+    """
+
+    title: str = Field(description="Short title, 5-7 words; used as the filename.")
+    summary: str = Field(description="Main points of what the user said, in markdown.")
+    tags: list[str] = Field(
+        default_factory=list,
+        description="Tags from list_tags only. Leave empty if none fit.",
+    )
+    action_points: list[str] = Field(
+        default_factory=list,
+        description="Tasks the user mentioned. Leave empty if there are none.",
+    )
+
+
+class CreatedNote(BaseModel):
+    """Outcome of a successful note creation.
+
+    Attributes:
+        filename: Name of the saved file in the 'Processed' folder.
+        dropped_tags: Requested tags that are not in the taxonomy.
+    """
+
+    filename: str
+    dropped_tags: list[str] = Field(default_factory=list)
