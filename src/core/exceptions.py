@@ -50,3 +50,9 @@ class LLMConfigurationError(VoiceVaultError):
     """Raised when a chat model provider is selected but not configured."""
 
     pass
+
+
+class NoteNotFoundError(VoiceVaultError):
+    """Raised when a requested note does not exist in the vault."""
+
+    pass

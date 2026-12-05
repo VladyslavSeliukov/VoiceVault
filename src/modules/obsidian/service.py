@@ -167,7 +167,12 @@ async def read_note_content(filepath: str) -> str | None:
         str | None: The full text content of the markdown file, or None if the
             file does not exist, is not a file, or cannot be read.
     """
-    full_path = Path(settings.OBSIDIAN_DIR) / "Processed" / filepath
+    base = (Path(settings.OBSIDIAN_DIR) / "Processed").resolve()
+    full_path = (base / filepath).resolve()
+
+    if not full_path.is_relative_to(base):
+        logger.warning(f"[obsidian] Path escapes the vault: {filepath!r}")
+        return None
 
     if not full_path.exists() or not full_path.is_file():
         logger.warning(f"[obsidian] File not found or not a file: {full_path}")

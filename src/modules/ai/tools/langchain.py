@@ -1,10 +1,37 @@
 from datetime import date
 
-from langchain_core.tools import StructuredTool
+from langchain_core.runnables import RunnableConfig
+from langchain_core.tools import StructuredTool, ToolException
+from pydantic import ValidationError
 
+from core.db import AsyncSessionLocal
+from core.exceptions import (
+    BufferStateError,
+    DatabaseError,
+    NoteNotFoundError,
+    VaultIOError,
+)
 from modules.ai.tools import core
-from modules.ai.tools.schemas import SearchNotesArgs
+from modules.ai.tools.schemas import CreateNoteArgs, GetNoteArgs, SearchNotesArgs
 from modules.vector.schemas import NoteHit
+
+
+def _format_validation_error(error: ValidationError) -> str:
+    """Describe invalid tool arguments so the model can fix its next call.
+
+    Args:
+        error: The error raised while validating the tool arguments.
+
+    Returns:
+        One line listing each invalid field and what is wrong with it.
+    """
+    problems = []
+    for err in error.errors():
+        field = ".".join(str(part) for part in err["loc"])
+        problems.append(f"{field}: {err['msg']}")
+
+    summary = "; ".join(problems)
+    return f"Invalid arguments: {summary}. Fix them and call the tool again."
 
 
 def _format_hit(hit: NoteHit) -> str:
@@ -58,4 +85,140 @@ search_notes_tool = StructuredTool.from_function(
         "like 'in November' or 'last week' into exact days."
     ),
     args_schema=SearchNotesArgs,
+    handle_validation_error=_format_validation_error,
+)
+
+
+async def _get_note(filename: str) -> str:
+    """Read a note and turn a missing file into an error the model can act on.
+
+    Args:
+        filename: Exact filename of the note.
+
+    Returns:
+        The full markdown of the note.
+
+    Raises:
+        ToolException: If the note does not exist; the tool reports the message
+            to the model instead of failing.
+    """
+    try:
+        return await core.get_note(filename)
+    except NoteNotFoundError as e:
+        msg = f"Note '{filename}' not found. Call search_notes to get exact filenames."
+        raise ToolException(msg) from e
+
+
+get_note_tool = StructuredTool.from_function(
+    coroutine=_get_note,
+    name="get_note",
+    description="Read the full text of one note by its exact filename.",
+    args_schema=GetNoteArgs,
+    handle_tool_error=True,
+    handle_validation_error=_format_validation_error,
+)
+
+
+async def _list_tags() -> str:
+    """Read the tag taxonomy in a session that lives for this one call.
+
+    Returns:
+        Tag names separated by commas, or a notice when there are none.
+
+    Raises:
+        ToolException: If the database is unavailable; the tool reports the
+            message to the model instead of failing.
+    """
+    try:
+        async with AsyncSessionLocal() as session:
+            tags = await core.list_tags(session)
+    except DatabaseError as e:
+        msg = (
+            "Tags are unavailable due to a database error. "
+            "Do not retry; tell the user to try again later."
+        )
+        raise ToolException(msg) from e
+
+    if not tags:
+        return "No tags exist yet."
+    return ", ".join(tags)
+
+
+list_tags_tool = StructuredTool.from_function(
+    coroutine=_list_tags,
+    name="list_tags",
+    description="List every tag a note can be labelled with.",
+    handle_tool_error=True,
+    handle_validation_error=_format_validation_error,
+)
+
+
+async def _create_note(
+    title: str,
+    summary: str,
+    config: RunnableConfig,
+    tags: list[str] | None = None,
+    action_points: list[str] | None = None,
+) -> str:
+    """Save a note for the voice message this conversation started from.
+
+    `config` is filled in by LangChain and is not part of the model's schema.
+    A missing `thread_id` or `source` is a bug in the code that started the
+    agent, not something the model can fix, so it is not reported as text.
+
+    Args:
+        title: Short title, also used as the filename.
+        summary: Main points of the voice message.
+        config: Run config carrying `thread_id` and `source` in `configurable`.
+        tags: Requested tags.
+        action_points: Tasks mentioned in the voice message.
+
+    Returns:
+        A confirmation with the filename, or a notice that the note exists.
+
+    Raises:
+        ToolException: If storage fails; the tool reports the message to the
+            model instead of failing.
+    """
+    configurable = config.get("configurable", {})
+    thread_id: str = configurable["thread_id"]
+    source: str = configurable["source"]
+
+    try:
+        async with AsyncSessionLocal() as session:
+            created = await core.create_note(
+                session,
+                title=title,
+                summary=summary,
+                tags=tags or [],
+                action_points=action_points or [],
+                thread_id=thread_id,
+                source=source,
+            )
+    except (DatabaseError, VaultIOError, BufferStateError) as e:
+        msg = (
+            "The note was not saved due to a storage error. "
+            "Do not retry; tell the user to try again later."
+        )
+        raise ToolException(msg) from e
+
+    if created is None:
+        return "A note for this voice message is already saved. Do not create it again."
+
+    reply = f"Saved note '{created.filename}'."
+    if created.dropped_tags:
+        reply += f" Dropped unknown tags: {', '.join(created.dropped_tags)}."
+    return reply
+
+
+create_note_tool = StructuredTool.from_function(
+    coroutine=_create_note,
+    name="create_note",
+    description=(
+        "Save a new note from the user's voice message. "
+        "Call list_tags first and use only those tags."
+    ),
+    args_schema=CreateNoteArgs,
+    handle_tool_error=True,
+    handle_validation_error=_format_validation_error,
 )

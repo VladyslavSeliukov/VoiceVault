@@ -151,6 +151,65 @@ class TestNoteReadingOperations:
         result: str | None = await read_note_content("some_folder")
         assert result is None
 
+    @pytest.mark.parametrize(
+        "filepath",
+        [
+            "../RAW/secret.md",
+            "{vault}/RAW/secret.md",
+            "../Processed_old/secret.md",
+            "link.md",
+        ],
+        ids=["dotdot", "absolute", "sibling_prefix", "symlink"],
+    )
+    async def test_read_note_content_rejects_path_outside_processed(
+        self, isolate_filesystem: Any, filepath: str
+    ) -> None:
+        """Verifies existing files outside 'Processed' cannot be read.
+
+        Every target file exists, so None proves the path check rejected it
+        rather than the file being missing.
+        """
+        vault = Path(settings.OBSIDIAN_DIR)
+        secret = vault / "RAW" / "secret.md"
+        secret.write_text("private", encoding="utf-8")
+
+        sibling = vault / "Processed_old"
+        sibling.mkdir()
+        (sibling / "secret.md").write_text("private", encoding="utf-8")
+
+        (vault / "Processed" / "link.md").symlink_to(secret)
+
+        assert await read_note_content(filepath.format(vault=vault)) is None
+
+    @pytest.mark.parametrize(
+        "filepath",
+        ["Gym.md", "2026/Gym.md", "2026/../Gym.md"],
+        ids=["plain", "subfolder", "dotdot_inside"],
+    )
+    async def test_read_note_content_allows_path_inside_processed(
+        self, isolate_filesystem: Any, filepath: str
+    ) -> None:
+        """Verifies the path check does not reject notes inside 'Processed'."""
+        processed = Path(settings.OBSIDIAN_DIR) / "Processed"
+        (processed / "2026").mkdir()
+        (processed / "Gym.md").write_text("gym", encoding="utf-8")
+        (processed / "2026" / "Gym.md").write_text("gym", encoding="utf-8")
+
+        assert await read_note_content(filepath) == "gym"
+
+    async def test_read_note_content_allows_vault_behind_symlink(
+        self, isolate_filesystem: Path, monkeypatch: Any
+    ) -> None:
+        """Verifies notes are readable when OBSIDIAN_DIR itself is a symlink."""
+        vault = Path(settings.OBSIDIAN_DIR)
+        (vault / "Processed" / "Gym.md").write_text("gym", encoding="utf-8")
+
+        vault_link = isolate_filesystem / "vault_link"
+        vault_link.symlink_to(vault)
+        monkeypatch.setattr(settings, "OBSIDIAN_DIR", str(vault_link))
+
+        assert await read_note_content("Gym.md") == "gym"
+
 
 class TestInternalUtilities:
     """Tests for underlying file writing and YAML frontmatter generation."""
