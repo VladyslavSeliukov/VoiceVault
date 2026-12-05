@@ -36,3 +36,15 @@ class SearchNotesArgs(BaseModel):
     limit: int = Field(
         default=5, ge=1, le=20, description="Maximum number of notes to return."
     )
+
+
+class GetNoteArgs(BaseModel):
+    """Arguments of the note reading tool, as the model sees them.
+
+    Attributes:
+        filename: Exact filename of the note inside the 'Processed' folder.
+    """
+
+    filename: str = Field(
+        description="Exact filename from search_notes results, e.g. 'Gym plan.md'."
+    )

@@ -1,6 +1,8 @@
 from datetime import UTC, date, datetime, time, timedelta
 
+from core.exceptions import NoteNotFoundError
 from modules.ai.embeddings import generate_embedding
+from modules.obsidian.service import read_note_content
 from modules.vector import qdrant
 from modules.vector.schemas import NoteHit
 
@@ -41,3 +43,25 @@ async def search_notes(
         date_to=_day_start(date_to + timedelta(days=1)) if date_to else None,
         limit=limit,
     )
+
+
+async def get_note(filename: str) -> str:
+    """Return the full text of a processed note.
+
+    Paths that point outside the 'Processed' folder are treated as missing,
+    so the caller cannot tell them apart from a note that does not exist.
+
+    Args:
+        filename: Name of the note inside the vault's 'Processed' folder.
+
+    Returns:
+        The note's markdown, including its frontmatter.
+
+    Raises:
+        NoteNotFoundError: If the note is missing, unreadable or outside
+            the 'Processed' folder.
+    """
+    content = await read_note_content(filename)
+    if content is None:
+        raise NoteNotFoundError(filename)
+    return content

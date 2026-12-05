@@ -3,11 +3,13 @@ from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
+from langchain_core.messages import ToolMessage
+from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
-from pydantic import ValidationError
 
+from core.exceptions import NoteNotFoundError
 from modules.ai.tools import core
-from modules.ai.tools.langchain import search_notes_tool
+from modules.ai.tools.langchain import get_note_tool, search_notes_tool
 from modules.vector.schemas import NoteHit
 
 
@@ -24,6 +26,36 @@ def mock_qdrant_search(mocker: Any) -> AsyncMock:
         return_value=[],
     )
     return mock
+
+
+@pytest.fixture
+def mock_read_note(mocker: Any) -> AsyncMock:
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.read_note_content",
+        new_callable=AsyncMock,
+        return_value="gym body",
+    )
+    return mock
+
+
+async def _call_as_model(tool: BaseTool, args: dict[str, Any]) -> ToolMessage:
+    """Invoke a tool the way an agent does, with a tool call from the model.
+
+    Args:
+        tool: The tool to invoke.
+        args: Arguments as the model sent them, before validation.
+
+    Returns:
+        The tool message that would go back to the model.
+    """
+    message = await tool.ainvoke({
+        "type": "tool_call",
+        "id": "call_1",
+        "name": tool.name,
+        "args": args,
+    })
+    assert isinstance(message, ToolMessage)
+    return message
 
 
 async def test_core_converts_days_to_half_open_utc_range(
@@ -89,11 +121,63 @@ async def test_tool_reports_empty_result(mock_qdrant_search: AsyncMock) -> None:
     assert result == "No matching notes found."
 
 
-async def test_tool_rejects_out_of_range_limit(mock_qdrant_search: AsyncMock) -> None:
-    with pytest.raises(ValidationError):
-        await search_notes_tool.ainvoke({"query": "gym", "limit": 500})
+async def test_tool_reports_invalid_args_to_model(
+    mock_qdrant_search: AsyncMock,
+) -> None:
+    message = await _call_as_model(
+        search_notes_tool, {"query": "gym", "tags": "work", "limit": 500}
+    )
 
+    assert message.status == "error"
+    assert message.content == (
+        "Invalid arguments: tags: Input should be a valid list; "
+        "limit: Input should be less than or equal to 20. "
+        "Fix them and call the tool again."
+    )
     mock_qdrant_search.assert_not_awaited()
+
+
+async def test_core_get_note_returns_content(mock_read_note: AsyncMock) -> None:
+    assert await core.get_note("Gym.md") == "gym body"
+
+    mock_read_note.assert_awaited_once_with("Gym.md")
+
+
+async def test_core_get_note_raises_when_missing(mock_read_note: AsyncMock) -> None:
+    mock_read_note.return_value = None
+
+    with pytest.raises(NoteNotFoundError):
+        await core.get_note("Nope.md")
+
+
+async def test_get_note_tool_returns_content(mock_read_note: AsyncMock) -> None:
+    message = await _call_as_model(get_note_tool, {"filename": "Gym.md"})
+
+    assert message.status == "success"
+    assert message.content == "gym body"
+
+
+async def test_get_note_tool_reports_missing_note(mock_read_note: AsyncMock) -> None:
+    mock_read_note.return_value = None
+
+    message = await _call_as_model(get_note_tool, {"filename": "Nope.md"})
+
+    assert message.status == "error"
+    assert message.content == (
+        "Note 'Nope.md' not found. Call search_notes to get exact filenames."
+    )
+
+
+async def test_get_note_tool_reports_missing_filename(
+    mock_read_note: AsyncMock,
+) -> None:
+    message = await _call_as_model(get_note_tool, {})
+
+    assert message.status == "error"
+    assert message.content == (
+        "Invalid arguments: filename: Field required. Fix them and call the tool again."
+    )
+    mock_read_note.assert_not_awaited()
 
 
 def test_tool_schema_exposes_descriptions_to_model() -> None:
