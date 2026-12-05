@@ -3,7 +3,8 @@ from datetime import date
 from langchain_core.tools import StructuredTool, ToolException
 from pydantic import ValidationError
 
-from core.exceptions import NoteNotFoundError
+from core.db import AsyncSessionLocal
+from core.exceptions import DatabaseError, NoteNotFoundError
 from modules.ai.tools import core
 from modules.ai.tools.schemas import GetNoteArgs, SearchNotesArgs
 from modules.vector.schemas import NoteHit
@@ -107,6 +108,40 @@ get_note_tool = StructuredTool.from_function(
     name="get_note",
     description="Read the full text of one note by its exact filename.",
     args_schema=GetNoteArgs,
+    handle_tool_error=True,
+    handle_validation_error=_format_validation_error,
+)
+
+
+async def _list_tags() -> str:
+    """Read the tag taxonomy in a session that lives for this one call.
+
+    Returns:
+        Tag names separated by commas, or a notice when there are none.
+
+    Raises:
+        ToolException: If the database is unavailable; the tool reports the
+            message to the model instead of failing.
+    """
+    try:
+        async with AsyncSessionLocal() as session:
+            tags = await core.list_tags(session)
+    except DatabaseError as e:
+        msg = (
+            "Tags are unavailable due to a database error. "
+            "Do not retry; tell the user to try again later."
+        )
+        raise ToolException(msg) from e
+
+    if not tags:
+        return "No tags exist yet."
+    return ", ".join(tags)
+
+
+list_tags_tool = StructuredTool.from_function(
+    coroutine=_list_tags,
+    name="list_tags",
+    description="List every tag a note can be labelled with.",
     handle_tool_error=True,
     handle_validation_error=_format_validation_error,
 )

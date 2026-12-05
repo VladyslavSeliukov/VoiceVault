@@ -1,8 +1,11 @@
 from datetime import UTC, date, datetime, time, timedelta
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from core.exceptions import NoteNotFoundError
 from modules.ai.embeddings import generate_embedding
 from modules.obsidian.service import read_note_content
+from modules.tags.service import get_all_tags
 from modules.vector import qdrant
 from modules.vector.schemas import NoteHit
 
@@ -65,3 +68,19 @@ async def get_note(filename: str) -> str:
     if content is None:
         raise NoteNotFoundError(filename)
     return content
+
+
+async def list_tags(session: AsyncSession) -> list[str]:
+    """Return the tags a note is allowed to have.
+
+    The caller owns the session, so the same logic works with any session
+    lifecycle: one per tool call in the agent, or the MCP server's own.
+    A DatabaseError from the tags service propagates unchanged.
+
+    Args:
+        session: Open database session to read the tag taxonomy from.
+
+    Returns:
+        All tag names, sorted alphabetically.
+    """
+    return await get_all_tags(session)

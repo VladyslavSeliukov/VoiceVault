@@ -1,15 +1,19 @@
 from datetime import UTC, date, datetime
 from typing import Any
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
-from core.exceptions import NoteNotFoundError
+from core.exceptions import DatabaseError, NoteNotFoundError
 from modules.ai.tools import core
-from modules.ai.tools.langchain import get_note_tool, search_notes_tool
+from modules.ai.tools.langchain import (
+    get_note_tool,
+    list_tags_tool,
+    search_notes_tool,
+)
 from modules.vector.schemas import NoteHit
 
 
@@ -36,6 +40,32 @@ def mock_read_note(mocker: Any) -> AsyncMock:
         return_value="gym body",
     )
     return mock
+
+
+@pytest.fixture
+def mock_get_all_tags(mocker: Any) -> AsyncMock:
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.get_all_tags",
+        new_callable=AsyncMock,
+        return_value=["health", "work"],
+    )
+    return mock
+
+
+@pytest.fixture
+def mock_session_factory(mocker: Any) -> MagicMock:
+    """Replace the tool's session factory with one yielding a fake session.
+
+    `factory()` returns an async context manager whose `__aenter__` gives
+    the session, so tests can check which session was used and that
+    `__aexit__` closed it.
+
+    Returns:
+        The patched session factory.
+    """
+    factory: MagicMock = mocker.patch("modules.ai.tools.langchain.AsyncSessionLocal")
+    factory.return_value.__aenter__.return_value = MagicMock(name="session")
+    return factory
 
 
 async def _call_as_model(tool: BaseTool, args: dict[str, Any]) -> ToolMessage:
@@ -195,3 +225,52 @@ def test_tool_schema_exposes_descriptions_to_model() -> None:
     }
     assert schema["required"] == ["query"]
     assert all("description" in field for field in schema["properties"].values())
+
+
+async def test_core_list_tags_reads_with_given_session(
+    mock_get_all_tags: AsyncMock,
+) -> None:
+    session = MagicMock(name="session")
+
+    assert await core.list_tags(session) == ["health", "work"]
+
+    mock_get_all_tags.assert_awaited_once_with(session)
+
+
+async def test_list_tags_tool_returns_comma_separated_tags(
+    mock_get_all_tags: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    message = await _call_as_model(list_tags_tool, {})
+
+    assert message.status == "success"
+    assert message.content == "health, work"
+
+    context = mock_session_factory.return_value
+    mock_get_all_tags.assert_awaited_once_with(context.__aenter__.return_value)
+    context.__aexit__.assert_awaited_once()
+
+
+async def test_list_tags_tool_reports_empty_taxonomy(
+    mock_get_all_tags: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    mock_get_all_tags.return_value = []
+
+    message = await _call_as_model(list_tags_tool, {})
+
+    assert message.status == "success"
+    assert message.content == "No tags exist yet."
+
+
+async def test_list_tags_tool_reports_database_error(
+    mock_get_all_tags: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    mock_get_all_tags.side_effect = DatabaseError("connection refused")
+
+    message = await _call_as_model(list_tags_tool, {})
+
+    assert message.status == "error"
+    assert message.content == (
+        "Tags are unavailable due to a database error. "
+        "Do not retry; tell the user to try again later."
+    )
+    mock_session_factory.return_value.__aexit__.assert_awaited_once()
