@@ -18,7 +18,9 @@ from alembic import context
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option("sqlalchemy.url", settings.POSTGRES_URL)
+# The .ini parser treats '%' as interpolation, and the URL has percent-encoded
+# credentials, so double it to keep it literal.
+config.set_main_option("sqlalchemy.url", settings.POSTGRES_URL.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

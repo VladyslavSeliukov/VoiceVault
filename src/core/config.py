@@ -1,4 +1,5 @@
 from typing import Literal
+from urllib.parse import quote
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
@@ -84,6 +85,8 @@ class Settings(BaseSettings):
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
         RABBITMQ_URL: Dynamically constructs the AMQP connection string for RabbitMQ.
+        POSTGRES_DSN: Plain libpq connection string for PostgreSQL, as raw psycopg
+            and the LangGraph checkpointer expect.
         POSTGRES_URL: Dynamically constructs the async connection string for PostgreSQL
             via psycopg3.
         OLLAMA_BASE_URL: The Ollama server root URL without the '/api' suffix.
@@ -155,9 +158,20 @@ class Settings(BaseSettings):
         return f"amqp://{self.RABBITMQ_USER}:{self.RABBITMQ_PASS}@rabbitmq:5672/"
 
     @property
+    def POSTGRES_DSN(self) -> str:
+        """Plain PostgreSQL connection string without a SQLAlchemy driver prefix.
+
+        The user and password are percent-encoded, so characters like '@' or '/'
+        in them cannot be mistaken for parts of the URL.
+        """
+        user = quote(self.POSTGRES_USER, safe="")
+        password = quote(self.POSTGRES_PASSWORD, safe="")
+        return f"postgresql://{user}:{password}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+
+    @property
     def POSTGRES_URL(self) -> str:
         """Dynamically constructs the connection string for PostgreSQL via psycopg3."""
-        return f"postgresql+psycopg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        return self.POSTGRES_DSN.replace("postgresql://", "postgresql+psycopg://", 1)
 
     @property
     def OLLAMA_BASE_URL(self) -> str:
