@@ -18,7 +18,9 @@ from alembic import context
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option("sqlalchemy.url", settings.POSTGRES_URL)
+# The .ini parser treats '%' as interpolation, and the URL has percent-encoded
+# credentials, so double it to keep it literal.
+config.set_main_option("sqlalchemy.url", settings.POSTGRES_URL.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
@@ -31,6 +33,29 @@ if config.config_file_name is not None:
 # target_metadata = mymodel.Base.metadata
 
 target_metadata = Base.metadata
+
+# Tables owned by the LangGraph checkpointer. It creates and migrates them
+# itself in setup(), so autogenerate must not see them as tables to drop.
+CHECKPOINTER_TABLE_PREFIX = "checkpoint"
+
+
+def include_object(
+    obj: object,
+    name: str | None,
+    type_: str,
+    reflected: bool,
+    compare_to: object | None,
+) -> bool:
+    """Tell autogenerate which database objects it should compare.
+
+    Alembic calls this for every table, column and index it finds.
+
+    Returns:
+        False for checkpointer tables, True for everything else.
+    """
+    if type_ == "table" and name and name.startswith(CHECKPOINTER_TABLE_PREFIX):
+        return False
+    return True
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -54,6 +79,7 @@ def run_migrations_offline() -> None:
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -63,7 +89,11 @@ def run_migrations_offline() -> None:
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        include_object=include_object,
+    )
 
     with context.begin_transaction():
         context.run_migrations()

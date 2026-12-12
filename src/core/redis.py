@@ -96,3 +96,27 @@ class RedisKeys:
             str: Formatted Redis key string.
         """
         return f"voicevault:idempotency:agent_note:{note_hash}"
+
+    @staticmethod
+    def agent_answer_done(status_message_id: int) -> str:
+        """Generates the Redis key marking a question as already answered.
+
+        Args:
+            status_message_id (int): Telegram message ID of the question's status.
+
+        Returns:
+            str: Formatted Redis key string.
+        """
+        return f"voicevault:idempotency:agent_answer:{status_message_id}"
+
+    @staticmethod
+    def agent_thread_lock(thread_id: str) -> str:
+        """Generates the Redis key that lets one question per conversation run.
+
+        Args:
+            thread_id (str): The agent conversation ID.
+
+        Returns:
+            str: Formatted Redis key string.
+        """
+        return f"voicevault:lock:agent_thread:{thread_id}"
