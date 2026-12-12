@@ -58,6 +58,11 @@ class Settings(BaseSettings):
         REDIS_URL: The connection string for the Redis instance used for buffer state.
         FLUSH_TIMEOUT_MINUTES: The inactivity duration in minutes before triggering an
             auto-flush.
+        AGENT_LOCK_TTL_SECONDS: How long a conversation lock lives if its task dies
+            without releasing it; must exceed the longest agent run.
+        AGENT_LOCK_WAIT_SECONDS: How long a question waits for the previous question
+            in the same conversation before the user is told to wait.
+        AGENT_RECURSION_LIMIT: The maximum number of graph steps in one agent run.
         IDEMPOTENCY_TTL_SECONDS: The time-to-live in seconds for idempotency locks to
             prevent duplicate tasks.
 
@@ -130,6 +135,10 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
     FLUSH_TIMEOUT_MINUTES: int = 60
     IDEMPOTENCY_TTL_SECONDS: int = 86400
+
+    AGENT_LOCK_TTL_SECONDS: int = 1800
+    AGENT_LOCK_WAIT_SECONDS: int = 300
+    AGENT_RECURSION_LIMIT: int = 12
 
     RABBITMQ_USER: str
     RABBITMQ_PASS: str
