@@ -1,13 +1,22 @@
 import subprocess
 from collections.abc import AsyncGenerator
+from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest_asyncio
+from langchain_core.messages import AIMessage
 
 from modules.agent.runtime import (
+    AGENT_TOOLS,
     CheckpointPool,
     create_checkpointer,
     open_checkpoint_pool,
 )
+from modules.agent.tasks import agent_ask_task
+from modules.ai.agent.graph import build_agent_graph
+from tests.unit.test_agent_graph import ScriptedChatModel
+
+THREAD_USER_ID = 4242
 
 CHECKPOINTER_TABLES = {
     "checkpoint_blobs",
@@ -59,3 +68,29 @@ async def test_alembic_autogenerate_ignores_checkpointer_tables(
     )
 
     assert result.returncode == 0, result.stderr
+
+
+async def test_second_question_sees_first_after_worker_restart(mocker: Any) -> None:
+    """Verifies the conversation survives a new pool, saver and graph.
+
+    Each question runs on its own pool and graph, as two worker processes
+    would, so the history can only come from Postgres.
+    """
+    mocker.patch("modules.agent.tasks.publish_ui_event", new_callable=AsyncMock)
+    first = ScriptedChatModel(replies=[AIMessage("You planned a hike.")])
+    second = ScriptedChatModel(replies=[AIMessage("On Saturday.")])
+
+    for model, question, status_id in [
+        (first, "What did I plan?", 1),
+        (second, "When?", 2),
+    ]:
+        pool = await open_checkpoint_pool()
+        graph = build_agent_graph(model, AGENT_TOOLS, await create_checkpointer(pool))
+        await agent_ask_task(THREAD_USER_ID, question, status_id, graph=graph)
+        await pool.close()
+
+    assert [m.content for m in second.seen[0][1:]] == [
+        "What did I plan?",
+        "You planned a hike.",
+        "When?",
+    ]

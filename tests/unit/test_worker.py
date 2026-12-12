@@ -5,8 +5,10 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from taskiq import TaskiqState
 from taskiq.abc.broker import EventHandler
+from taskiq_dependencies import DependencyGraph
 
 import worker
+from modules.agent.tasks import agent_ask_task
 from tests.unit.test_agent_graph import ScriptedChatModel
 
 
@@ -79,3 +81,21 @@ async def test_shutdown_closes_checkpoint_pool(mocker: Any) -> None:
     await _run(worker.shutdown_event, state)
 
     state.checkpoint_pool.close.assert_awaited_once()
+
+
+async def test_agent_task_gets_graph_from_worker_state() -> None:
+    """Verifies Taskiq injects the startup graph into agent_ask_task.
+
+    Resolves dependencies the way Taskiq's receiver does, since calling the
+    task directly in tests skips this step.
+    """
+    graph = object()
+    state = TaskiqState()
+    state.agent_graph = graph
+
+    async with DependencyGraph(agent_ask_task.original_func).async_ctx({
+        TaskiqState: state
+    }) as ctx:
+        kwargs = await ctx.resolve_kwargs()
+
+    assert kwargs == {"graph": graph}

@@ -54,11 +54,13 @@ async def shutdown_event(state: TaskiqState) -> None:
     await state.checkpoint_pool.close()
 
 
+import modules.agent.tasks as agent_tasks  # noqa
 import modules.voice.tasks as voice_tasks  # noqa
 import modules.voice.cron as voice_cron  # noqa
 import modules.vector.cron as vector_cron  # noqa
 
 __all__ = [
+    "agent_tasks",
     "voice_tasks",
     "vector_cron",
     "voice_cron",
