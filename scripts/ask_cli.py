@@ -15,18 +15,15 @@ import sys
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
-from langchain_core.tools import BaseTool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.errors import GraphRecursionError
 
 from core.config import settings
+from modules.agent.runtime import AGENT_TOOLS
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.agent.state import AgentState
 from modules.ai.providers import get_chat_model
-from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
 
-# create_note is left out: it needs the voice message's 'source' in the config.
-TOOLS: list[BaseTool] = [search_notes_tool, get_note_tool, list_tags_tool]
 RECURSION_LIMIT = 12
 CONFIG: RunnableConfig = {
     "configurable": {"thread_id": "cli"},
@@ -58,7 +55,7 @@ async def ask(question: str) -> None:
         question: The user's question about their notes.
     """
     print(f"provider: {settings.AGENT_PROVIDER}\n")
-    graph = build_agent_graph(get_chat_model("agent"), TOOLS, InMemorySaver())
+    graph = build_agent_graph(get_chat_model("agent"), AGENT_TOOLS, InMemorySaver())
     start: AgentState = {"messages": [HumanMessage(question)], "rewrites": 0}
 
     try:
