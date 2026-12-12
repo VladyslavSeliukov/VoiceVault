@@ -1,0 +1,81 @@
+import inspect
+from typing import Any
+
+from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.checkpoint.memory import InMemorySaver
+from taskiq import TaskiqState
+from taskiq.abc.broker import EventHandler
+
+import worker
+from tests.unit.test_agent_graph import ScriptedChatModel
+
+
+async def _run(handler: EventHandler, state: TaskiqState) -> None:
+    """Call a Taskiq event handler, awaiting it when it is async.
+
+    Taskiq types handlers as sync-or-async, so mypy needs the check.
+
+    Args:
+        handler: Function registered with broker.on_event.
+        state: State passed to the handler.
+    """
+    result = handler(state)
+    if inspect.isawaitable(result):
+        await result
+
+
+async def _start_worker(mocker: Any, checkpointer: InMemorySaver) -> TaskiqState:
+    """Run worker startup with every external service replaced.
+
+    Args:
+        mocker: pytest-mock fixture.
+        checkpointer: Saver that create_checkpointer will return.
+
+    Returns:
+        The state filled by startup_event.
+    """
+    mocker.patch.object(worker, "start_metrics_server")
+    mocker.patch.object(worker, "init_qdrant", new_callable=mocker.AsyncMock)
+    mocker.patch.object(worker, "open_checkpoint_pool", return_value=mocker.AsyncMock())
+    mocker.patch.object(worker, "create_checkpointer", return_value=checkpointer)
+    mocker.patch.object(
+        worker,
+        "get_chat_model",
+        return_value=ScriptedChatModel(replies=[AIMessage("hi")]),
+    )
+    state = TaskiqState()
+    await _run(worker.startup_event, state)
+    return state
+
+
+async def test_startup_wires_graph_to_checkpointer_from_pool(mocker: Any) -> None:
+    """Verifies the graph in the state saves through the pool's checkpointer."""
+    checkpointer = InMemorySaver()
+
+    state = await _start_worker(mocker, checkpointer)
+
+    worker.create_checkpointer.assert_awaited_once_with(state.checkpoint_pool)  # type: ignore[attr-defined]
+    assert state.agent_graph.checkpointer is checkpointer
+
+
+async def test_startup_graph_remembers_conversation(mocker: Any) -> None:
+    """Verifies the stored graph is the agent loop and keeps history per thread."""
+    state = await _start_worker(mocker, InMemorySaver())
+    config = {"configurable": {"thread_id": "1"}}
+
+    await state.agent_graph.ainvoke(
+        {"messages": [HumanMessage("q")], "rewrites": 0}, config
+    )
+    saved = await state.agent_graph.aget_state(config)
+
+    assert [m.content for m in saved.values["messages"]] == ["q", "hi"]
+
+
+async def test_shutdown_closes_checkpoint_pool(mocker: Any) -> None:
+    """Verifies the pool's connections are released when the worker stops."""
+    state = TaskiqState()
+    state.checkpoint_pool = mocker.AsyncMock()
+
+    await _run(worker.shutdown_event, state)
+
+    state.checkpoint_pool.close.assert_awaited_once()
