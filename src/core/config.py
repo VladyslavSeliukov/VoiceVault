@@ -40,6 +40,13 @@ class Settings(BaseSettings):
         OLLAMA_KEEP_ALIVE: The duration to keep the LLM/embedding model loaded in memory
             after requests.
 
+        WHISPER_TIMEOUT: The HTTP timeout in seconds for one transcription request to
+            the whisper server.
+        OLLAMA_TIMEOUT_EMBEDDING: The HTTP timeout in seconds for one embedding request
+            to Ollama.
+        OLLAMA_TIMEOUT_LLM: The HTTP timeout in seconds for one chat model request;
+            also applied to the "anthropic" provider.
+
         AGENT_PROVIDER: The chat model provider used by the agent ("ollama" or
             "anthropic").
         JUDGE_PROVIDER: The chat model provider used by the eval judge.
