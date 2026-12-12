@@ -1,3 +1,4 @@
+import subprocess
 from collections.abc import AsyncGenerator
 
 import pytest_asyncio
@@ -45,3 +46,16 @@ async def test_setup_can_run_on_every_worker_start(pool: CheckpointPool) -> None
     """Verifies a restart does not fail on tables that already exist."""
     await create_checkpointer(pool)
     await create_checkpointer(pool)
+
+
+async def test_alembic_autogenerate_ignores_checkpointer_tables(
+    pool: CheckpointPool,
+) -> None:
+    """Verifies autogenerate would not emit drop_table for checkpointer tables."""
+    await create_checkpointer(pool)
+
+    result = subprocess.run(
+        ["alembic", "check"], capture_output=True, text=True, check=False
+    )
+
+    assert result.returncode == 0, result.stderr
