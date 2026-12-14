@@ -96,6 +96,8 @@ class Settings(BaseSettings):
         QDRANT_SCORE_THRESHOLD: The minimum cosine similarity score (0.0 to 1.0)
             required for a retrieved vector to be considered a relevant match,
             filtering out unrelated context.
+        VECTOR_SYNC_CRON: The cron schedule of the task that syncs vault notes to
+            Qdrant.
 
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
@@ -170,6 +172,7 @@ class Settings(BaseSettings):
     QDRANT_VECTOR_SIZE: int = 1024
     QDRANT_SEARCH_LIMIT: int = 3
     QDRANT_SCORE_THRESHOLD: float = 0.5
+    VECTOR_SYNC_CRON: str = "* * * * *"
 
     @property
     def WHISPER_URL(self) -> str:

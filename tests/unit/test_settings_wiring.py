@@ -48,6 +48,17 @@ def test_engine_pool_is_sized_from_settings() -> None:
     assert printed == "3 4 5.5"
 
 
+def test_vault_sync_runs_on_schedule_from_settings() -> None:
+    """Verifies the vault sync task is scheduled with VECTOR_SYNC_CRON."""
+    printed = _run_with_env(
+        "from modules.vector.cron import sync_vault_to_qdrant_task as t; "
+        "print(t.labels['schedule'][0]['cron'])",
+        VECTOR_SYNC_CRON="*/15 * * * *",
+    )
+
+    assert printed == "*/15 * * * *"
+
+
 async def test_checkpoint_pool_is_sized_from_settings(
     mocker: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
