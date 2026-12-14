@@ -1,6 +1,12 @@
 import os
 import subprocess
 import sys
+from typing import Any
+
+import pytest
+
+from core.config import settings
+from modules.agent.runtime import open_checkpoint_pool
 
 
 def _run_with_env(code: str, **env: str) -> str:
@@ -40,3 +46,18 @@ def test_engine_pool_is_sized_from_settings() -> None:
     )
 
     assert printed == "3 4 5.5"
+
+
+async def test_checkpoint_pool_is_sized_from_settings(
+    mocker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies the checkpointer pool takes its sizes from settings."""
+    monkeypatch.setattr(settings, "AGENT_CHECKPOINT_POOL_MIN_SIZE", 2)
+    monkeypatch.setattr(settings, "AGENT_CHECKPOINT_POOL_MAX_SIZE", 7)
+    pool_class = mocker.patch("modules.agent.runtime.CheckpointPool")
+    pool_class.return_value.open = mocker.AsyncMock()
+
+    await open_checkpoint_pool()
+
+    kwargs = pool_class.call_args.kwargs
+    assert (kwargs["min_size"], kwargs["max_size"]) == (2, 7)

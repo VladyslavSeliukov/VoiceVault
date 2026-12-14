@@ -63,6 +63,10 @@ class Settings(BaseSettings):
         AGENT_LOCK_WAIT_SECONDS: How long a question waits for the previous question
             in the same conversation before the user is told to wait.
         AGENT_RECURSION_LIMIT: The maximum number of graph steps in one agent run.
+        AGENT_CHECKPOINT_POOL_MIN_SIZE: The number of Postgres connections the
+            agent checkpointer keeps open in each worker process.
+        AGENT_CHECKPOINT_POOL_MAX_SIZE: The maximum number of Postgres connections
+            the agent checkpointer may open in each worker process.
         IDEMPOTENCY_TTL_SECONDS: The time-to-live in seconds for idempotency locks to
             prevent duplicate tasks.
 
@@ -145,6 +149,8 @@ class Settings(BaseSettings):
     AGENT_LOCK_TTL_SECONDS: int = 1800
     AGENT_LOCK_WAIT_SECONDS: int = 300
     AGENT_RECURSION_LIMIT: int = 12
+    AGENT_CHECKPOINT_POOL_MIN_SIZE: int = 1
+    AGENT_CHECKPOINT_POOL_MAX_SIZE: int = 10
 
     RABBITMQ_USER: str
     RABBITMQ_PASS: str
