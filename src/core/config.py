@@ -74,6 +74,12 @@ class Settings(BaseSettings):
         POSTGRES_DB: The name of the PostgreSQL database to connect to.
         POSTGRES_HOST: The hostname or IP address of the PostgreSQL server.
         POSTGRES_PORT: The port number on which the PostgreSQL server operates.
+        DB_POOL_SIZE: The number of connections the SQLAlchemy engine keeps open in
+            each process.
+        DB_POOL_MAX_OVERFLOW: The number of extra connections the SQLAlchemy engine
+            may open above DB_POOL_SIZE under load.
+        DB_POOL_TIMEOUT_SECONDS: How long a request waits for a free SQLAlchemy
+            connection before failing.
 
         QDRANT_HOST: The hostname or IP address of the Qdrant vector database server.
         QDRANT_PORT: The port number on which the Qdrant HTTP service operates.
@@ -148,6 +154,9 @@ class Settings(BaseSettings):
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
     POSTGRES_DB: str
+    DB_POOL_SIZE: int = 10
+    DB_POOL_MAX_OVERFLOW: int = 10
+    DB_POOL_TIMEOUT_SECONDS: float = 10.0
 
     QDRANT_HOST: str = "qdrant"
     QDRANT_PORT: int = 6333
