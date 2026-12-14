@@ -1,4 +1,5 @@
 from typing import Literal
+from urllib.parse import quote
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings
@@ -40,6 +41,13 @@ class Settings(BaseSettings):
         OLLAMA_KEEP_ALIVE: The duration to keep the LLM/embedding model loaded in memory
             after requests.
 
+        WHISPER_TIMEOUT: The HTTP timeout in seconds for one transcription request to
+            the whisper server.
+        OLLAMA_TIMEOUT_EMBEDDING: The HTTP timeout in seconds for one embedding request
+            to Ollama.
+        OLLAMA_TIMEOUT_LLM: The HTTP timeout in seconds for one chat model request;
+            also applied to the "anthropic" provider.
+
         AGENT_PROVIDER: The chat model provider used by the agent ("ollama" or
             "anthropic").
         JUDGE_PROVIDER: The chat model provider used by the eval judge.
@@ -50,6 +58,11 @@ class Settings(BaseSettings):
         REDIS_URL: The connection string for the Redis instance used for buffer state.
         FLUSH_TIMEOUT_MINUTES: The inactivity duration in minutes before triggering an
             auto-flush.
+        AGENT_LOCK_TTL_SECONDS: How long a conversation lock lives if its task dies
+            without releasing it; must exceed the longest agent run.
+        AGENT_LOCK_WAIT_SECONDS: How long a question waits for the previous question
+            in the same conversation before the user is told to wait.
+        AGENT_RECURSION_LIMIT: The maximum number of graph steps in one agent run.
         IDEMPOTENCY_TTL_SECONDS: The time-to-live in seconds for idempotency locks to
             prevent duplicate tasks.
 
@@ -77,6 +90,8 @@ class Settings(BaseSettings):
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
         RABBITMQ_URL: Dynamically constructs the AMQP connection string for RabbitMQ.
+        POSTGRES_DSN: Plain libpq connection string for PostgreSQL, as raw psycopg
+            and the LangGraph checkpointer expect.
         POSTGRES_URL: Dynamically constructs the async connection string for PostgreSQL
             via psycopg3.
         OLLAMA_BASE_URL: The Ollama server root URL without the '/api' suffix.
@@ -121,6 +136,10 @@ class Settings(BaseSettings):
     FLUSH_TIMEOUT_MINUTES: int = 60
     IDEMPOTENCY_TTL_SECONDS: int = 86400
 
+    AGENT_LOCK_TTL_SECONDS: int = 1800
+    AGENT_LOCK_WAIT_SECONDS: int = 300
+    AGENT_RECURSION_LIMIT: int = 12
+
     RABBITMQ_USER: str
     RABBITMQ_PASS: str
 
@@ -148,9 +167,20 @@ class Settings(BaseSettings):
         return f"amqp://{self.RABBITMQ_USER}:{self.RABBITMQ_PASS}@rabbitmq:5672/"
 
     @property
+    def POSTGRES_DSN(self) -> str:
+        """Plain PostgreSQL connection string without a SQLAlchemy driver prefix.
+
+        The user and password are percent-encoded, so characters like '@' or '/'
+        in them cannot be mistaken for parts of the URL.
+        """
+        user = quote(self.POSTGRES_USER, safe="")
+        password = quote(self.POSTGRES_PASSWORD, safe="")
+        return f"postgresql://{user}:{password}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+
+    @property
     def POSTGRES_URL(self) -> str:
         """Dynamically constructs the connection string for PostgreSQL via psycopg3."""
-        return f"postgresql+psycopg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        return self.POSTGRES_DSN.replace("postgresql://", "postgresql+psycopg://", 1)
 
     @property
     def OLLAMA_BASE_URL(self) -> str:

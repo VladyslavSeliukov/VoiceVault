@@ -13,12 +13,14 @@ from langgraph.types import Checkpointer
 from modules.ai.agent.state import AgentState
 from modules.ai.llm.prompts import AGENT_SYSTEM_PROMPT
 
+AgentGraph = CompiledStateGraph[AgentState, None, AgentState, AgentState]
+
 
 def build_agent_graph(
     model: BaseChatModel,
     tools: Sequence[BaseTool],
     checkpointer: Checkpointer = None,
-) -> CompiledStateGraph[AgentState, None, AgentState, AgentState]:
+) -> AgentGraph:
     """Build the agent loop: the model calls tools until it can answer.
 
     The model is passed in rather than created here, so tests can use a fake.
