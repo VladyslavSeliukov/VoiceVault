@@ -18,8 +18,9 @@ from modules.vector.qdrant import init_qdrant, upsert_note_vector
 
 
 @broker.task(
-    task_name="sync_vault_to_qdrant", schedule=[{"cron": "* * * * *"}]
-)  # TODO: change to "*/15 * * * *" after basic app implementation
+    task_name="sync_vault_to_qdrant",
+    schedule=[{"cron": settings.VECTOR_SYNC_CRON}],
+)
 async def sync_vault_to_qdrant_task() -> None:
     """Synchronize processed Obsidian markdown notes with the Qdrant vector database.
 

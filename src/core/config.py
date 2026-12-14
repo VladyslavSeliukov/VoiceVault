@@ -63,6 +63,10 @@ class Settings(BaseSettings):
         AGENT_LOCK_WAIT_SECONDS: How long a question waits for the previous question
             in the same conversation before the user is told to wait.
         AGENT_RECURSION_LIMIT: The maximum number of graph steps in one agent run.
+        AGENT_CHECKPOINT_POOL_MIN_SIZE: The number of Postgres connections the
+            agent checkpointer keeps open in each worker process.
+        AGENT_CHECKPOINT_POOL_MAX_SIZE: The maximum number of Postgres connections
+            the agent checkpointer may open in each worker process.
         IDEMPOTENCY_TTL_SECONDS: The time-to-live in seconds for idempotency locks to
             prevent duplicate tasks.
 
@@ -74,6 +78,12 @@ class Settings(BaseSettings):
         POSTGRES_DB: The name of the PostgreSQL database to connect to.
         POSTGRES_HOST: The hostname or IP address of the PostgreSQL server.
         POSTGRES_PORT: The port number on which the PostgreSQL server operates.
+        DB_POOL_SIZE: The number of connections the SQLAlchemy engine keeps open in
+            each process.
+        DB_POOL_MAX_OVERFLOW: The number of extra connections the SQLAlchemy engine
+            may open above DB_POOL_SIZE under load.
+        DB_POOL_TIMEOUT_SECONDS: How long a request waits for a free SQLAlchemy
+            connection before failing.
 
         QDRANT_HOST: The hostname or IP address of the Qdrant vector database server.
         QDRANT_PORT: The port number on which the Qdrant HTTP service operates.
@@ -86,6 +96,8 @@ class Settings(BaseSettings):
         QDRANT_SCORE_THRESHOLD: The minimum cosine similarity score (0.0 to 1.0)
             required for a retrieved vector to be considered a relevant match,
             filtering out unrelated context.
+        VECTOR_SYNC_CRON: The cron schedule of the task that syncs vault notes to
+            Qdrant.
 
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
@@ -139,6 +151,8 @@ class Settings(BaseSettings):
     AGENT_LOCK_TTL_SECONDS: int = 1800
     AGENT_LOCK_WAIT_SECONDS: int = 300
     AGENT_RECURSION_LIMIT: int = 12
+    AGENT_CHECKPOINT_POOL_MIN_SIZE: int = 1
+    AGENT_CHECKPOINT_POOL_MAX_SIZE: int = 10
 
     RABBITMQ_USER: str
     RABBITMQ_PASS: str
@@ -148,6 +162,9 @@ class Settings(BaseSettings):
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
     POSTGRES_DB: str
+    DB_POOL_SIZE: int = 10
+    DB_POOL_MAX_OVERFLOW: int = 10
+    DB_POOL_TIMEOUT_SECONDS: float = 10.0
 
     QDRANT_HOST: str = "qdrant"
     QDRANT_PORT: int = 6333
@@ -155,6 +172,7 @@ class Settings(BaseSettings):
     QDRANT_VECTOR_SIZE: int = 1024
     QDRANT_SEARCH_LIMIT: int = 3
     QDRANT_SCORE_THRESHOLD: float = 0.5
+    VECTOR_SYNC_CRON: str = "* * * * *"
 
     @property
     def WHISPER_URL(self) -> str:
