@@ -132,7 +132,7 @@ async def agent_ask_task(
     thread_id: str,
     question: str,
     status_message_id: int,
-    graph: Annotated[AgentGraph, TaskiqDepends(get_agent_graph)],
+    graph: AgentGraph = TaskiqDepends(get_agent_graph),
 ) -> None:
     """Answer a user's question with the agent and publish the result.
 
