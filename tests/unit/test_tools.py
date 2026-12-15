@@ -160,6 +160,31 @@ async def test_tool_reports_empty_result(mock_qdrant_search: AsyncMock) -> None:
     assert result == "No matching notes found."
 
 
+async def test_search_tool_reports_found_paths_as_artifact(
+    mock_qdrant_search: AsyncMock,
+) -> None:
+    """Verifies found paths reach the code but stay out of the model's text."""
+    mock_qdrant_search.return_value = [
+        NoteHit(filepath="gym.md", score=0.8),
+        NoteHit(filepath="work/plan.md", score=0.6),
+    ]
+
+    message = await _call_as_model(search_notes_tool, {"query": "gym"})
+
+    assert message.artifact == ["gym.md", "work/plan.md"]
+    assert isinstance(message.content, str)
+    assert message.content.startswith("- gym.md |")
+
+
+async def test_search_tool_reports_no_paths_when_nothing_matched(
+    mock_qdrant_search: AsyncMock,
+) -> None:
+    """Verifies an empty search leaves an empty artifact."""
+    message = await _call_as_model(search_notes_tool, {"query": "gym"})
+
+    assert message.artifact == []
+
+
 async def test_tool_reports_invalid_args_to_model(
     mock_qdrant_search: AsyncMock,
 ) -> None:
@@ -194,6 +219,7 @@ async def test_get_note_tool_returns_content(mock_read_note: AsyncMock) -> None:
 
     assert message.status == "success"
     assert message.content == "gym body"
+    assert message.artifact == ["Gym.md"]
 
 
 async def test_get_note_tool_reports_missing_note(mock_read_note: AsyncMock) -> None:
@@ -205,6 +231,7 @@ async def test_get_note_tool_reports_missing_note(mock_read_note: AsyncMock) -> 
     assert message.content == (
         "Note 'Nope.md' not found. Call search_notes to get exact filenames."
     )
+    assert message.artifact is None
 
 
 async def test_get_note_tool_reports_missing_filename(
