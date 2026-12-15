@@ -17,6 +17,10 @@ class UI:
     RAG_ANSWER = "🤖 <b>Answer:</b>\n{answer}\n\n📚 <b>Sources:</b>\n{sources}"
 
     # Agent
+    AGENT_USAGE = "Please provide a question. Usage: /ask <your question>"
+    AGENT_THINKING = "🤔 Thinking..."
+    AGENT_QUEUE_ERROR = "❌ Error: Could not send the question to the agent."
+    AGENT_NEW_SESSION = "🆕 Started a new dialog. Earlier questions are forgotten."
     # Markdown, unlike the rest: converted to HTML together with the answer
     AGENT_ANSWER = "🤖 {answer}"
     AGENT_SOURCES = "📚 **Sources:**\n{sources}"

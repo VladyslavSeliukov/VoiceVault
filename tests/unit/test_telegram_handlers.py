@@ -7,6 +7,7 @@ from aiogram.filters import CommandObject
 from aiogram.types import Message, User, Voice
 
 from core.exceptions import VoiceVaultError
+from modules.telegram.handlers.agent import handle_ask_command, handle_new_command
 from modules.telegram.handlers.rag import handle_rag_command
 from modules.telegram.handlers.voice import manual_flush, voice
 from modules.telegram.templates import UI
@@ -271,3 +272,111 @@ class TestManualFlushHandler:
         await manual_flush(mock_message)
         status_msg.delete.assert_called_once()
         mock_message.answer.assert_any_call(UI.ERROR_CRITICAL)
+
+
+class TestAskCommandHandler:
+    """Tests for /ask, which queues a question for the agent."""
+
+    async def test_ask_command_empty_args(self, mock_message: Any) -> None:
+        """Verifies /ask without a question shows how to use it."""
+        command = CommandObject(prefix="/", command="ask", args=None)
+
+        await handle_ask_command(mock_message, command)
+
+        mock_message.answer.assert_called_once_with(UI.AGENT_USAGE)
+
+    async def test_ask_command_queues_question_in_current_dialog(
+        self, mock_message: Any, mocker: Any
+    ) -> None:
+        """Verifies the question is queued with the dialog and status it belongs to."""
+        mocker.patch(
+            "modules.telegram.handlers.agent.current_thread_id",
+            new_callable=mocker.AsyncMock,
+            return_value="12345:2",
+        )
+        mock_kiq: Any = mocker.patch(
+            "modules.telegram.handlers.agent.agent_ask_task.kiq",
+            new_callable=mocker.AsyncMock,
+        )
+        command = CommandObject(prefix="/", command="ask", args="what about money?")
+
+        await handle_ask_command(mock_message, command)
+
+        mock_message.answer.assert_called_once_with(UI.AGENT_THINKING)
+        mock_kiq.assert_called_once_with(
+            user_id=12345,
+            thread_id="12345:2",
+            question="what about money?",
+            status_message_id=mock_message.answer.return_value.message_id,
+        )
+
+    async def test_ask_command_broker_fails(
+        self, mock_message: Any, mocker: Any
+    ) -> None:
+        """Verifies the status reports a question that could not be queued."""
+        status_msg: Any = mocker.AsyncMock()
+        mock_message.answer.return_value = status_msg
+        mocker.patch(
+            "modules.telegram.handlers.agent.current_thread_id",
+            new_callable=mocker.AsyncMock,
+            return_value="12345:0",
+        )
+        mocker.patch(
+            "modules.telegram.handlers.agent.agent_ask_task.kiq",
+            side_effect=Exception("RabbitMQ down"),
+        )
+        command = CommandObject(prefix="/", command="ask", args="q")
+
+        await handle_ask_command(mock_message, command)
+
+        status_msg.edit_text.assert_called_once_with(UI.AGENT_QUEUE_ERROR)
+
+    async def test_ask_command_no_user(self, mocker: Any) -> None:
+        """Verifies /ask without a user context is ignored."""
+        mock_message: Any = mocker.AsyncMock(spec=Message)
+        mock_message.from_user = None
+        command = CommandObject(prefix="/", command="ask", args="q")
+
+        await handle_ask_command(mock_message, command)
+
+        mock_message.answer.assert_not_called()
+
+
+class TestNewCommandHandler:
+    """Tests for /new, which starts a fresh dialog with the agent."""
+
+    async def test_new_command_starts_new_dialog(
+        self, mock_message: Any, mocker: Any
+    ) -> None:
+        """Verifies /new moves the user to a new dialog and confirms it."""
+        mock_start: Any = mocker.patch(
+            "modules.telegram.handlers.agent.start_new_session",
+            new_callable=mocker.AsyncMock,
+        )
+
+        await handle_new_command(mock_message)
+
+        mock_start.assert_awaited_once_with(12345)
+        mock_message.answer.assert_called_once_with(UI.AGENT_NEW_SESSION)
+
+    async def test_new_command_redis_fails(
+        self, mock_message: Any, mocker: Any
+    ) -> None:
+        """Verifies a failed /new does not claim that a new dialog started."""
+        mocker.patch(
+            "modules.telegram.handlers.agent.start_new_session",
+            side_effect=Exception("Redis down"),
+        )
+
+        await handle_new_command(mock_message)
+
+        mock_message.answer.assert_called_once_with(UI.ERROR_INTERNAL)
+
+    async def test_new_command_no_user(self, mocker: Any) -> None:
+        """Verifies /new without a user context is ignored."""
+        mock_message: Any = mocker.AsyncMock(spec=Message)
+        mock_message.from_user = None
+
+        await handle_new_command(mock_message)
+
+        mock_message.answer.assert_not_called()
