@@ -8,7 +8,9 @@ from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 
 def test_answer_event_carries_routing_fields_for_listener() -> None:
     """Verifies the JSON has the keys listener.process_event routes on."""
-    event = AgentAnswerEvent(user_id=1, status_message_id=10, answer="Found it.")
+    event = AgentAnswerEvent(
+        user_id=1, status_message_id=10, answer="Found it.", sources=["Gym.md"]
+    )
 
     payload = json.loads(event.model_dump_json())
 
@@ -17,6 +19,7 @@ def test_answer_event_carries_routing_fields_for_listener() -> None:
         "user_id": 1,
         "status_message_id": 10,
         "answer": "Found it.",
+        "sources": ["Gym.md"],
     }
 
 

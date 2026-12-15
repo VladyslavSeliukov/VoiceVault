@@ -13,6 +13,7 @@ from core.redis import RedisKeys, redis_client
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 from modules.agent.tasks import agent_ask_task
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
+from modules.ai.tools.langchain import get_note_tool
 from tests.unit.test_agent_graph import TOOLS, ScriptedChatModel, _call_echo
 
 USER_ID = 7
@@ -43,6 +44,50 @@ def _graph(saver: InMemorySaver, *replies: AIMessage) -> tuple[AgentGraph, Any]:
     """
     model = ScriptedChatModel(replies=list(replies))
     return build_agent_graph(model, TOOLS, saver), model
+
+
+@pytest.fixture
+def gym_note(mocker: Any) -> AsyncMock:
+    """Serve "Gym.md" to the real get_note tool instead of reading the vault.
+
+    Returns:
+        Mock standing in for the vault reader.
+    """
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.read_note_content",
+        new_callable=AsyncMock,
+        return_value="Train three times a week.",
+    )
+    return mock
+
+
+def _open_gym_note() -> AIMessage:
+    """Build a model reply that asks to read "Gym.md".
+
+    Returns:
+        An AIMessage with a single get_note tool call.
+    """
+    return AIMessage(
+        "",
+        tool_calls=[
+            {"name": get_note_tool.name, "args": {"filename": "Gym.md"}, "id": "c1"}
+        ],
+    )
+
+
+def _notes_graph(saver: InMemorySaver, *replies: AIMessage) -> AgentGraph:
+    """Build the agent graph with the real get_note tool and a scripted model.
+
+    Args:
+        saver: Checkpointer shared between "worker restarts" in a test.
+        *replies: Model replies, in order.
+
+    Returns:
+        The graph.
+    """
+    return build_agent_graph(
+        ScriptedChatModel(replies=list(replies)), [get_note_tool], saver
+    )
 
 
 async def _cut_off_after_agent(saver: InMemorySaver, question_id: str) -> None:
@@ -82,6 +127,7 @@ async def test_answers_and_marks_question_done(publish: AsyncMock) -> None:
     event = publish.call_args.args[0]
     assert isinstance(event, AgentAnswerEvent)
     assert (event.answer, event.status_message_id) == ("Found it.", 100)
+    assert event.sources == []
     assert await redis_client.exists(RedisKeys.agent_answer_done(100))
 
 
@@ -235,3 +281,28 @@ async def test_question_in_new_session_does_not_see_old_dialog(
 
     assert _contents(model, 0) == ["q2"]
     assert publish.call_args.args[0].user_id == USER_ID
+
+
+@pytest.mark.usefixtures("gym_note")
+async def test_answer_lists_notes_the_agent_opened(publish: AsyncMock) -> None:
+    """Verifies the filenames from the run's tool messages reach the answer event."""
+    graph = _notes_graph(InMemorySaver(), _open_gym_note(), AIMessage("3x a week."))
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    event = publish.call_args.args[0]
+    assert (event.answer, event.sources) == ("3x a week.", ["Gym.md"])
+
+
+@pytest.mark.usefixtures("gym_note")
+async def test_republished_answer_keeps_its_sources(publish: AsyncMock) -> None:
+    """Verifies an answer published again after a crash still lists its notes."""
+    saver = InMemorySaver()
+    finished = _notes_graph(saver, _open_gym_note(), AIMessage("3x a week."))
+    await finished.ainvoke(
+        {"messages": [HumanMessage("q", id="ask-100")], "rewrites": 0}, CONFIG
+    )
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=_notes_graph(saver))
+
+    assert publish.call_args.args[0].sources == ["Gym.md"]

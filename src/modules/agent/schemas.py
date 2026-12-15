@@ -6,10 +6,16 @@ AgentErrorType = Literal["busy", "internal", "critical"]
 
 
 class AgentAnswerEvent(UIEventBase):
-    """Event emitted when the agent has answered the user's question."""
+    """Event emitted when the agent has answered the user's question.
+
+    Attributes:
+        answer: The agent's final answer, in Markdown.
+        sources: Filenames of the notes the answer is based on.
+    """
 
     event_type: Literal["agent_answer"] = "agent_answer"
     answer: str
+    sources: list[str]
 
 
 class AgentErrorEvent(UIEventBase):
