@@ -127,6 +127,7 @@ async def _answer(
 @broker.task(task_name="agent_ask", max_retries=3, retry_on_error=True)
 async def agent_ask_task(
     user_id: int,
+    thread_id: str,
     question: str,
     status_message_id: int,
     graph: Annotated[AgentGraph, TaskiqDepends(get_agent_graph)],
@@ -138,7 +139,8 @@ async def agent_ask_task(
     RabbitMQ does not produce a second answer.
 
     Args:
-        user_id: Telegram user ID; also the conversation ID for now.
+        user_id: Telegram user ID the answer is sent to.
+        thread_id: Conversation the question belongs to, fixed when it was asked.
         question: The user's question.
         status_message_id: Telegram message ID of the "thinking" status.
         graph: Agent graph from the worker state, injected by Taskiq.
@@ -146,7 +148,6 @@ async def agent_ask_task(
     Raises:
         VoiceVaultError: If a known domain error stops the agent.
     """
-    thread_id = str(user_id)
     lock = redis_client.lock(
         RedisKeys.agent_thread_lock(thread_id),
         timeout=settings.AGENT_LOCK_TTL_SECONDS,
