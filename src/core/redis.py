@@ -120,3 +120,15 @@ class RedisKeys:
             str: Formatted Redis key string.
         """
         return f"voicevault:lock:agent_thread:{thread_id}"
+
+    @staticmethod
+    def agent_session(user_id: int) -> str:
+        """Generates the Redis key holding the number of a user's current dialog.
+
+        Args:
+            user_id (int): The Telegram user ID.
+
+        Returns:
+            str: Formatted Redis key string.
+        """
+        return f"voicevault:agent:session:{user_id}"

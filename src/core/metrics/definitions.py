@@ -68,6 +68,11 @@ class BusinessMetrics:
         "Total /rag commands executed by the user",
     )
 
+    AGENT_QUESTIONS = Counter(
+        "agent_questions_total",
+        "Total /ask questions sent to the agent by the user",
+    )
+
     TAGS_ASSIGNED = Counter(
         "tags_assigned_total",
         "Taxonomy tags assigned to notes by the LLM",

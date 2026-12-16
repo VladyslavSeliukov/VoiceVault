@@ -86,7 +86,9 @@ async def test_second_question_sees_first_after_worker_restart(mocker: Any) -> N
     ]:
         pool = await open_checkpoint_pool()
         graph = build_agent_graph(model, AGENT_TOOLS, await create_checkpointer(pool))
-        await agent_ask_task(THREAD_USER_ID, question, status_id, graph=graph)
+        await agent_ask_task(
+            THREAD_USER_ID, f"{THREAD_USER_ID}:0", question, status_id, graph=graph
+        )
         await pool.close()
 
     assert [m.content for m in second.seen[0][1:]] == [

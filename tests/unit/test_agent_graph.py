@@ -18,6 +18,7 @@ from langchain_core.tools import BaseTool, tool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.errors import GraphRecursionError
 
+from core.config import settings
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.agent.state import AgentState
 
@@ -176,6 +177,22 @@ async def test_checkpointer_keeps_history_per_thread() -> None:
     third_prompt = [m.content for m in model.seen[2][1:]]
     assert second_prompt == ["q1", "first", "q2"]
     assert third_prompt == ["q3"]
+
+
+async def test_model_gets_trimmed_history_while_checkpoint_keeps_all(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verifies old turns are left out of the prompt but not out of the state."""
+    monkeypatch.setattr(settings, "AGENT_HISTORY_MAX_TOKENS", 50)
+    long = "x" * 400  # about 100 tokens, so one old turn already fills the budget
+    model = ScriptedChatModel(replies=[AIMessage(long), AIMessage("second")])
+    graph = build_agent_graph(model, TOOLS, InMemorySaver())
+
+    await graph.ainvoke(_question("q1"), _config())
+    state = await graph.ainvoke(_question("q2"), _config())
+
+    assert [m.content for m in model.seen[1][1:]] == ["q2"]
+    assert [m.content for m in state["messages"]] == ["q1", long, "q2", "second"]
 
 
 async def test_recursion_limit_stops_model_stuck_on_a_tool() -> None:

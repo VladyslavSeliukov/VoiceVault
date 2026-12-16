@@ -56,7 +56,7 @@ async def _search_notes(
     date_from: date | None = None,
     date_to: date | None = None,
     limit: int = 5,
-) -> str:
+) -> tuple[str, list[str]]:
     """Run the note search and format hits as the tool message content.
 
     Args:
@@ -67,12 +67,14 @@ async def _search_notes(
         limit: Maximum number of notes to return.
 
     Returns:
-        One line per hit, or a short notice when nothing matched.
+        One line per hit, or a short notice when nothing matched, for the model;
+        and the paths of the found notes, kept as the message artifact.
     """
     hits = await core.search_notes(query, tags, date_from, date_to, limit)
     if not hits:
-        return "No matching notes found."
-    return "\n".join(_format_hit(hit) for hit in hits)
+        return "No matching notes found.", []
+    content = "\n".join(_format_hit(hit) for hit in hits)
+    return content, [hit.filepath for hit in hits]
 
 
 search_notes_tool = StructuredTool.from_function(
@@ -85,28 +87,31 @@ search_notes_tool = StructuredTool.from_function(
         "like 'in November' or 'last week' into exact days."
     ),
     args_schema=SearchNotesArgs,
+    response_format="content_and_artifact",
     handle_validation_error=_format_validation_error,
 )
 
 
-async def _get_note(filename: str) -> str:
+async def _get_note(filename: str) -> tuple[str, list[str]]:
     """Read a note and turn a missing file into an error the model can act on.
 
     Args:
         filename: Exact filename of the note.
 
     Returns:
-        The full markdown of the note.
+        The full markdown of the note for the model, and the filename, kept as
+        the message artifact.
 
     Raises:
         ToolException: If the note does not exist; the tool reports the message
             to the model instead of failing.
     """
     try:
-        return await core.get_note(filename)
+        content = await core.get_note(filename)
     except NoteNotFoundError as e:
         msg = f"Note '{filename}' not found. Call search_notes to get exact filenames."
         raise ToolException(msg) from e
+    return content, [filename]
 
 
 get_note_tool = StructuredTool.from_function(
@@ -114,6 +119,7 @@ get_note_tool = StructuredTool.from_function(
     name="get_note",
     description="Read the full text of one note by its exact filename.",
     args_schema=GetNoteArgs,
+    response_format="content_and_artifact",
     handle_tool_error=True,
     handle_validation_error=_format_validation_error,
 )

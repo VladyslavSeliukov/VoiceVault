@@ -13,6 +13,8 @@ async def setup_bot_ui(bot: Bot) -> None:
         BotCommand(
             command="rag", description="Ask a question based on your Obsidian notes"
         ),
+        BotCommand(command="ask", description="Ask the agent about your notes"),
+        BotCommand(command="new", description="Start a new dialog with the agent"),
     ]
 
     await bot.set_my_commands(commands)

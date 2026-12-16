@@ -13,10 +13,12 @@ from core.redis import RedisKeys, redis_client
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 from modules.agent.tasks import agent_ask_task
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
+from modules.ai.tools.langchain import get_note_tool
 from tests.unit.test_agent_graph import TOOLS, ScriptedChatModel, _call_echo
 
 USER_ID = 7
-CONFIG: RunnableConfig = {"configurable": {"thread_id": str(USER_ID)}}
+THREAD_ID = f"{USER_ID}:0"
+CONFIG: RunnableConfig = {"configurable": {"thread_id": THREAD_ID}}
 
 
 @pytest.fixture
@@ -42,6 +44,50 @@ def _graph(saver: InMemorySaver, *replies: AIMessage) -> tuple[AgentGraph, Any]:
     """
     model = ScriptedChatModel(replies=list(replies))
     return build_agent_graph(model, TOOLS, saver), model
+
+
+@pytest.fixture
+def gym_note(mocker: Any) -> AsyncMock:
+    """Serve "Gym.md" to the real get_note tool instead of reading the vault.
+
+    Returns:
+        Mock standing in for the vault reader.
+    """
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.read_note_content",
+        new_callable=AsyncMock,
+        return_value="Train three times a week.",
+    )
+    return mock
+
+
+def _open_gym_note() -> AIMessage:
+    """Build a model reply that asks to read "Gym.md".
+
+    Returns:
+        An AIMessage with a single get_note tool call.
+    """
+    return AIMessage(
+        "",
+        tool_calls=[
+            {"name": get_note_tool.name, "args": {"filename": "Gym.md"}, "id": "c1"}
+        ],
+    )
+
+
+def _notes_graph(saver: InMemorySaver, *replies: AIMessage) -> AgentGraph:
+    """Build the agent graph with the real get_note tool and a scripted model.
+
+    Args:
+        saver: Checkpointer shared between "worker restarts" in a test.
+        *replies: Model replies, in order.
+
+    Returns:
+        The graph.
+    """
+    return build_agent_graph(
+        ScriptedChatModel(replies=list(replies)), [get_note_tool], saver
+    )
 
 
 async def _cut_off_after_agent(saver: InMemorySaver, question_id: str) -> None:
@@ -76,11 +122,12 @@ async def test_answers_and_marks_question_done(publish: AsyncMock) -> None:
     """Verifies the answer is published and the question is marked as answered."""
     graph, _ = _graph(InMemorySaver(), AIMessage("Found it."))
 
-    await agent_ask_task(USER_ID, "q", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     event = publish.call_args.args[0]
     assert isinstance(event, AgentAnswerEvent)
     assert (event.answer, event.status_message_id) == ("Found it.", 100)
+    assert event.sources == []
     assert await redis_client.exists(RedisKeys.agent_answer_done(100))
 
 
@@ -88,8 +135,8 @@ async def test_repeated_delivery_does_not_answer_twice(publish: AsyncMock) -> No
     """Verifies a second delivery of an answered question does nothing."""
     graph, model = _graph(InMemorySaver(), AIMessage("first"), AIMessage("second"))
 
-    await agent_ask_task(USER_ID, "q", 100, graph=graph)
-    await agent_ask_task(USER_ID, "q", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     assert len(model.seen) == 1
     assert publish.await_count == 1
@@ -103,7 +150,7 @@ async def test_resumes_own_cut_off_run_without_repeating_question(
     await _cut_off_after_agent(saver, "ask-100")
     graph, model = _graph(saver, AIMessage("done"))
 
-    await agent_ask_task(USER_ID, "old", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "old", 100, graph=graph)
 
     assert publish.call_args.args[0].answer == "done"
     assert _contents(model, 0) == ["old", "tool_call", "echo:hi"]
@@ -120,7 +167,7 @@ async def test_republishes_finished_answer_without_calling_model(
     )
     graph, model = _graph(saver)
 
-    await agent_ask_task(USER_ID, "q", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     assert publish.call_args.args[0].answer == "ready"
     assert model.seen == []
@@ -136,7 +183,7 @@ async def test_new_question_skips_broken_run_of_another(publish: AsyncMock) -> N
     await _cut_off_after_agent(saver, "ask-2")
     graph, model = _graph(saver, AIMessage("a3"))
 
-    await agent_ask_task(USER_ID, "q3", 3, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q3", 3, graph=graph)
 
     assert _contents(model, 0) == ["q1", "a1", "q3"]
     history = (await graph.aget_state(CONFIG)).values["messages"]
@@ -149,7 +196,7 @@ async def test_new_question_clears_broken_first_run(publish: AsyncMock) -> None:
     await _cut_off_after_agent(saver, "ask-2")
     graph, model = _graph(saver, AIMessage("a3"))
 
-    await agent_ask_task(USER_ID, "q3", 3, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q3", 3, graph=graph)
 
     assert _contents(model, 0) == ["q3"]
     assert publish.call_args.args[0].answer == "a3"
@@ -160,11 +207,11 @@ async def test_busy_thread_tells_user_to_wait(
 ) -> None:
     """Verifies a question gives up with "busy" while another one holds the lock."""
     monkeypatch.setattr(settings, "AGENT_LOCK_WAIT_SECONDS", 0.1)
-    held = redis_client.lock(RedisKeys.agent_thread_lock(str(USER_ID)), timeout=10)
+    held = redis_client.lock(RedisKeys.agent_thread_lock(THREAD_ID), timeout=10)
     await held.acquire()
     graph, model = _graph(InMemorySaver(), AIMessage("never"))
 
-    await agent_ask_task(USER_ID, "q", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     event = publish.call_args.args[0]
     assert isinstance(event, AgentErrorEvent)
@@ -185,12 +232,12 @@ async def test_failure_reports_error_releases_lock_and_retries(
     mocker.patch.object(graph, "ainvoke", side_effect=error)
 
     with pytest.raises(type(error)):
-        await agent_ask_task(USER_ID, "q", 100, graph=graph)
+        await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     event = publish.call_args.args[0]
     assert isinstance(event, AgentErrorEvent)
     assert event.error_type == error_type
-    assert not await redis_client.exists(RedisKeys.agent_thread_lock(str(USER_ID)))
+    assert not await redis_client.exists(RedisKeys.agent_thread_lock(THREAD_ID))
     assert not await redis_client.exists(RedisKeys.agent_answer_done(100))
 
 
@@ -200,7 +247,7 @@ async def test_tool_result_reaches_answer_through_real_tool(
     """Verifies the full loop agent -> tools -> agent runs inside the task."""
     graph, model = _graph(InMemorySaver(), _call_echo(), AIMessage("The note says hi."))
 
-    await agent_ask_task(USER_ID, "q", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     history = (await graph.aget_state(CONFIG)).values["messages"]
     assert isinstance(history[2], ToolMessage)
@@ -212,10 +259,50 @@ async def test_retry_after_crash_continues_same_question(publish: AsyncMock) -> 
     saver = InMemorySaver()
     crashing, _ = _graph(saver, _call_echo())  # no reply left after the tool step
     with pytest.raises(IndexError):
-        await agent_ask_task(USER_ID, "q", 100, graph=crashing)
+        await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=crashing)
     graph, model = _graph(saver, AIMessage("done"))
 
-    await agent_ask_task(USER_ID, "q", 100, graph=graph)
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     assert _contents(model, 0) == ["q", "tool_call", "echo:hi"]
     assert publish.call_args.args[0].answer == "done"
+
+
+async def test_question_in_new_session_does_not_see_old_dialog(
+    publish: AsyncMock,
+) -> None:
+    """Verifies the task keeps history per thread_id, not per user."""
+    saver = InMemorySaver()
+    old, _ = _graph(saver, AIMessage("a1"))
+    await agent_ask_task(USER_ID, THREAD_ID, "q1", 1, graph=old)
+    graph, model = _graph(saver, AIMessage("a2"))
+
+    await agent_ask_task(USER_ID, f"{USER_ID}:1", "q2", 2, graph=graph)
+
+    assert _contents(model, 0) == ["q2"]
+    assert publish.call_args.args[0].user_id == USER_ID
+
+
+@pytest.mark.usefixtures("gym_note")
+async def test_answer_lists_notes_the_agent_opened(publish: AsyncMock) -> None:
+    """Verifies the filenames from the run's tool messages reach the answer event."""
+    graph = _notes_graph(InMemorySaver(), _open_gym_note(), AIMessage("3x a week."))
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    event = publish.call_args.args[0]
+    assert (event.answer, event.sources) == ("3x a week.", ["Gym.md"])
+
+
+@pytest.mark.usefixtures("gym_note")
+async def test_republished_answer_keeps_its_sources(publish: AsyncMock) -> None:
+    """Verifies an answer published again after a crash still lists its notes."""
+    saver = InMemorySaver()
+    finished = _notes_graph(saver, _open_gym_note(), AIMessage("3x a week."))
+    await finished.ainvoke(
+        {"messages": [HumanMessage("q", id="ask-100")], "rewrites": 0}, CONFIG
+    )
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=_notes_graph(saver))
+
+    assert publish.call_args.args[0].sources == ["Gym.md"]

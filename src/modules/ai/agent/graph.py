@@ -10,6 +10,8 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.types import Checkpointer
 
+from core.config import settings
+from modules.ai.agent.history import fit_history
 from modules.ai.agent.state import AgentState
 from modules.ai.llm.prompts import AGENT_SYSTEM_PROMPT
 
@@ -38,6 +40,9 @@ def build_agent_graph(
     async def agent(state: AgentState) -> dict[str, Any]:
         """Ask the model for the next step: a tool call or the final answer.
 
+        Only the newest part of the history is sent, so a long dialog does not
+        overflow the model's context window. The checkpoint keeps it all.
+
         Args:
             state: Current graph state with the conversation so far.
 
@@ -47,7 +52,7 @@ def build_agent_graph(
         prompt = AGENT_SYSTEM_PROMPT.format(today=date.today().isoformat())
         response = await bound_model.ainvoke([
             SystemMessage(prompt),
-            *state["messages"],
+            *fit_history(state["messages"], settings.AGENT_HISTORY_MAX_TOKENS),
         ])
         return {"messages": [response]}
 

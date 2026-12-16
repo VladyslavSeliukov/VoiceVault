@@ -12,6 +12,7 @@ from core.exceptions import VoiceVaultError
 from core.logger import logger
 from core.redis import RedisKeys, redis_client
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
+from modules.agent.sources import collect_sources
 from modules.ai.agent.graph import AgentGraph
 from modules.voice.publisher import publish_ui_event
 
@@ -83,24 +84,23 @@ async def _skip_broken_run(graph: AgentGraph, config: RunnableConfig) -> Runnabl
 
 
 async def _answer(
-    graph: AgentGraph, thread_id: str, question: str, status_message_id: int
-) -> str:
+    graph: AgentGraph, thread_id: str, question: str, question_id: str
+) -> list[AnyMessage]:
     """Run the agent for one question, resuming it if an earlier try was cut off.
 
     Args:
         graph: The agent graph.
         thread_id: Conversation the question belongs to.
         question: The user's question.
-        status_message_id: Telegram message ID of the question's status.
+        question_id: Id of the question's HumanMessage.
 
     Returns:
-        The agent's final answer.
+        The conversation history ending with the agent's final answer.
     """
     config: RunnableConfig = {
         "configurable": {"thread_id": thread_id},
         "recursion_limit": settings.AGENT_RECURSION_LIMIT,
     }
-    question_id = _question_id(status_message_id)
     snapshot = await graph.aget_state(config)
     messages: list[AnyMessage] = snapshot.values.get("messages", [])
     is_ours = _last_question_id(messages) == question_id
@@ -108,10 +108,11 @@ async def _answer(
     if is_ours and snapshot.next:
         logger.info(f"[agent] Resuming the cut-off run of {question_id}")
         state = await graph.ainvoke(None, config)
-        return str(state["messages"][-1].text)
+        resumed: list[AnyMessage] = state["messages"]
+        return resumed
     if is_ours:
         logger.info(f"[agent] {question_id} was answered, only publishing was lost")
-        return str(messages[-1].text)
+        return messages
 
     start = config
     if snapshot.next:
@@ -121,15 +122,17 @@ async def _answer(
     state = await graph.ainvoke(
         {"messages": [HumanMessage(question, id=question_id)], "rewrites": 0}, start
     )
-    return str(state["messages"][-1].text)
+    answered: list[AnyMessage] = state["messages"]
+    return answered
 
 
 @broker.task(task_name="agent_ask", max_retries=3, retry_on_error=True)
 async def agent_ask_task(
     user_id: int,
+    thread_id: str,
     question: str,
     status_message_id: int,
-    graph: Annotated[AgentGraph, TaskiqDepends(get_agent_graph)],
+    graph: AgentGraph = TaskiqDepends(get_agent_graph),
 ) -> None:
     """Answer a user's question with the agent and publish the result.
 
@@ -138,7 +141,8 @@ async def agent_ask_task(
     RabbitMQ does not produce a second answer.
 
     Args:
-        user_id: Telegram user ID; also the conversation ID for now.
+        user_id: Telegram user ID the answer is sent to.
+        thread_id: Conversation the question belongs to, fixed when it was asked.
         question: The user's question.
         status_message_id: Telegram message ID of the "thinking" status.
         graph: Agent graph from the worker state, injected by Taskiq.
@@ -146,7 +150,6 @@ async def agent_ask_task(
     Raises:
         VoiceVaultError: If a known domain error stops the agent.
     """
-    thread_id = str(user_id)
     lock = redis_client.lock(
         RedisKeys.agent_thread_lock(thread_id),
         timeout=settings.AGENT_LOCK_TTL_SECONDS,
@@ -169,10 +172,14 @@ async def agent_ask_task(
             logger.warning(f"[agent] Question {status_message_id} already answered")
             return
 
-        answer = await _answer(graph, thread_id, question, status_message_id)
+        question_id = _question_id(status_message_id)
+        messages = await _answer(graph, thread_id, question, question_id)
         await publish_ui_event(
             AgentAnswerEvent(
-                user_id=user_id, status_message_id=status_message_id, answer=answer
+                user_id=user_id,
+                status_message_id=status_message_id,
+                answer=str(messages[-1].text),
+                sources=collect_sources(messages, question_id),
             )
         )
         await redis_client.set(done_key, "1", ex=settings.IDEMPOTENCY_TTL_SECONDS)

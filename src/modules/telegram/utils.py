@@ -1,6 +1,9 @@
 import html
 import re
 
+# Telegram's limit for one message, counted after HTML tags are parsed.
+MESSAGE_LIMIT = 4096
+
 
 def md_to_telegram_html(text: str) -> str:
     """Converts LLM Markdown output to Telegram-safe HTML.
@@ -56,3 +59,34 @@ def md_to_telegram_html(text: str) -> str:
     safe_text = re.sub(r"^#+\s+(.+)$", r"<b>\1</b>", safe_text, flags=re.MULTILINE)
 
     return safe_text
+
+
+def split_message(text: str, limit: int = MESSAGE_LIMIT) -> list[str]:
+    """Split Markdown text into parts that each fit one Telegram message.
+
+    Cuts at the last paragraph break before the limit, then at a line break,
+    then at a space, and only cuts a word when there is no space at all. Split
+    the Markdown before converting it to HTML: a cut HTML tag breaks the
+    message, while the conversion only shortens the visible text.
+
+    Args:
+        text: Markdown text to send.
+        limit: Most characters one part may have.
+
+    Returns:
+        Parts in reading order; a single part when the text already fits.
+    """
+    parts: list[str] = []
+    rest = text
+    while len(rest) > limit:
+        for sep in ("\n\n", "\n", " "):
+            found = rest.rfind(sep, 0, limit)
+            if found > 0:
+                cut = found
+                break
+        else:
+            cut = limit
+        parts.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip()
+    parts.append(rest)
+    return parts

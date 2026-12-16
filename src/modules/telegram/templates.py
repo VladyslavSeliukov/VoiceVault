@@ -16,6 +16,20 @@ class UI:
     RAG_ANALYZING = "🧠 Analyzing context and generating answer..."
     RAG_ANSWER = "🤖 <b>Answer:</b>\n{answer}\n\n📚 <b>Sources:</b>\n{sources}"
 
+    # Agent
+    AGENT_USAGE = "Please provide a question. Usage: /ask <your question>"
+    AGENT_THINKING = "🤔 Thinking..."
+    AGENT_QUEUE_ERROR = "❌ Error: Could not send the question to the agent."
+    AGENT_NEW_SESSION = "🆕 Started a new dialog. Earlier questions are forgotten."
+    # Markdown, unlike the rest: converted to HTML together with the answer
+    AGENT_ANSWER = "🤖 {answer}"
+    AGENT_SOURCES = "📚 **Sources:**\n{sources}"
+    AGENT_BUSY = "⏳ Still answering your previous question. Ask again in a moment."
+    AGENT_ERROR = (
+        "❌ Could not answer due to an error. Retrying automatically; "
+        "if no answer comes, ask again later."
+    )
+
     # Tags
     TAGS_EMPTY = "No tags configured yet. Use /add_tag <name>."
     TAGS_LIST = "🏷 <b>Available tags:</b>\n{tags}"
