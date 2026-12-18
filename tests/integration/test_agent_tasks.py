@@ -13,6 +13,7 @@ from core.redis import RedisKeys, redis_client
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 from modules.agent.tasks import agent_ask_task
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
+from modules.ai.agent.state import new_question
 from modules.ai.tools.langchain import get_note_tool
 from tests.unit.test_agent_graph import TOOLS, ScriptedChatModel, _call_echo
 
@@ -99,7 +100,7 @@ async def _cut_off_after_agent(saver: InMemorySaver, question_id: str) -> None:
     """
     graph, _ = _graph(saver, _call_echo())
     await graph.ainvoke(
-        {"messages": [HumanMessage("old", id=question_id)], "rewrites": 0},
+        new_question(HumanMessage("old", id=question_id)),
         CONFIG,
         interrupt_after=["agent"],
     )
@@ -162,9 +163,7 @@ async def test_republishes_finished_answer_without_calling_model(
     """Verifies a run that finished before the crash is not run again."""
     saver = InMemorySaver()
     finished, _ = _graph(saver, AIMessage("ready"))
-    await finished.ainvoke(
-        {"messages": [HumanMessage("q", id="ask-100")], "rewrites": 0}, CONFIG
-    )
+    await finished.ainvoke(new_question(HumanMessage("q", id="ask-100")), CONFIG)
     graph, model = _graph(saver)
 
     await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
@@ -177,9 +176,7 @@ async def test_new_question_skips_broken_run_of_another(publish: AsyncMock) -> N
     """Verifies the model never sees a tool call left without its result."""
     saver = InMemorySaver()
     earlier, _ = _graph(saver, AIMessage("a1"))
-    await earlier.ainvoke(
-        {"messages": [HumanMessage("q1", id="ask-1")], "rewrites": 0}, CONFIG
-    )
+    await earlier.ainvoke(new_question(HumanMessage("q1", id="ask-1")), CONFIG)
     await _cut_off_after_agent(saver, "ask-2")
     graph, model = _graph(saver, AIMessage("a3"))
 
@@ -299,9 +296,7 @@ async def test_republished_answer_keeps_its_sources(publish: AsyncMock) -> None:
     """Verifies an answer published again after a crash still lists its notes."""
     saver = InMemorySaver()
     finished = _notes_graph(saver, _open_gym_note(), AIMessage("3x a week."))
-    await finished.ainvoke(
-        {"messages": [HumanMessage("q", id="ask-100")], "rewrites": 0}, CONFIG
-    )
+    await finished.ainvoke(new_question(HumanMessage("q", id="ask-100")), CONFIG)
 
     await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=_notes_graph(saver))
 
