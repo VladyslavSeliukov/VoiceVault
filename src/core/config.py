@@ -1,10 +1,18 @@
-from typing import Literal
+from typing import Literal, Self
 from urllib.parse import quote
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings
 
 ChatProvider = Literal["ollama", "anthropic"]
+
+# Graph steps one rewrite adds: rewrite_query, agent, tools, grade_documents.
+AGENT_STEPS_PER_REWRITE = 4
+# Steps of a run without rewrites, with room to open two notes: the step
+# LangGraph spends on the input, the first search (agent, tools,
+# grade_documents), the answer (agent) and two get_note rounds (tools, agent
+# each).
+AGENT_BASE_STEPS = 9
 
 
 class Settings(BaseSettings):
@@ -62,7 +70,12 @@ class Settings(BaseSettings):
             without releasing it; must exceed the longest agent run.
         AGENT_LOCK_WAIT_SECONDS: How long a question waits for the previous question
             in the same conversation before the user is told to wait.
-        AGENT_RECURSION_LIMIT: The maximum number of graph steps in one agent run.
+        AGENT_RECURSION_LIMIT: The maximum number of graph steps in one agent run;
+            must leave room for every rewrite, see AGENT_MAX_REWRITES.
+        AGENT_MAX_REWRITES: How many times the agent may rephrase a question
+            whose search found no relevant notes.
+        AGENT_GRADE_ATTEMPTS: How many times the relevance grader is asked again
+            when its reply does not match the expected schema.
         AGENT_HISTORY_MAX_TOKENS: The estimated token budget for the dialog history
             sent to the agent model; keep it well below LLM_NUM_CTX to leave room
             for the system prompt, tool schemas and the answer.
@@ -153,7 +166,9 @@ class Settings(BaseSettings):
 
     AGENT_LOCK_TTL_SECONDS: int = 1800
     AGENT_LOCK_WAIT_SECONDS: int = 300
-    AGENT_RECURSION_LIMIT: int = 12
+    AGENT_RECURSION_LIMIT: int = 20
+    AGENT_MAX_REWRITES: int = Field(default=2, ge=0)
+    AGENT_GRADE_ATTEMPTS: int = Field(default=3, ge=1)
     AGENT_HISTORY_MAX_TOKENS: int = 1800
     AGENT_CHECKPOINT_POOL_MIN_SIZE: int = 1
     AGENT_CHECKPOINT_POOL_MAX_SIZE: int = 10
@@ -177,6 +192,29 @@ class Settings(BaseSettings):
     QDRANT_SEARCH_LIMIT: int = 3
     QDRANT_SCORE_THRESHOLD: float = 0.5
     VECTOR_SYNC_CRON: str = "* * * * *"
+
+    @model_validator(mode="after")
+    def _check_agent_recursion_limit(self) -> Self:
+        """Fail at startup if the agent cannot finish its rewrites within the limit.
+
+        Each rewrite makes the run longer, so a higher AGENT_MAX_REWRITES needs a
+        higher AGENT_RECURSION_LIMIT. Without this check the mismatch would only
+        show up as GraphRecursionError on hard questions.
+
+        Returns:
+            The settings unchanged.
+
+        Raises:
+            ValueError: If AGENT_RECURSION_LIMIT is below the steps the rewrites need.
+        """
+        needed = AGENT_BASE_STEPS + AGENT_STEPS_PER_REWRITE * self.AGENT_MAX_REWRITES
+        if self.AGENT_RECURSION_LIMIT < needed:
+            raise ValueError(
+                f"AGENT_RECURSION_LIMIT={self.AGENT_RECURSION_LIMIT} is too low for "
+                f"AGENT_MAX_REWRITES={self.AGENT_MAX_REWRITES}: set it to at least "
+                f"{needed}."
+            )
+        return self
 
     @property
     def WHISPER_URL(self) -> str:

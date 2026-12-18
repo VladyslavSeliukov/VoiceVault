@@ -33,14 +33,15 @@ def _opened(filename: str) -> ToolMessage:
     )
 
 
-def _run(*tool_results: ToolMessage) -> list[AnyMessage]:
+def _run(*tool_results: AnyMessage) -> list[AnyMessage]:
     """Build a dialog whose last question used the given tool results.
 
     The earlier question opened "old.md", which must never leak into the
     sources of the current one.
 
     Args:
-        *tool_results: Tool messages of the current question's run.
+        *tool_results: Tool messages of the current question's run, with the
+            agent's calls between steps where a test needs them.
 
     Returns:
         Conversation history ending with the answer.
@@ -94,3 +95,40 @@ def test_answer_without_tools_has_no_sources() -> None:
 def test_unknown_question_has_no_sources() -> None:
     """Verifies a question missing from the history yields no sources."""
     assert collect_sources(_run(_opened("a.md")), "ask-404") == []
+
+
+def _searched(query: str) -> AIMessage:
+    """Build the agent's call that starts a new search step.
+
+    Args:
+        query: What the agent searched for.
+
+    Returns:
+        An AIMessage with one search_notes call.
+    """
+    return AIMessage(
+        "",
+        tool_calls=[{"name": "search_notes", "args": {"query": query}, "id": "call"}],
+    )
+
+
+def test_only_the_last_search_counts_after_a_rewrite() -> None:
+    """Verifies notes of a search the grader rejected are not listed as sources."""
+    messages = _run(
+        _searched("car"),
+        _found("groceries.md", "weekend.md"),
+        _searched("car repair, oil change"),
+        _found("oil change.md"),
+    )
+
+    assert collect_sources(messages, QUESTION_ID) == ["oil change.md"]
+
+
+def test_failed_last_search_falls_back_to_the_one_before() -> None:
+    """Verifies a search that failed on its arguments does not wipe the sources."""
+    failed = ToolMessage(
+        "Invalid arguments", tool_call_id="call", name="search_notes", status="error"
+    )
+    messages = _run(_searched("car"), _found("car.md"), _searched("car"), failed)
+
+    assert collect_sources(messages, QUESTION_ID) == ["car.md"]

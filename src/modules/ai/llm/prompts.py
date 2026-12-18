@@ -43,3 +43,34 @@ enough.
 5. If the tools return nothing relevant, say plainly that you found no notes about \
 it. Never guess.
 6. Reply in the language of the user's question."""
+
+GRADE_DOCUMENTS_PROMPT: str = """You check whether notes found by a search can \
+help answer a question about the user's personal voice notes.
+
+Question: {question}
+Search query used: {query}
+
+Found notes, one per line with filename, date, tags and similarity score. The \
+note texts are not shown, so judge by the filenames and tags:
+{results}
+
+Set relevant to true if at least one note looks like it is about the topic of \
+the question, even partly. Set it to false if all notes are about something \
+else or nothing was found. In reason, explain your verdict in one short \
+sentence."""
+
+REWRITE_QUERY_PROMPT: str = """A search in the user's personal voice notes \
+found nothing that answers their question. Write a better search query.
+
+Question: {question}
+Last search query: {query}
+Why its results did not fit: {reason}
+
+Use other words, synonyms or a broader topic than the last query. Name only \
+the topic: do not add words like "notes", "voice message" or "my", every \
+note is one. Keep the language of the question. Reply with the new query \
+only, without quotes or explanations."""
+
+REWRITE_HINT_PROMPT: str = """The notes found so far do not answer my \
+question. Search again: call search_notes with the query "{query}" before you \
+answer."""

@@ -14,6 +14,7 @@ from core.redis import RedisKeys, redis_client
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 from modules.agent.sources import collect_sources
 from modules.ai.agent.graph import AgentGraph
+from modules.ai.agent.state import new_question
 from modules.voice.publisher import publish_ui_event
 
 
@@ -120,7 +121,7 @@ async def _answer(
         start = await _skip_broken_run(graph, config)
 
     state = await graph.ainvoke(
-        {"messages": [HumanMessage(question, id=question_id)], "rewrites": 0}, start
+        new_question(HumanMessage(question, id=question_id)), start
     )
     answered: list[AnyMessage] = state["messages"]
     return answered
