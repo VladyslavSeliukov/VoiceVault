@@ -30,9 +30,9 @@ class TestVaultSynchronization:
         test_file.write_text("Hello vector")
 
         mock_embed: Any = mocker.patch(
-            "modules.vector.cron.generate_embedding", return_value=[0.1]
+            "modules.vector.sync.generate_embedding", return_value=[0.1]
         )
-        mocker.patch("modules.vector.cron.upsert_note_vector")
+        mocker.patch("modules.vector.sync.upsert_note_vector")
 
         await sync_vault_to_qdrant_task()
         mock_embed.assert_called_once()
@@ -57,12 +57,13 @@ class TestVaultSynchronization:
             "---\ntype: Analysed\ncreated: 2026-11-12T18:30:00+00:00\n"
             "tags:\n  - health\n---\n\n## Summary\nGym day."
         )
-        mocker.patch("modules.vector.cron.generate_embedding", return_value=[0.1])
-        mock_upsert: Any = mocker.patch("modules.vector.cron.upsert_note_vector")
+        mocker.patch("modules.vector.sync.generate_embedding", return_value=[0.1])
+        mock_upsert: Any = mocker.patch("modules.vector.sync.upsert_note_vector")
 
         await sync_vault_to_qdrant_task()
 
         mock_upsert.assert_called_once_with(
+            collection_name=settings.QDRANT_COLLECTION_NAME,
             filepath="gym.md",
             vector=[0.1],
             tags=["health"],
@@ -80,8 +81,8 @@ class TestVaultSynchronization:
         note: Path = processed_dir / "old.md"
         note.write_text("---\ntype: Analysed\n---\n\nLegacy note.")
         mtime = datetime.fromtimestamp(note.stat().st_mtime, tz=UTC)
-        mocker.patch("modules.vector.cron.generate_embedding", return_value=[0.1])
-        mock_upsert: Any = mocker.patch("modules.vector.cron.upsert_note_vector")
+        mocker.patch("modules.vector.sync.generate_embedding", return_value=[0.1])
+        mock_upsert: Any = mocker.patch("modules.vector.sync.upsert_note_vector")
 
         await sync_vault_to_qdrant_task()
 
@@ -108,7 +109,7 @@ class TestVaultSynchronization:
             return [0.1]
 
         mocker.patch(
-            "modules.vector.cron.generate_embedding", side_effect=mock_embed_logic
+            "modules.vector.sync.generate_embedding", side_effect=mock_embed_logic
         )
 
         original_read: Any = Path.read_text
@@ -118,7 +119,7 @@ class TestVaultSynchronization:
                 raise OSError("Permission denied")
             return cast(str, original_read(self_path, *args, **kwargs))
 
-        mocker.patch("modules.vector.cron.Path.read_text", new=mock_read)
+        mocker.patch("modules.vector.sync.Path.read_text", new=mock_read)
 
         await sync_vault_to_qdrant_task()
 
@@ -151,9 +152,9 @@ class TestGlobalSynchronizationErrors:
         self, mocker: Any
     ) -> None:
         """Verifies DatabaseError is raised upon global session commit failure."""
-        mocker.patch("modules.vector.cron.init_qdrant")
+        mocker.patch("modules.vector.sync.init_qdrant")
 
-        mock_sessionmaker: Any = mocker.patch("modules.vector.cron.AsyncSessionLocal")
+        mock_sessionmaker: Any = mocker.patch("modules.vector.sync.AsyncSessionLocal")
 
         mock_session_ctx: Any = mocker.AsyncMock()
         mock_sessionmaker.return_value = mock_session_ctx
@@ -169,7 +170,7 @@ class TestGlobalSynchronizationErrors:
     async def test_synchronization_vector_storage_init_error(self, mocker: Any) -> None:
         """Verifies VectorStorageError is raised when Qdrant initialization fails."""
         mocker.patch(
-            "modules.vector.cron.init_qdrant",
+            "modules.vector.sync.init_qdrant",
             side_effect=VectorStorageError("Init failed"),
         )
         with pytest.raises(VectorStorageError):
@@ -178,7 +179,7 @@ class TestGlobalSynchronizationErrors:
     async def test_synchronization_fatal_unexpected_error(self, mocker: Any) -> None:
         """Verifies unhandled generic exceptions are correctly propagated."""
         mocker.patch(
-            "modules.vector.cron.init_qdrant", side_effect=Exception("Meteor strike")
+            "modules.vector.sync.init_qdrant", side_effect=Exception("Meteor strike")
         )
         with pytest.raises(Exception, match="Meteor strike"):
             await sync_vault_to_qdrant_task()

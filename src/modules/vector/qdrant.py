@@ -11,41 +11,42 @@ from modules.vector.schemas import NoteHit
 qdrant_client = AsyncQdrantClient(host=settings.QDRANT_HOST, port=settings.QDRANT_PORT)
 
 
-async def init_qdrant() -> None:
-    """Initialize the Qdrant vector database collection.
+async def init_qdrant(collection_name: str) -> None:
+    """Initialize a Qdrant vector database collection.
 
-    Checks if the target collection exists on the Qdrant server. If not,
+    Checks if the given collection exists on the Qdrant server. If not,
     creates a new collection using the vector dimensions and distance metric
     (Cosine) defined in the application environment settings. Then ensures the
     payload indexes used by filtered search exist ('tags' as keyword,
     'created_at' as datetime); this is idempotent, so existing collections
     created before the indexes were introduced get them too.
 
+    Args:
+        collection_name: Collection to create or bring up to date.
+
     Raises:
         VectorStorageError: If initializing the collection or its indexes fails.
     """
     try:
-        exists = await qdrant_client.collection_exists(settings.QDRANT_COLLECTION_NAME)
+        exists = await qdrant_client.collection_exists(collection_name)
 
         if not exists:
             await qdrant_client.create_collection(
-                collection_name=settings.QDRANT_COLLECTION_NAME,
+                collection_name=collection_name,
                 vectors_config=models.VectorParams(
                     size=settings.QDRANT_VECTOR_SIZE,
                     distance=models.Distance.COSINE,
                 ),
             )
-            logger.info(
-                f"[qdrant] Created collection '{settings.QDRANT_COLLECTION_NAME}'"
-            )
+            logger.info(f"[qdrant] Created collection '{collection_name}'")
 
         await qdrant_client.create_payload_index(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
+            collection_name=collection_name,
             field_name="tags",
             field_schema=models.PayloadSchemaType.KEYWORD,
         )
         await qdrant_client.create_payload_index(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
+            collection_name=collection_name,
             field_name="created_at",
             field_schema=models.PayloadSchemaType.DATETIME,
         )
@@ -55,6 +56,7 @@ async def init_qdrant() -> None:
 
 
 async def upsert_note_vector(
+    collection_name: str,
     filepath: str,
     vector: list[float],
     tags: list[str],
@@ -71,6 +73,7 @@ async def upsert_note_vector(
     the original file and can be filtered by tags and creation date.
 
     Args:
+        collection_name (str): The collection to write the vector to.
         filepath (str): The relative path to the markdown file within the vault.
         vector (list[float]): The generated numerical embedding array.
         tags (list[str]): Note tags, stored for keyword filtering.
@@ -87,7 +90,7 @@ async def upsert_note_vector(
 
     try:
         await qdrant_client.upsert(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
+            collection_name=collection_name,
             points=[
                 models.PointStruct(
                     id=point_id,

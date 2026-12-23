@@ -25,6 +25,7 @@ class TestQdrantLifecycle:
         vector: list[float] = [0.1] * settings.QDRANT_VECTOR_SIZE
 
         await upsert_note_vector(
+            settings.QDRANT_COLLECTION_NAME,
             "test_path.md",
             vector,
             tags=[],
@@ -43,6 +44,7 @@ class TestQdrantLifecycle:
         vector: list[float] = [0.1] * settings.QDRANT_VECTOR_SIZE
 
         await upsert_note_vector(
+            settings.QDRANT_COLLECTION_NAME,
             "gym.md",
             vector,
             tags=["health", "sport"],
@@ -64,7 +66,7 @@ class TestQdrantLifecycle:
 
     async def test_init_qdrant_creates_payload_indexes(self) -> None:
         """Verify filtered-search fields are indexed with the right types."""
-        await init_qdrant()
+        await init_qdrant(settings.QDRANT_COLLECTION_NAME)
 
         info = await qdrant_client.get_collection(settings.QDRANT_COLLECTION_NAME)
 
@@ -83,7 +85,7 @@ class TestQdrantErrorHandling:
         )
 
         with pytest.raises(VectorStorageError, match="Failed to initialize"):
-            await init_qdrant()
+            await init_qdrant(settings.QDRANT_COLLECTION_NAME)
 
     async def test_upsert_error(self, mocker: Any) -> None:
         """Verifies VectorStorageError is raised when point upsertion fails."""
@@ -94,6 +96,7 @@ class TestQdrantErrorHandling:
 
         with pytest.raises(VectorStorageError, match="Failed to upsert"):
             await upsert_note_vector(
+                settings.QDRANT_COLLECTION_NAME,
                 "test.md",
                 [0.1],
                 tags=[],

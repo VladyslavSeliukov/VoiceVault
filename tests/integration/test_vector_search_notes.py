@@ -24,6 +24,7 @@ async def _add(
     filepath: str, tags: list[str], created_at: datetime, axis: int = 0
 ) -> None:
     await upsert_note_vector(
+        settings.QDRANT_COLLECTION_NAME,
         filepath,
         _vector(axis),
         tags=tags,

@@ -43,7 +43,7 @@ from modules.vector.qdrant import init_qdrant, qdrant_client  # noqa: E402
 
 @pytest_asyncio.fixture(scope="session", autouse=True)
 async def setup_databases() -> None:
-    await init_qdrant()
+    await init_qdrant(settings.QDRANT_COLLECTION_NAME)
     try:
         subprocess.run(
             ["alembic", "upgrade", "head"], check=True, capture_output=True, text=True
