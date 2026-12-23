@@ -1,13 +1,16 @@
 import inspect
-from typing import Any
+from typing import Any, get_args
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
+from prometheus_client import generate_latest
 from taskiq import TaskiqState
 from taskiq.abc.broker import EventHandler
 from taskiq_dependencies import DependencyGraph
 
 import worker
+from modules.agent.runtime import AGENT_TOOLS
+from modules.agent.schemas import AgentErrorType
 from modules.agent.tasks import agent_ask_task
 from modules.ai.agent.state import new_question
 from tests.unit.test_agent_graph import ScriptedChatModel
@@ -59,6 +62,17 @@ async def test_startup_wires_graph_to_checkpointer_from_pool(mocker: Any) -> Non
 
     worker.create_checkpointer.assert_awaited_once_with(state.checkpoint_pool)  # type: ignore[attr-defined]
     assert state.agent_graph.checkpointer is checkpointer
+
+
+async def test_startup_exports_agent_counters_as_zeros(mocker: Any) -> None:
+    """Verifies the series exist before the first event, so Grafana sees it."""
+    await _start_worker(mocker, InMemorySaver())
+
+    exported = generate_latest().decode()
+    for error_type in get_args(AgentErrorType):
+        assert f'agent_errors_total{{error_type="{error_type}"}}' in exported
+    for tool in AGENT_TOOLS:
+        assert f'agent_tool_calls_total{{tool="{tool.name}"}}' in exported
 
 
 async def test_startup_graph_remembers_conversation(mocker: Any) -> None:
