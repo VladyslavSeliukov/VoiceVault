@@ -3,7 +3,10 @@ repos:
     rev: v4.6.0
     hooks:
       - id: trailing-whitespace
+        exclude: ^eval/vault/
       - id: end-of-file-fixer
+        # Eval notes must stay byte for byte what the bot itself writes.
+        exclude: ^eval/vault/
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
