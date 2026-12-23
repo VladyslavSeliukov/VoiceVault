@@ -86,6 +86,48 @@ class BusinessMetrics:
     )
 
 
+class AgentMetrics:
+    """Metrics for what happens inside an agent run."""
+
+    RUN_DURATION = Histogram(
+        "agent_run_duration_seconds",
+        "Duration of one agent graph run, without waiting in the queue or for the lock",
+        buckets=(
+            1.0,
+            5.0,
+            10.0,
+            30.0,
+            60.0,
+            90.0,
+            120.0,
+            180.0,
+            240.0,
+            300.0,
+            600.0,
+            900.0,
+            1200.0,
+            1800.0,
+        ),
+    )
+
+    TOOL_CALLS = Counter(
+        "agent_tool_calls_total",
+        "Tool calls requested by the agent model",
+        ["tool"],
+    )
+
+    QUERY_REWRITES = Counter(
+        "agent_query_rewrites_total",
+        "Search queries rephrased after the grader rejected the results",
+    )
+
+    ERRORS = Counter(
+        "agent_errors_total",
+        "Failed attempts to answer an agent question",
+        ["error_type"],
+    )
+
+
 class WorkerMetrics:
     """Metrics for Taskiq background task processing."""
 
