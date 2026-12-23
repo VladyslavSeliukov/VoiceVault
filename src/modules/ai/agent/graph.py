@@ -24,6 +24,7 @@ from modules.ai.llm.prompts import (
     GRADE_DOCUMENTS_PROMPT,
     REWRITE_HINT_PROMPT,
     REWRITE_QUERY_PROMPT,
+    SEARCH_EXHAUSTED_PROMPT,
 )
 
 AgentGraph = CompiledStateGraph[AgentState, None, AgentState, AgentState]
@@ -75,6 +76,29 @@ def build_grader(model: BaseChatModel) -> Runnable[Any, GradeResult]:
     )
 
 
+def _search_hint(state: AgentState) -> str | None:
+    """Tell the agent what to do after a search the grader rejected.
+
+    The fields are read with get(): a run cut off before grading existed can be
+    resumed from a checkpoint that does not have them.
+
+    Args:
+        state: Graph state right before the agent's call.
+
+    Returns:
+        The hint to search with the rephrased query, or to stop searching when
+        the rewrite budget is used up; None if there is nothing to add.
+    """
+    rewritten_query = state.get("rewritten_query")
+    if rewritten_query:
+        return REWRITE_HINT_PROMPT.format(query=rewritten_query)
+
+    _, results = latest_searches(state["messages"])
+    if results and not state.get("relevant", True):
+        return SEARCH_EXHAUSTED_PROMPT
+    return None
+
+
 def build_agent_graph(
     model: BaseChatModel,
     tools: Sequence[BaseTool],
@@ -106,12 +130,13 @@ def build_agent_graph(
         Only the newest part of the history is sent, so a long dialog does not
         overflow the model's context window. The checkpoint keeps it all.
 
-        A rephrased query from rewrite_query is sent as the last message of the
+        After a rejected search a hint is sent as the last message of the
         prompt, where small models follow it far better than at the end of the
-        system prompt. It is not added to the history, so the checkpoint keeps
-        the user's question as the last HumanMessage, and it is used once: the
-        agent clears it, so a later search that also misses does not send the
-        agent back to the same query.
+        system prompt: search with the rephrased query, or stop searching. It
+        is not added to the history, so the checkpoint keeps the user's question
+        as the last HumanMessage. The rephrased query is used once: the agent
+        clears it, so a later search that also misses does not send the agent
+        back to the same query.
 
         Args:
             state: Current graph state with the conversation so far.
@@ -123,11 +148,9 @@ def build_agent_graph(
             SystemMessage(AGENT_SYSTEM_PROMPT.format(today=date.today().isoformat())),
             *fit_history(state["messages"], settings.AGENT_HISTORY_MAX_TOKENS),
         ]
-        rewritten_query = state.get("rewritten_query")
-        if rewritten_query:
-            prompt.append(
-                HumanMessage(REWRITE_HINT_PROMPT.format(query=rewritten_query))
-            )
+        hint = _search_hint(state)
+        if hint:
+            prompt.append(HumanMessage(hint))
         response = await bound_model.ainvoke(prompt)
         return {"messages": [response], "rewritten_query": None}
 

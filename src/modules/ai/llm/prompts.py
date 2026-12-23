@@ -74,3 +74,7 @@ only, without quotes or explanations."""
 REWRITE_HINT_PROMPT: str = """The notes found so far do not answer my \
 question. Search again: call search_notes with the query "{query}" before you \
 answer."""
+
+SEARCH_EXHAUSTED_PROMPT: str = """The search attempts are used up, and the \
+notes found do not seem to answer my question. Do not call search_notes again. \
+If none of these notes helps, say plainly that you found no notes about it."""

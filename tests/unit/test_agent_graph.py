@@ -21,6 +21,7 @@ from langgraph.errors import GraphRecursionError
 from core.config import AGENT_BASE_STEPS, AGENT_STEPS_PER_REWRITE, settings
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.agent.state import AgentState, new_question
+from modules.ai.llm.prompts import SEARCH_EXHAUSTED_PROMPT
 
 
 class ScriptedChatModel(BaseChatModel):
@@ -129,6 +130,20 @@ def _grade(*, relevant: bool, reason: str = "reason") -> AIMessage:
             }
         ],
     )
+
+
+def _all_searches_miss() -> list[AIMessage]:
+    """Script searches the grader rejects until the rewrite budget is used up.
+
+    Returns:
+        Model replies up to the last verdict; the agent speaks next.
+    """
+    replies: list[AIMessage] = []
+    for attempt in range(settings.AGENT_MAX_REWRITES + 1):
+        replies += [_search(f"q{attempt}", f"search-{attempt}"), _grade(relevant=False)]
+        if attempt < settings.AGENT_MAX_REWRITES:
+            replies.append(AIMessage(f"q{attempt + 1}"))
+    return replies
 
 
 def _system_prompt(prompt: list[BaseMessage]) -> str:
@@ -347,8 +362,44 @@ async def test_rewrites_stop_when_the_budget_is_used() -> None:
     assert state["rewrites"] == settings.AGENT_MAX_REWRITES == 2
     assert state["relevant"] is False
     assert state["messages"][-1].content == "I found no notes about it."
-    assert isinstance(model.seen[-1][-1], ToolMessage)
+    assert model.seen[-1][-1] == HumanMessage(SEARCH_EXHAUSTED_PROMPT)
+    assert sum(isinstance(m, HumanMessage) for m in state["messages"]) == 1
     assert model.replies == []
+
+
+async def test_stop_hint_is_gone_once_the_agent_opens_a_note() -> None:
+    """Verifies the hint follows a rejected search only, not a later get_note."""
+    model = ScriptedChatModel(
+        replies=[*_all_searches_miss(), _call_echo(), AIMessage("answer")]
+    )
+    graph = build_agent_graph(model, TOOLS)
+
+    await graph.ainvoke(_question("q"), {"recursion_limit": 20})
+
+    assert model.seen[-2][-1] == HumanMessage(SEARCH_EXHAUSTED_PROMPT)
+    assert isinstance(model.seen[-1][-1], ToolMessage)
+
+
+async def test_run_saved_before_grading_existed_can_be_resumed() -> None:
+    """Verifies missing per-question fields do not break or mislead the agent."""
+    model = ScriptedChatModel(replies=[AIMessage("answer")])
+    graph = build_agent_graph(model, TOOLS, InMemorySaver())
+    await graph.aupdate_state(
+        _config(),
+        {
+            "messages": [
+                HumanMessage("q"),
+                _search("car"),
+                ToolMessage("found:car", tool_call_id="search-1", name="search_notes"),
+            ]
+        },
+        as_node="rewrite_query",
+    )
+
+    state = await graph.ainvoke(None, _config())
+
+    assert state["messages"][-1].content == "answer"
+    assert isinstance(model.seen[0][-1], ToolMessage)
 
 
 async def test_other_tools_skip_grading() -> None:
@@ -409,13 +460,12 @@ def _worst_path() -> list[AIMessage]:
     Returns:
         Model replies for the longest run the recursion limit must allow.
     """
-    replies: list[AIMessage] = []
-    for attempt in range(settings.AGENT_MAX_REWRITES + 1):
-        replies += [_search(f"q{attempt}", f"search-{attempt}"), _grade(relevant=False)]
-        if attempt < settings.AGENT_MAX_REWRITES:
-            replies.append(AIMessage(f"q{attempt + 1}"))
-    replies += [_call_echo("open-1"), _call_echo("open-2"), AIMessage("answer")]
-    return replies
+    return [
+        *_all_searches_miss(),
+        _call_echo("open-1"),
+        _call_echo("open-2"),
+        AIMessage("answer"),
+    ]
 
 
 async def test_worst_path_fits_exactly_into_the_needed_steps() -> None:
