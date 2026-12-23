@@ -6,6 +6,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
+from pytest_mock import MockerFixture
 
 from core.config import settings
 from core.exceptions import VoiceVaultError
@@ -14,7 +15,8 @@ from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 from modules.agent.tasks import agent_ask_task
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
 from modules.ai.agent.state import new_question
-from modules.ai.tools.langchain import get_note_tool
+from modules.ai.tools.langchain import get_note_tool, search_notes_tool
+from modules.vector.schemas import NoteHit
 from tests.unit.test_agent_graph import TOOLS, ScriptedChatModel, _call_echo
 
 USER_ID = 7
@@ -301,3 +303,34 @@ async def test_republished_answer_keeps_its_sources(publish: AsyncMock) -> None:
     await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=_notes_graph(saver))
 
     assert publish.call_args.args[0].sources == ["Gym.md"]
+
+
+async def test_answer_after_a_rejected_search_lists_no_sources(
+    publish: AsyncMock, mocker: MockerFixture
+) -> None:
+    """Verifies "found nothing" is published without the notes that missed."""
+    mocker.patch.object(settings, "AGENT_MAX_REWRITES", 0)
+    mocker.patch(
+        "modules.ai.tools.core.search_notes",
+        return_value=[NoteHit(filepath="Gym.md", score=0.3)],
+    )
+    search = AIMessage(
+        "", tool_calls=[{"name": "search_notes", "args": {"query": "car"}, "id": "s"}]
+    )
+    verdict = AIMessage(
+        "",
+        tool_calls=[
+            {
+                "name": "GradeResult",
+                "args": {"relevant": False, "reason": "Not about a car."},
+                "id": "g",
+            }
+        ],
+    )
+    model = ScriptedChatModel(replies=[search, verdict, AIMessage("Found nothing.")])
+    graph = build_agent_graph(model, [search_notes_tool], InMemorySaver())
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    event = publish.call_args.args[0]
+    assert (event.answer, event.sources) == ("Found nothing.", [])

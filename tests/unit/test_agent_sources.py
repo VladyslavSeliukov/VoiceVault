@@ -60,21 +60,25 @@ def test_opened_notes_are_the_sources() -> None:
     """Verifies notes only found by search are left out once one was opened."""
     messages = _run(_found("a.md", "b.md", "c.md"), _opened("b.md"))
 
-    assert collect_sources(messages, QUESTION_ID) == ["b.md"]
+    assert collect_sources(messages, QUESTION_ID, relevant=True) == ["b.md"]
 
 
 def test_found_notes_are_the_sources_when_none_was_opened() -> None:
     """Verifies an answer built from search results alone lists what was found."""
     messages = _run(_found("a.md", "b.md"))
 
-    assert collect_sources(messages, QUESTION_ID) == ["a.md", "b.md"]
+    assert collect_sources(messages, QUESTION_ID, relevant=True) == ["a.md", "b.md"]
 
 
 def test_repeated_notes_are_listed_once_in_order() -> None:
     """Verifies a note seen twice is listed once, where it first appeared."""
     messages = _run(_found("b.md", "a.md"), _found("a.md", "c.md"))
 
-    assert collect_sources(messages, QUESTION_ID) == ["b.md", "a.md", "c.md"]
+    assert collect_sources(messages, QUESTION_ID, relevant=True) == [
+        "b.md",
+        "a.md",
+        "c.md",
+    ]
 
 
 def test_note_that_failed_to_open_is_not_a_source() -> None:
@@ -84,17 +88,17 @@ def test_note_that_failed_to_open_is_not_a_source() -> None:
     )
     messages = _run(_found("a.md"), failed)
 
-    assert collect_sources(messages, QUESTION_ID) == ["a.md"]
+    assert collect_sources(messages, QUESTION_ID, relevant=True) == ["a.md"]
 
 
 def test_answer_without_tools_has_no_sources() -> None:
     """Verifies notes used by earlier questions are not reported again."""
-    assert collect_sources(_run(), QUESTION_ID) == []
+    assert collect_sources(_run(), QUESTION_ID, relevant=True) == []
 
 
 def test_unknown_question_has_no_sources() -> None:
     """Verifies a question missing from the history yields no sources."""
-    assert collect_sources(_run(_opened("a.md")), "ask-404") == []
+    assert collect_sources(_run(_opened("a.md")), "ask-404", relevant=True) == []
 
 
 def _searched(query: str) -> AIMessage:
@@ -121,7 +125,7 @@ def test_only_the_last_search_counts_after_a_rewrite() -> None:
         _found("oil change.md"),
     )
 
-    assert collect_sources(messages, QUESTION_ID) == ["oil change.md"]
+    assert collect_sources(messages, QUESTION_ID, relevant=True) == ["oil change.md"]
 
 
 def test_failed_last_search_falls_back_to_the_one_before() -> None:
@@ -131,4 +135,18 @@ def test_failed_last_search_falls_back_to_the_one_before() -> None:
     )
     messages = _run(_searched("car"), _found("car.md"), _searched("car"), failed)
 
-    assert collect_sources(messages, QUESTION_ID) == ["car.md"]
+    assert collect_sources(messages, QUESTION_ID, relevant=True) == ["car.md"]
+
+
+def test_rejected_last_search_has_no_sources() -> None:
+    """Verifies an answer like "found nothing" does not list notes that missed."""
+    messages = _run(_searched("car"), _found("groceries.md"))
+
+    assert collect_sources(messages, QUESTION_ID, relevant=False) == []
+
+
+def test_opened_notes_are_sources_even_after_a_rejected_search() -> None:
+    """Verifies a note the agent read counts, whatever the grader said."""
+    messages = _run(_searched("car"), _found("a.md", "b.md"), _opened("b.md"))
+
+    assert collect_sources(messages, QUESTION_ID, relevant=False) == ["b.md"]

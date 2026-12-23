@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 
 from langchain_core.messages import AnyMessage, HumanMessage, RemoveMessage
 from langchain_core.runnables import RunnableConfig
@@ -86,7 +86,7 @@ async def _skip_broken_run(graph: AgentGraph, config: RunnableConfig) -> Runnabl
 
 async def _answer(
     graph: AgentGraph, thread_id: str, question: str, question_id: str
-) -> list[AnyMessage]:
+) -> dict[str, Any]:
     """Run the agent for one question, resuming it if an earlier try was cut off.
 
     Args:
@@ -96,7 +96,7 @@ async def _answer(
         question_id: Id of the question's HumanMessage.
 
     Returns:
-        The conversation history ending with the agent's final answer.
+        The final graph state; its history ends with the agent's answer.
     """
     config: RunnableConfig = {
         "configurable": {"thread_id": thread_id},
@@ -108,23 +108,19 @@ async def _answer(
 
     if is_ours and snapshot.next:
         logger.info(f"[agent] Resuming the cut-off run of {question_id}")
-        state = await graph.ainvoke(None, config)
-        resumed: list[AnyMessage] = state["messages"]
-        return resumed
+        return await graph.ainvoke(None, config)
     if is_ours:
         logger.info(f"[agent] {question_id} was answered, only publishing was lost")
-        return messages
+        return snapshot.values
 
     start = config
     if snapshot.next:
         logger.warning(f"[agent] Skipping a broken run in thread {thread_id}")
         start = await _skip_broken_run(graph, config)
 
-    state = await graph.ainvoke(
+    return await graph.ainvoke(
         new_question(HumanMessage(question, id=question_id)), start
     )
-    answered: list[AnyMessage] = state["messages"]
-    return answered
 
 
 @broker.task(task_name="agent_ask", max_retries=3, retry_on_error=True)
@@ -174,13 +170,19 @@ async def agent_ask_task(
             return
 
         question_id = _question_id(status_message_id)
-        messages = await _answer(graph, thread_id, question, question_id)
+        state = await _answer(graph, thread_id, question, question_id)
+        messages = state["messages"]
         await publish_ui_event(
             AgentAnswerEvent(
                 user_id=user_id,
                 status_message_id=status_message_id,
                 answer=str(messages[-1].text),
-                sources=collect_sources(messages, question_id),
+                sources=collect_sources(
+                    messages,
+                    question_id,
+                    # Answers saved before grading existed have no verdict.
+                    relevant=state.get("relevant", True),
+                ),
             )
         )
         await redis_client.set(done_key, "1", ex=settings.IDEMPOTENCY_TTL_SECONDS)

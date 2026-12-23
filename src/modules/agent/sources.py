@@ -42,17 +42,22 @@ def _last_search_filenames(run: list[AnyMessage]) -> list[str]:
     return []
 
 
-def collect_sources(messages: list[AnyMessage], question_id: str) -> list[str]:
+def collect_sources(
+    messages: list[AnyMessage], question_id: str, *, relevant: bool
+) -> list[str]:
     """List the notes an answer is based on.
 
     Notes the agent opened are the sources. If it opened none, the answer came
     from the search results themselves, so the notes of the last search are
     listed; earlier searches of the question were rejected and rephrased.
+    If the grader rejected the last search too, nothing is listed: an answer
+    like "I found no notes" is not based on the notes that did not fit.
     Only the run of the given question counts, not earlier ones in the dialog.
 
     Args:
         messages: Conversation history after the question was answered.
         question_id: Id of the question's HumanMessage.
+        relevant: The grader's last verdict on this question's searches.
 
     Returns:
         Filenames of the source notes, in the order the agent got them.
@@ -66,4 +71,7 @@ def collect_sources(messages: list[AnyMessage], question_id: str) -> list[str]:
         len(messages),
     )
     run = messages[start + 1 :]
-    return _filenames(run, get_note_tool.name) or _last_search_filenames(run)
+    opened = _filenames(run, get_note_tool.name)
+    if opened or not relevant:
+        return opened
+    return _last_search_filenames(run)
