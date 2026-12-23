@@ -9,6 +9,7 @@ from psycopg_pool import AsyncConnectionPool
 from core.config import settings
 from core.metrics.definitions import AgentMetrics
 from modules.agent.schemas import AgentErrorType
+from modules.ai.agent.graph import UNKNOWN_TOOL
 from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
 
 CheckpointPool = AsyncConnectionPool[AsyncConnection[DictRow]]
@@ -75,5 +76,5 @@ def init_agent_metrics() -> None:
     """
     for error_type in get_args(AgentErrorType):
         AgentMetrics.ERRORS.labels(error_type=error_type)
-    for tool in AGENT_TOOLS:
-        AgentMetrics.TOOL_CALLS.labels(tool=tool.name)
+    for tool in (*(tool.name for tool in AGENT_TOOLS), UNKNOWN_TOOL):
+        AgentMetrics.TOOL_CALLS.labels(tool=tool)
