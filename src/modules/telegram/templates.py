@@ -25,6 +25,18 @@ class UI:
     AGENT_ANSWER = "🤖 {answer}"
     AGENT_SOURCES = "📚 **Sources:**\n{sources}"
     AGENT_BUSY = "⏳ Still answering your previous question. Ask again in a moment."
+    AGENT_LOOP = (
+        "🔁 Could not find the answer in a reasonable number of steps. "
+        "Try to rephrase the question or make it more specific."
+    )
+    AGENT_TIMEOUT = (
+        "⌛ The AI model takes too long to reply. Retrying automatically; "
+        "if no answer comes, ask again later."
+    )
+    AGENT_MODEL_UNAVAILABLE = (
+        "🔌 The AI model is unavailable. Retrying automatically; "
+        "if no answer comes, ask again later."
+    )
     AGENT_ERROR = (
         "❌ Could not answer due to an error. Retrying automatically; "
         "if no answer comes, ask again later."

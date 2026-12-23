@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, get_args
 
 from langchain_core.tools import BaseTool
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
@@ -7,6 +7,9 @@ from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from core.config import settings
+from core.metrics.definitions import AgentMetrics
+from modules.agent.schemas import AgentErrorType
+from modules.ai.agent.graph import UNKNOWN_TOOL
 from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
 
 CheckpointPool = AsyncConnectionPool[AsyncConnection[DictRow]]
@@ -62,3 +65,16 @@ async def create_checkpointer(pool: CheckpointPool) -> AsyncPostgresSaver:
     checkpointer = AsyncPostgresSaver(pool)
     await checkpointer.setup()
     return checkpointer
+
+
+def init_agent_metrics() -> None:
+    """Export the agent's labelled counters as zeros before anything happens.
+
+    A labelled counter has no time series until its first inc(), and Prometheus
+    cannot see an increase in a series that starts at 1. Without the zeros the
+    first error or tool call after every restart would be missing in Grafana.
+    """
+    for error_type in get_args(AgentErrorType):
+        AgentMetrics.ERRORS.labels(error_type=error_type)
+    for tool in (*(tool.name for tool in AGENT_TOOLS), UNKNOWN_TOOL):
+        AgentMetrics.TOOL_CALLS.labels(tool=tool)

@@ -1,20 +1,27 @@
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import date
 from typing import Any
 
 from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import (
+    BaseMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langchain_core.runnables import Runnable, RunnableLambda
 from langchain_core.tools import BaseTool
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
-from langgraph.types import Checkpointer
+from langgraph.prebuilt.tool_node import ToolCallRequest
+from langgraph.types import Checkpointer, Command
 from pydantic import ValidationError
 
 from core.config import settings
 from core.logger import logger
+from core.metrics.definitions import AgentMetrics
 from modules.ai.agent.history import current_question, fit_history, latest_searches
 from modules.ai.agent.routing import route_after_grade, route_after_tools
 from modules.ai.agent.schemas import GradeResult
@@ -31,6 +38,10 @@ AgentGraph = CompiledStateGraph[AgentState, None, AgentState, AgentState]
 
 # Errors of a grader reply that does not match GradeResult; asking again helps.
 GRADE_PARSE_ERRORS = (OutputParserException, ValidationError)
+
+# Metric label for tools the model made up. Their names are free text, and every
+# new label value would create a new time series in Prometheus.
+UNKNOWN_TOOL = "unknown"
 
 
 def _require_grade(result: Any) -> GradeResult:
@@ -97,6 +108,28 @@ def _search_hint(state: AgentState) -> str | None:
     if results and not state.get("relevant", True):
         return SEARCH_EXHAUSTED_PROMPT
     return None
+
+
+async def _count_tool_call(
+    request: ToolCallRequest,
+    execute: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
+) -> ToolMessage | Command[Any]:
+    """Count a tool call by tool name and run it unchanged.
+
+    ToolNode passes every call through this wrapper, so new tools are counted
+    without any code of their own. Failed calls count too.
+
+    Args:
+        request: The call the model asked for; its tool is None if the model
+            made the name up.
+        execute: Runs the call the way ToolNode does without a wrapper.
+
+    Returns:
+        The tool's result.
+    """
+    tool = request.tool.name if request.tool else UNKNOWN_TOOL
+    AgentMetrics.TOOL_CALLS.labels(tool=tool).inc()
+    return await execute(request)
 
 
 def build_agent_graph(
@@ -204,6 +237,7 @@ def build_agent_graph(
         response = await model.ainvoke([HumanMessage(prompt)])
         rewritten = response.text.strip().strip('"') or question
         rewrites = state["rewrites"] + 1
+        AgentMetrics.QUERY_REWRITES.inc()
         logger.info(
             f"[agent] Rewrite {rewrites}/{settings.AGENT_MAX_REWRITES}: {rewritten!r}"
         )
@@ -211,7 +245,7 @@ def build_agent_graph(
 
     builder = StateGraph(AgentState)
     builder.add_node("agent", agent)
-    builder.add_node("tools", ToolNode(tools))
+    builder.add_node("tools", ToolNode(tools, awrap_tool_call=_count_tool_call))
     builder.add_node("grade_documents", grade_documents)
     builder.add_node("rewrite_query", rewrite_query)
 

@@ -8,6 +8,7 @@ from core.metrics.server import start_metrics_server
 from modules.agent.runtime import (
     AGENT_TOOLS,
     create_checkpointer,
+    init_agent_metrics,
     open_checkpoint_pool,
 )
 from modules.ai.agent.graph import build_agent_graph
@@ -31,6 +32,7 @@ async def startup_event(state: TaskiqState) -> None:
         state: Worker-wide storage that tasks read through TaskiqDepends.
     """
     start_metrics_server(settings.METRICS_PORT_WORKER, "worker")
+    init_agent_metrics()
 
     logger.info("[worker] Running startup tasks: Initializing Qdrant...")
     await init_qdrant()

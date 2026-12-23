@@ -19,9 +19,11 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.errors import GraphRecursionError
 
 from core.config import AGENT_BASE_STEPS, AGENT_STEPS_PER_REWRITE, settings
+from core.exceptions import VectorStorageError
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.agent.state import AgentState, new_question
 from modules.ai.llm.prompts import SEARCH_EXHAUSTED_PROMPT
+from tests.helpers import metric_value
 
 
 class ScriptedChatModel(BaseChatModel):
@@ -479,3 +481,55 @@ async def test_worst_path_fits_exactly_into_the_needed_steps() -> None:
     short = build_agent_graph(ScriptedChatModel(replies=_worst_path()), TOOLS)
     with pytest.raises(GraphRecursionError):
         await short.ainvoke(_question("q"), {"recursion_limit": needed - 1})
+
+
+async def test_tool_calls_are_counted_by_name() -> None:
+    """Verifies each call counts under its tool, and a made-up tool as unknown."""
+    made_up = AIMessage(
+        "", tool_calls=[{"name": "delete_everything", "args": {}, "id": "c9"}]
+    )
+    model = ScriptedChatModel(replies=[_call_echo(), made_up, AIMessage("done")])
+    graph = build_agent_graph(model, TOOLS)
+    echo_before = metric_value("agent_tool_calls_total", tool="echo")
+    unknown_before = metric_value("agent_tool_calls_total", tool="unknown")
+
+    await graph.ainvoke(new_question(HumanMessage("q")))
+
+    assert metric_value("agent_tool_calls_total", tool="echo") == echo_before + 1
+    assert metric_value("agent_tool_calls_total", tool="unknown") == unknown_before + 1
+    assert metric_value("agent_tool_calls_total", tool="delete_everything") == 0
+
+
+async def test_rewrites_are_counted() -> None:
+    """Verifies every rephrased query adds one to the counter."""
+    model = ScriptedChatModel(replies=[*_all_searches_miss(), AIMessage("not found")])
+    graph = build_agent_graph(model, TOOLS)
+    before = metric_value("agent_query_rewrites_total")
+
+    await graph.ainvoke(new_question(HumanMessage("q")))
+
+    after = metric_value("agent_query_rewrites_total")
+    assert after == before + settings.AGENT_MAX_REWRITES
+
+
+async def test_storage_error_in_tool_stops_the_run() -> None:
+    """Verifies the counting wrapper does not turn an outage into tool output.
+
+    ToolNode handles errors that leave a wrapper separately. If it reported them
+    to the model, the agent would answer "nothing found" while Qdrant is down.
+    """
+
+    @tool
+    def broken() -> str:
+        """Fail the way search_notes does when Qdrant is down.
+
+        Raises:
+            VectorStorageError: Always.
+        """
+        raise VectorStorageError("down")
+
+    call = AIMessage("", tool_calls=[{"name": "broken", "args": {}, "id": "c1"}])
+    graph = build_agent_graph(ScriptedChatModel(replies=[call]), [broken])
+
+    with pytest.raises(VectorStorageError):
+        await graph.ainvoke(new_question(HumanMessage("q")))

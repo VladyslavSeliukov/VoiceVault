@@ -1,7 +1,7 @@
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
 from langchain_core.messages.utils import count_tokens_approximately
 
-from modules.ai.agent.history import fit_history
+from modules.ai.agent.history import current_question, fit_history
 
 LONG = "x" * 400  # about 100 tokens by the length-based estimate
 
@@ -65,3 +65,8 @@ def test_current_question_is_kept_even_over_budget() -> None:
 def test_empty_history_stays_empty() -> None:
     """Verifies an empty thread gives an empty history, not an error."""
     assert fit_history([], max_tokens=100) == []
+
+
+def test_history_without_a_question_has_no_question_text() -> None:
+    """Verifies a history with no HumanMessage gives an empty question."""
+    assert current_question([AIMessage("hello")]) == ""

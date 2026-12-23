@@ -7,10 +7,19 @@ from aiogram.types import ReplyKeyboardRemove
 
 from core.logger import logger
 from core.redis import redis_client
-from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
+from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent, AgentErrorType
 from modules.telegram.keyboards.voice import build_flush_keyboard
 from modules.telegram.templates import UI
 from modules.telegram.utils import md_to_telegram_html, split_message
+
+AGENT_ERROR_TEXTS: dict[AgentErrorType, str] = {
+    "busy": UI.AGENT_BUSY,
+    "loop": UI.AGENT_LOOP,
+    "timeout": UI.AGENT_TIMEOUT,
+    "model_unavailable": UI.AGENT_MODEL_UNAVAILABLE,
+    "internal": UI.AGENT_ERROR,
+    "critical": UI.AGENT_ERROR,
+}
 
 
 async def _handle_stt_completed(
@@ -156,8 +165,7 @@ async def _handle_agent_error(
         payload: The agent_error event as received from Redis.
     """
     event = AgentErrorEvent.model_validate(payload)
-    text = UI.AGENT_BUSY if event.error_type == "busy" else UI.AGENT_ERROR
-    await _replace_status(bot, user_id, status_id, text)
+    await _replace_status(bot, user_id, status_id, AGENT_ERROR_TEXTS[event.error_type])
 
 
 async def process_event(bot: Bot, payload: dict[str, Any]) -> None:
