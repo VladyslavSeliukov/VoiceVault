@@ -8,10 +8,10 @@ ChatProvider = Literal["ollama", "anthropic"]
 
 # Graph steps one rewrite adds: rewrite_query, agent, tools, grade_documents.
 AGENT_STEPS_PER_REWRITE = 4
-# Steps of a run without rewrites, with room to open two notes: the step
-# LangGraph spends on the input, the first search (agent, tools,
-# grade_documents), the answer (agent) and two get_note rounds (tools, agent
-# each).
+# Steps of a run without rewrites, with room to open two notes: the first
+# search (agent, tools, grade_documents), the answer (agent), two get_note
+# rounds (tools, agent each) and the last step, on which LangGraph only finds
+# that nothing is left to run. It checks the limit before that.
 AGENT_BASE_STEPS = 9
 
 
