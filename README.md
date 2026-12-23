@@ -123,7 +123,7 @@ added by hand.</sub>
 
 ### 1. Corrective Retrieval
 
-* **Problem**: Vector search always returns the closest notes, even when none of them is
+* **Problem**: Vector search ranks notes by similarity, and a similar note is not always
   about the question. A plain RAG chain then answers from the wrong notes or gives up
   after one badly worded query.
 * **Solution**: After each search the model grades the results through structured output
@@ -152,9 +152,9 @@ added by hand.</sub>
   sentence inside one can read like an instruction. With write access, a wrong call could
   change the vault.
 * **Solution**: The agent only gets tools that read. Notes are created solely by the voice
-  pipeline, where the code, not the model, decides when to save. The worst a misled agent
-  can do is give a wrong answer, and an answer based on notes lists them, so it can be
-  checked.
+  pipeline, where the code, not the model, decides when to save. A misled agent can still
+  give a wrong answer, but it cannot change or delete anything, and an answer based on
+  notes lists them, so it can be checked.
 
 ### 4. Duplicate Deliveries, Loops and Outages
 
