@@ -142,6 +142,7 @@ async def test_tool_formats_hits_as_text(mock_qdrant_search: AsyncMock) -> None:
             score=0.812,
             tags=["health", "sport"],
             created_at=datetime(2026, 11, 12, 18, 30, tzinfo=UTC),
+            snippet="Leg day, new squat record.",
         ),
         NoteHit(filepath="legacy.md", score=0.5),
     ]
@@ -150,6 +151,7 @@ async def test_tool_formats_hits_as_text(mock_qdrant_search: AsyncMock) -> None:
 
     assert result == (
         "- gym.md | created: 2026-11-12 | tags: health, sport | score: 0.81\n"
+        "  Leg day, new squat record.\n"
         "- legacy.md | created: unknown | tags: none | score: 0.50"
     )
 

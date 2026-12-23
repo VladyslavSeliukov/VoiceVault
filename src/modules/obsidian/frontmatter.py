@@ -1,3 +1,5 @@
+import re
+import textwrap
 from typing import Any
 
 import yaml
@@ -7,6 +9,8 @@ from core.logger import logger
 from modules.obsidian.schemas import NoteMeta, ParsedNote
 
 _DELIMITER = "---\n"
+# A space after the hashes tells a heading from an Obsidian "#tag".
+_HEADING = re.compile(r"#{1,6}\s")
 
 
 def parse_note(text: str) -> ParsedNote:
@@ -43,3 +47,21 @@ def parse_note(text: str) -> ParsedNote:
         meta = NoteMeta()
 
     return ParsedNote(meta=meta, body=body)
+
+
+def make_snippet(body: str, max_chars: int) -> str:
+    """Cut the beginning of a note's text down to one short line.
+
+    Headings are dropped: every processed note starts with the same
+    "## Summary", which says nothing about the note.
+
+    Args:
+        body: Markdown body of the note, without the frontmatter.
+        max_chars: Longest snippet to return, including the ellipsis.
+
+    Returns:
+        The text on one line, cut at a word boundary and ending with an
+        ellipsis if something was left out.
+    """
+    lines = [line for line in body.splitlines() if not _HEADING.match(line)]
+    return textwrap.shorten(" ".join(lines), width=max_chars, placeholder="…")

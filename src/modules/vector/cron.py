@@ -13,7 +13,7 @@ from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
 from models.note_index import NoteIndex
 from modules.ai.embeddings import generate_embedding
-from modules.obsidian.frontmatter import parse_note
+from modules.obsidian.frontmatter import make_snippet, parse_note
 from modules.vector.qdrant import init_qdrant, upsert_note_vector
 
 
@@ -29,9 +29,9 @@ async def sync_vault_to_qdrant_task() -> None:
     against the state stored in the PostgreSQL database (`NoteIndex`). For any
     new or modified files, it reads the content, parses the frontmatter,
     generates a semantic embedding using the local model, upserts the vector to
-    Qdrant together with the note's tags, creation date and type, and updates
-    the synchronization state in PostgreSQL. Notes without a 'created' field fall
-    back to the file's modification time.
+    Qdrant together with the note's tags, creation date, type and the beginning
+    of its text, and updates the synchronization state in PostgreSQL. Notes
+    without a 'created' field fall back to the file's modification time.
 
     Individual file processing errors (e.g., read errors or embedding generation
     failures) are caught and logged, allowing the rest of the batch to complete
@@ -79,6 +79,9 @@ async def sync_vault_to_qdrant_task() -> None:
                         tags=note.meta.tags,
                         created_at=note.meta.created or curr_mtime,
                         note_type=note.meta.type,
+                        snippet=make_snippet(
+                            note.body, settings.NOTE_SNIPPET_MAX_CHARS
+                        ),
                     )
 
                     upsert_stmt = (

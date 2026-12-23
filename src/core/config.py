@@ -112,6 +112,9 @@ class Settings(BaseSettings):
         QDRANT_SCORE_THRESHOLD: The minimum cosine similarity score (0.0 to 1.0)
             required for a retrieved vector to be considered a relevant match,
             filtering out unrelated context.
+        NOTE_SNIPPET_MAX_CHARS: How much of a note's text is stored next to its
+            vector and shown in the agent's search results. Notes indexed before
+            a change keep their old snippet until they are indexed again.
         VECTOR_SYNC_CRON: The cron schedule of the task that syncs vault notes to
             Qdrant.
 
@@ -191,6 +194,7 @@ class Settings(BaseSettings):
     QDRANT_VECTOR_SIZE: int = 1024
     QDRANT_SEARCH_LIMIT: int = 3
     QDRANT_SCORE_THRESHOLD: float = 0.5
+    NOTE_SNIPPET_MAX_CHARS: int = Field(default=200, ge=1)
     VECTOR_SYNC_CRON: str = "* * * * *"
 
     @model_validator(mode="after")

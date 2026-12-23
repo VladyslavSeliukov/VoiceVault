@@ -25,7 +25,12 @@ class TestQdrantLifecycle:
         vector: list[float] = [0.1] * settings.QDRANT_VECTOR_SIZE
 
         await upsert_note_vector(
-            "test_path.md", vector, tags=[], created_at=CREATED_AT, note_type=None
+            "test_path.md",
+            vector,
+            tags=[],
+            created_at=CREATED_AT,
+            note_type=None,
+            snippet="",
         )
 
         results: list[str] = await search_vectors(vector, limit=1)
@@ -43,6 +48,7 @@ class TestQdrantLifecycle:
             tags=["health", "sport"],
             created_at=CREATED_AT,
             note_type="Analysed",
+            snippet="Gym day.",
         )
 
         points, _ = await qdrant_client.scroll(
@@ -53,6 +59,7 @@ class TestQdrantLifecycle:
             "tags": ["health", "sport"],
             "created_at": "2026-11-12T18:30:00+00:00",
             "note_type": "Analysed",
+            "snippet": "Gym day.",
         }
 
     async def test_init_qdrant_creates_payload_indexes(self) -> None:
@@ -87,7 +94,12 @@ class TestQdrantErrorHandling:
 
         with pytest.raises(VectorStorageError, match="Failed to upsert"):
             await upsert_note_vector(
-                "test.md", [0.1], tags=[], created_at=CREATED_AT, note_type=None
+                "test.md",
+                [0.1],
+                tags=[],
+                created_at=CREATED_AT,
+                note_type=None,
+                snippet="",
             )
 
     async def test_search_error(self, mocker: Any) -> None:

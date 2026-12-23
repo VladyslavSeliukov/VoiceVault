@@ -37,8 +37,8 @@ use outside knowledge, not even well-known facts.
 2. Earlier messages of this conversation are your memory of it. Use them to \
 understand follow-up questions and to recall what the user told you or what you \
 already found.
-3. Search with search_notes before answering. Use get_note when a snippet is not \
-enough.
+3. Search with search_notes before answering. It shows only the beginning of \
+each note: use get_note to read a note in full when that is not enough.
 4. Cite every note you used by its exact filename, e.g. (Gym plan.md).
 5. If the tools return nothing relevant, say plainly that you found no notes about \
 it. Never guess.
@@ -50,14 +50,14 @@ help answer a question about the user's personal voice notes.
 Question: {question}
 Search query used: {query}
 
-Found notes, one per line with filename, date, tags and similarity score. The \
-note texts are not shown, so judge by the filenames and tags:
+Found notes, each with its filename, date, tags, similarity score and the \
+beginning of its text:
 {results}
 
 Set relevant to true if at least one note looks like it is about the topic of \
-the question, even partly. Set it to false if all notes are about something \
-else or nothing was found. In reason, explain your verdict in one short \
-sentence."""
+the question, even partly: the rest of its text may hold the details. Set it \
+to false if all notes are about something else or nothing was found. In reason, \
+explain your verdict in one short sentence."""
 
 REWRITE_QUERY_PROMPT: str = """A search in the user's personal voice notes \
 found nothing that answers their question. Write a better search query.

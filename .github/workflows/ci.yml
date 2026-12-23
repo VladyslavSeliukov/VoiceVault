@@ -147,6 +147,7 @@ jobs:
       QDRANT_SEARCH_LIMIT: 3
       QDRANT_SCORE_THRESHOLD: 0.5
 
+      NOTE_SNIPPET_MAX_CHARS: 200
       VECTOR_SYNC_CRON: "* * * * *"
 
     steps:

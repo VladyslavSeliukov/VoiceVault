@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from modules.obsidian.frontmatter import parse_note
+from modules.obsidian.frontmatter import make_snippet, parse_note
 from modules.obsidian.schemas import NoteMeta
 
 PROCESSED_NOTE = """---
@@ -74,3 +74,28 @@ def test_parse_note_keeps_horizontal_rules_in_body() -> None:
     note = parse_note("---\ntype: Analysed\n---\nabove\n---\nbelow")
 
     assert note.body == "above\n---\nbelow"
+
+
+def test_snippet_is_one_line_without_headings() -> None:
+    """Verifies the snippet starts with the note's own words, not "Summary"."""
+    body = parse_note(PROCESSED_NOTE).body + "\n## Action Points\n- [ ] Buy shoes\n"
+
+    assert make_snippet(body, 200) == "Went to the gym. - [ ] Buy shoes"
+
+
+def test_long_snippet_is_cut_at_a_word_within_the_limit() -> None:
+    """Verifies the limit includes the ellipsis and no word is cut in half."""
+    snippet = make_snippet("Changed the oil in May", 15)
+
+    assert snippet == "Changed the…"
+    assert len(snippet) <= 15
+
+
+def test_snippet_of_a_note_without_text_is_empty() -> None:
+    """Verifies a note with only headings gives nothing to show."""
+    assert make_snippet("## Summary\n\n", 200) == ""
+
+
+def test_snippet_keeps_lines_that_start_with_an_obsidian_tag() -> None:
+    """Verifies "#tag" at the start of a line is text, not a heading."""
+    assert make_snippet("# Title\n#car changed the oil", 200) == "#car changed the oil"

@@ -24,7 +24,12 @@ async def _add(
     filepath: str, tags: list[str], created_at: datetime, axis: int = 0
 ) -> None:
     await upsert_note_vector(
-        filepath, _vector(axis), tags=tags, created_at=created_at, note_type="Analysed"
+        filepath,
+        _vector(axis),
+        tags=tags,
+        created_at=created_at,
+        note_type="Analysed",
+        snippet=f"Text of {filepath}",
     )
 
 
@@ -95,6 +100,7 @@ async def test_search_returns_parsed_metadata() -> None:
     assert hits[0].tags == ["health"]
     assert hits[0].created_at == created
     assert hits[0].note_type == "Analysed"
+    assert hits[0].snippet == "Text of gym.md"
     assert hits[0].score == pytest.approx(1.0)
 
 
