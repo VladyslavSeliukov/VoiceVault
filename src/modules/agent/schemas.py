@@ -2,7 +2,9 @@ from typing import Literal
 
 from modules.voice.schema import UIEventBase
 
-AgentErrorType = Literal["busy", "internal", "critical"]
+AgentErrorType = Literal[
+    "busy", "loop", "timeout", "model_unavailable", "internal", "critical"
+]
 
 
 class AgentAnswerEvent(UIEventBase):

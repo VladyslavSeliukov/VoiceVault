@@ -2,14 +2,16 @@ from collections.abc import Generator
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
+import httpx
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from pytest_mock import MockerFixture
+from redis.exceptions import LockError
 
 from core.config import settings
-from core.exceptions import VoiceVaultError
+from core.exceptions import AgentError, VectorStorageError
 from core.redis import RedisKeys, redis_client
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 from modules.agent.tasks import agent_ask_task
@@ -17,6 +19,7 @@ from modules.ai.agent.graph import AgentGraph, build_agent_graph
 from modules.ai.agent.state import new_question
 from modules.ai.tools.langchain import get_note_tool, search_notes_tool
 from modules.vector.schemas import NoteHit
+from tests.helpers import metric_value
 from tests.unit.test_agent_graph import TOOLS, ScriptedChatModel, _call_echo
 
 USER_ID = 7
@@ -221,7 +224,12 @@ async def test_busy_thread_tells_user_to_wait(
 
 @pytest.mark.parametrize(
     ("error", "error_type"),
-    [(VoiceVaultError("down"), "internal"), (RuntimeError("bug"), "critical")],
+    [
+        (httpx.ReadTimeout("slow"), "timeout"),
+        (httpx.ConnectError("refused"), "model_unavailable"),
+        (VectorStorageError("down"), "internal"),
+        (RuntimeError("bug"), "critical"),
+    ],
 )
 async def test_failure_reports_error_releases_lock_and_retries(
     publish: AsyncMock, mocker: Any, error: Exception, error_type: str
@@ -229,15 +237,67 @@ async def test_failure_reports_error_releases_lock_and_retries(
     """Verifies a failed run tells the user, frees the thread and raises for retry."""
     graph, _ = _graph(InMemorySaver())
     mocker.patch.object(graph, "ainvoke", side_effect=error)
+    errors_before = metric_value("agent_errors_total", error_type=error_type)
+    runs_before = metric_value("agent_run_duration_seconds_count")
 
-    with pytest.raises(type(error)):
+    with pytest.raises((type(error), AgentError)):
         await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
 
     event = publish.call_args.args[0]
     assert isinstance(event, AgentErrorEvent)
     assert event.error_type == error_type
+    errors = metric_value("agent_errors_total", error_type=error_type)
+    assert errors == errors_before + 1
+    assert metric_value("agent_run_duration_seconds_count") == runs_before + 1
     assert not await redis_client.exists(RedisKeys.agent_thread_lock(THREAD_ID))
     assert not await redis_client.exists(RedisKeys.agent_answer_done(100))
+
+
+async def test_looping_run_is_reported_and_not_retried(
+    publish: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies the step limit ends the question instead of raising for a retry."""
+    monkeypatch.setattr(settings, "AGENT_RECURSION_LIMIT", 4)
+    graph, model = _graph(InMemorySaver(), *[_call_echo() for _ in range(9)])
+    before = metric_value("agent_errors_total", error_type="loop")
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    event = publish.call_args.args[0]
+    assert isinstance(event, AgentErrorEvent)
+    assert event.error_type == "loop"
+    assert metric_value("agent_errors_total", error_type="loop") == before + 1
+    assert len(model.seen) == 2
+    assert not await redis_client.exists(RedisKeys.agent_thread_lock(THREAD_ID))
+
+
+async def test_question_after_a_loop_starts_clean(
+    publish: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies the abandoned loop does not leak into the next question."""
+    saver = InMemorySaver()
+    looping, _ = _graph(saver, *[_call_echo() for _ in range(9)])
+    with monkeypatch.context() as patched:
+        patched.setattr(settings, "AGENT_RECURSION_LIMIT", 4)
+        await agent_ask_task(USER_ID, THREAD_ID, "q1", 1, graph=looping)
+    graph, model = _graph(saver, AIMessage("a2"))
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q2", 2, graph=graph)
+
+    assert _contents(model, 0) == ["q2"]
+    assert publish.call_args.args[0].answer == "a2"
+
+
+async def test_expired_lock_does_not_lose_the_answer(
+    publish: AsyncMock, mocker: Any
+) -> None:
+    """Verifies a run that outlived its lock still answers without an error."""
+    graph, _ = _graph(InMemorySaver(), AIMessage("late"))
+    mocker.patch("redis.asyncio.lock.Lock.release", side_effect=LockError("expired"))
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    assert publish.call_args.args[0].answer == "late"
 
 
 async def test_tool_result_reaches_answer_through_real_tool(

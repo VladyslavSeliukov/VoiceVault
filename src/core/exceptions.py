@@ -52,6 +52,30 @@ class LLMConfigurationError(VoiceVaultError):
     pass
 
 
+class AgentError(VoiceVaultError):
+    """Raised when the agent fails to answer the user's question."""
+
+    pass
+
+
+class AgentLoopError(AgentError):
+    """Raised when the agent runs out of graph steps without an answer."""
+
+    pass
+
+
+class AgentTimeoutError(AgentError):
+    """Raised when the chat model does not reply to the agent in time."""
+
+    pass
+
+
+class AgentModelUnavailableError(AgentError):
+    """Raised when the agent's chat model cannot be reached or refuses to serve."""
+
+    pass
+
+
 class NoteNotFoundError(VoiceVaultError):
     """Raised when a requested note does not exist in the vault."""
 

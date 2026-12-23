@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, get_args
 from unittest.mock import MagicMock
 
 import pytest
@@ -6,7 +6,7 @@ from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent, AgentErrorType
-from modules.telegram.listener import process_event
+from modules.telegram.listener import AGENT_ERROR_TEXTS, process_event
 from modules.telegram.templates import UI
 
 USER_ID = 7
@@ -131,6 +131,9 @@ async def test_answer_without_status_is_sent_as_new_message(bot: Any) -> None:
     ("error_type", "text"),
     [
         ("busy", UI.AGENT_BUSY),
+        ("loop", UI.AGENT_LOOP),
+        ("timeout", UI.AGENT_TIMEOUT),
+        ("model_unavailable", UI.AGENT_MODEL_UNAVAILABLE),
         ("internal", UI.AGENT_ERROR),
         ("critical", UI.AGENT_ERROR),
     ],
@@ -166,3 +169,8 @@ async def test_other_edit_errors_are_not_mistaken_for_success(bot: Any) -> None:
     await process_event(bot, event.model_dump())
 
     bot.send_message.assert_awaited_once_with(chat_id=USER_ID, text=UI.AGENT_BUSY)
+
+
+def test_every_agent_error_has_a_text() -> None:
+    """Verifies a new error type cannot be added without telling the user."""
+    assert set(AGENT_ERROR_TEXTS) == set(get_args(AgentErrorType))
