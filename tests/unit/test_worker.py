@@ -9,6 +9,7 @@ from taskiq_dependencies import DependencyGraph
 
 import worker
 from modules.agent.tasks import agent_ask_task
+from modules.ai.agent.state import new_question
 from tests.unit.test_agent_graph import ScriptedChatModel
 
 
@@ -65,9 +66,7 @@ async def test_startup_graph_remembers_conversation(mocker: Any) -> None:
     state = await _start_worker(mocker, InMemorySaver())
     config = {"configurable": {"thread_id": "1"}}
 
-    await state.agent_graph.ainvoke(
-        {"messages": [HumanMessage("q")], "rewrites": 0}, config
-    )
+    await state.agent_graph.ainvoke(new_question(HumanMessage("q")), config)
     saved = await state.agent_graph.aget_state(config)
 
     assert [m.content for m in saved.values["messages"]] == ["q", "hi"]

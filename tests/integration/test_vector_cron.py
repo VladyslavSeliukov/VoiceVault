@@ -1,3 +1,4 @@
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -67,6 +68,7 @@ class TestVaultSynchronization:
             tags=["health"],
             created_at=datetime(2026, 11, 12, 18, 30, tzinfo=UTC),
             note_type="Analysed",
+            snippet="Gym day.",
         )
 
     async def test_sync_falls_back_to_mtime_without_created(
@@ -119,6 +121,27 @@ class TestVaultSynchronization:
         mocker.patch("modules.vector.cron.Path.read_text", new=mock_read)
 
         await sync_vault_to_qdrant_task()
+
+
+class TestReindexMigration:
+    """Tests for the migration that makes the next sync index every note again."""
+
+    async def test_upgrade_clears_the_sync_state(self) -> None:
+        """Verifies an already indexed note is indexed again after the upgrade."""
+        subprocess.run(
+            ["alembic", "downgrade", "b3402a590bc5"], check=True, capture_output=True
+        )
+        async with AsyncSessionLocal() as session:
+            session.add(
+                NoteIndex(filepath="indexed.md", last_modified=datetime.now(UTC))
+            )
+            await session.commit()
+
+        subprocess.run(["alembic", "upgrade", "head"], check=True, capture_output=True)
+
+        async with AsyncSessionLocal() as session:
+            records = (await session.execute(select(NoteIndex))).scalars().all()
+        assert records == []
 
 
 class TestGlobalSynchronizationErrors:

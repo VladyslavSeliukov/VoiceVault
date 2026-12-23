@@ -60,6 +60,7 @@ async def upsert_note_vector(
     tags: list[str],
     created_at: datetime,
     note_type: str | None,
+    snippet: str,
 ) -> None:
     """Insert or update a vectorized note in the Qdrant database.
 
@@ -76,6 +77,7 @@ async def upsert_note_vector(
         created_at (datetime): Timezone-aware note creation time, stored as an
             ISO 8601 string for datetime range filtering.
         note_type (str | None): Note kind from the frontmatter, e.g. 'Analysed'.
+        snippet (str): The beginning of the note's text, shown in search results.
 
     Raises:
         VectorStorageError: If the operation to insert or update the vector in the
@@ -95,6 +97,7 @@ async def upsert_note_vector(
                         "tags": tags,
                         "created_at": created_at.isoformat(),
                         "note_type": note_type,
+                        "snippet": snippet,
                     },
                 )
             ],

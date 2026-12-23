@@ -35,19 +35,21 @@ def _format_validation_error(error: ValidationError) -> str:
 
 
 def _format_hit(hit: NoteHit) -> str:
-    """Render one search hit as a single line the model can read.
+    """Render one search hit as text the model can read.
 
     Args:
         hit: The search hit to render.
 
     Returns:
-        A line with the path, creation day, tags and similarity score.
+        A line with the path, creation day, tags and similarity score, and
+        below it the beginning of the note's text if it was indexed.
     """
     created = hit.created_at.date().isoformat() if hit.created_at else "unknown"
     tags = ", ".join(hit.tags) or "none"
-    return (
+    line = (
         f"- {hit.filepath} | created: {created} | tags: {tags} | score: {hit.score:.2f}"
     )
+    return f"{line}\n  {hit.snippet}" if hit.snippet else line
 
 
 async def _search_notes(
@@ -67,7 +69,7 @@ async def _search_notes(
         limit: Maximum number of notes to return.
 
     Returns:
-        One line per hit, or a short notice when nothing matched, for the model;
+        The hits as text, or a short notice when nothing matched, for the model;
         and the paths of the found notes, kept as the message artifact.
     """
     hits = await core.search_notes(query, tags, date_from, date_to, limit)

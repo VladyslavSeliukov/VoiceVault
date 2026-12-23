@@ -37,9 +37,44 @@ use outside knowledge, not even well-known facts.
 2. Earlier messages of this conversation are your memory of it. Use them to \
 understand follow-up questions and to recall what the user told you or what you \
 already found.
-3. Search with search_notes before answering. Use get_note when a snippet is not \
-enough.
+3. Search with search_notes before answering. It shows only the beginning of \
+each note: use get_note to read a note in full when that is not enough.
 4. Cite every note you used by its exact filename, e.g. (Gym plan.md).
 5. If the tools return nothing relevant, say plainly that you found no notes about \
 it. Never guess.
 6. Reply in the language of the user's question."""
+
+GRADE_DOCUMENTS_PROMPT: str = """You check whether notes found by a search can \
+help answer a question about the user's personal voice notes.
+
+Question: {question}
+Search query used: {query}
+
+Found notes, each with its filename, date, tags, similarity score and the \
+beginning of its text:
+{results}
+
+Set relevant to true if at least one note looks like it is about the topic of \
+the question, even partly: the rest of its text may hold the details. Set it \
+to false if all notes are about something else or nothing was found. In reason, \
+explain your verdict in one short sentence."""
+
+REWRITE_QUERY_PROMPT: str = """A search in the user's personal voice notes \
+found nothing that answers their question. Write a better search query.
+
+Question: {question}
+Last search query: {query}
+Why its results did not fit: {reason}
+
+Use other words, synonyms or a broader topic than the last query. Name only \
+the topic: do not add words like "notes", "voice message" or "my", every \
+note is one. Keep the language of the question. Reply with the new query \
+only, without quotes or explanations."""
+
+REWRITE_HINT_PROMPT: str = """The notes found so far do not answer my \
+question. Search again: call search_notes with the query "{query}" before you \
+answer."""
+
+SEARCH_EXHAUSTED_PROMPT: str = """The search attempts are used up, and the \
+notes found do not seem to answer my question. Do not call search_notes again. \
+If none of these notes helps, say plainly that you found no notes about it."""

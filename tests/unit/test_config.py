@@ -1,6 +1,15 @@
-from psycopg.conninfo import conninfo_to_dict
+from typing import Any
 
-from core.config import Settings, settings
+import pytest
+from psycopg.conninfo import conninfo_to_dict
+from pydantic import ValidationError
+
+from core.config import (
+    AGENT_BASE_STEPS,
+    AGENT_STEPS_PER_REWRITE,
+    Settings,
+    settings,
+)
 
 
 def _postgres_settings() -> Settings:
@@ -43,3 +52,38 @@ def test_postgres_dsn_escapes_special_characters_in_password() -> None:
 
     assert parsed["password"] == "p@ss/word"
     assert parsed["host"] == "db"
+
+
+def test_default_recursion_limit_fits_default_rewrites() -> None:
+    """Verifies the shipped defaults pass the recursion limit check."""
+    needed = AGENT_BASE_STEPS + AGENT_STEPS_PER_REWRITE * settings.AGENT_MAX_REWRITES
+    assert settings.AGENT_RECURSION_LIMIT >= needed
+
+
+def test_more_rewrites_without_higher_limit_fail_at_startup() -> None:
+    """Verifies raising AGENT_MAX_REWRITES alone is caught before the first run."""
+    with pytest.raises(ValidationError, match="set it to at least 29"):
+        Settings(AGENT_MAX_REWRITES=5, AGENT_RECURSION_LIMIT=20)
+
+
+def test_limit_exactly_at_needed_steps_is_accepted() -> None:
+    """Verifies the check allows the minimum limit, not only higher ones."""
+    custom = Settings(AGENT_MAX_REWRITES=5, AGENT_RECURSION_LIMIT=29)
+
+    assert custom.AGENT_RECURSION_LIMIT == 29
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("AGENT_MAX_REWRITES", -1), ("AGENT_GRADE_ATTEMPTS", 0)]
+)
+def test_rewrite_settings_reject_impossible_values(field: str, value: int) -> None:
+    """Verifies negative rewrites and zero grading attempts are rejected.
+
+    Args:
+        field: Name of the setting under test.
+        value: A value that makes no sense for it.
+    """
+    overrides: dict[str, Any] = {field: value}
+
+    with pytest.raises(ValidationError, match=field):
+        Settings(**overrides)

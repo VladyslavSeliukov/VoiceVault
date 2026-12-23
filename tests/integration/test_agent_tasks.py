@@ -6,6 +6,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
+from pytest_mock import MockerFixture
 
 from core.config import settings
 from core.exceptions import VoiceVaultError
@@ -13,7 +14,9 @@ from core.redis import RedisKeys, redis_client
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent
 from modules.agent.tasks import agent_ask_task
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
-from modules.ai.tools.langchain import get_note_tool
+from modules.ai.agent.state import new_question
+from modules.ai.tools.langchain import get_note_tool, search_notes_tool
+from modules.vector.schemas import NoteHit
 from tests.unit.test_agent_graph import TOOLS, ScriptedChatModel, _call_echo
 
 USER_ID = 7
@@ -99,7 +102,7 @@ async def _cut_off_after_agent(saver: InMemorySaver, question_id: str) -> None:
     """
     graph, _ = _graph(saver, _call_echo())
     await graph.ainvoke(
-        {"messages": [HumanMessage("old", id=question_id)], "rewrites": 0},
+        new_question(HumanMessage("old", id=question_id)),
         CONFIG,
         interrupt_after=["agent"],
     )
@@ -162,9 +165,7 @@ async def test_republishes_finished_answer_without_calling_model(
     """Verifies a run that finished before the crash is not run again."""
     saver = InMemorySaver()
     finished, _ = _graph(saver, AIMessage("ready"))
-    await finished.ainvoke(
-        {"messages": [HumanMessage("q", id="ask-100")], "rewrites": 0}, CONFIG
-    )
+    await finished.ainvoke(new_question(HumanMessage("q", id="ask-100")), CONFIG)
     graph, model = _graph(saver)
 
     await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
@@ -177,9 +178,7 @@ async def test_new_question_skips_broken_run_of_another(publish: AsyncMock) -> N
     """Verifies the model never sees a tool call left without its result."""
     saver = InMemorySaver()
     earlier, _ = _graph(saver, AIMessage("a1"))
-    await earlier.ainvoke(
-        {"messages": [HumanMessage("q1", id="ask-1")], "rewrites": 0}, CONFIG
-    )
+    await earlier.ainvoke(new_question(HumanMessage("q1", id="ask-1")), CONFIG)
     await _cut_off_after_agent(saver, "ask-2")
     graph, model = _graph(saver, AIMessage("a3"))
 
@@ -299,10 +298,39 @@ async def test_republished_answer_keeps_its_sources(publish: AsyncMock) -> None:
     """Verifies an answer published again after a crash still lists its notes."""
     saver = InMemorySaver()
     finished = _notes_graph(saver, _open_gym_note(), AIMessage("3x a week."))
-    await finished.ainvoke(
-        {"messages": [HumanMessage("q", id="ask-100")], "rewrites": 0}, CONFIG
-    )
+    await finished.ainvoke(new_question(HumanMessage("q", id="ask-100")), CONFIG)
 
     await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=_notes_graph(saver))
 
     assert publish.call_args.args[0].sources == ["Gym.md"]
+
+
+async def test_answer_after_a_rejected_search_lists_no_sources(
+    publish: AsyncMock, mocker: MockerFixture
+) -> None:
+    """Verifies "found nothing" is published without the notes that missed."""
+    mocker.patch.object(settings, "AGENT_MAX_REWRITES", 0)
+    mocker.patch(
+        "modules.ai.tools.core.search_notes",
+        return_value=[NoteHit(filepath="Gym.md", score=0.3)],
+    )
+    search = AIMessage(
+        "", tool_calls=[{"name": "search_notes", "args": {"query": "car"}, "id": "s"}]
+    )
+    verdict = AIMessage(
+        "",
+        tool_calls=[
+            {
+                "name": "GradeResult",
+                "args": {"relevant": False, "reason": "Not about a car."},
+                "id": "g",
+            }
+        ],
+    )
+    model = ScriptedChatModel(replies=[search, verdict, AIMessage("Found nothing.")])
+    graph = build_agent_graph(model, [search_notes_tool], InMemorySaver())
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    event = publish.call_args.args[0]
+    assert (event.answer, event.sources) == ("Found nothing.", [])
