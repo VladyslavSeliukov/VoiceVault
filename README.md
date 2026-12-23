@@ -16,7 +16,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
 * **Observability:** Prometheus, Grafana
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
-  Embeddings)
+  Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude)
 
 ---
 
@@ -93,8 +93,82 @@ delivery reliability, multi-store consistency, and semantic retrieval.
   degrading
   embedding step doesn't crash anything, it just quietly erodes UX.
 * **Solution**: Instrumented every stage - voice processing, LLM duration/errors, vector
-  indexing, worker task duration/status, dead-lettered tasks, DB connection pool - with
-  Prometheus metrics, visualized via provisioned Grafana dashboards.
+  indexing, worker task duration/status, dead-lettered tasks, DB connection pool, agent
+  runs - with Prometheus metrics, visualized via provisioned Grafana dashboards.
+
+---
+
+## 🤖 Agent Mode
+
+`/rag` always does the same thing: one search, one answer. `/ask` hands the question to a
+LangGraph agent, where the model decides at every step whether to search the notes, open
+one of them, look up the tags, or answer. That makes follow-up questions, date and tag
+filters, and a second search after a miss possible, at the cost of several model calls
+instead of one. `/new` starts a new dialog.
+
+```mermaid
+graph TD;
+    __start__([start]) --> agent;
+    agent -. tool call .-> tools("tools: search_notes, get_note, list_tags");
+    agent -. answer .-> __end__([end]);
+    tools -. notes found by search .-> grade_documents;
+    tools -. any other result .-> agent;
+    grade_documents -. relevant, or no rewrites left .-> agent;
+    grade_documents -. not relevant .-> rewrite_query;
+    rewrite_query --> agent;
+```
+
+<sub>Nodes and edges come from `graph.get_graph().draw_mermaid()`; the edge labels are
+added by hand.</sub>
+
+### 1. Corrective Retrieval
+
+* **Problem**: Vector search always returns the closest notes, even when none of them is
+  about the question. A plain RAG chain then answers from the wrong notes or gives up
+  after one badly worded query.
+* **Solution**: After each search the model grades the results through structured output
+  (`relevant` and `reason`). If they do not help, it rephrases the query and the agent
+  searches again, at most twice per question; then it is told to stop searching and say
+  that nothing was found. A grader reply that does not match the schema is asked again,
+  and if it never does, the results are kept, so a broken grader cannot block an answer.
+* **Trade-off**: Grading costs an extra model call per search. On a local 9B model an
+  answer takes one to three minutes.
+
+### 2. Conversation Memory (Postgres Checkpointer)
+
+* **Problem**: A follow-up like "and when was that?" means nothing without the previous
+  turns, and a worker that restarts mid-run would lose both the dialog and the steps
+  already done.
+* **Solution**: LangGraph saves the state to Postgres after every step under a
+  `thread_id` made of the user and the dialog number. A retried task finds its own
+  question in the checkpoint and continues from the last finished step. If another
+  question's run was left broken, the new question starts from the last finished one, so
+  a tool call without a result never reaches the model. The full history stays in
+  Postgres, but only its newest part that fits a token budget is sent to the model.
+
+### 3. Read-Only Tools
+
+* **Problem**: The model chooses which tools to call, and notes are untrusted text: a
+  sentence inside one can read like an instruction. With write access, a wrong call could
+  change the vault.
+* **Solution**: The agent only gets tools that read. Notes are created solely by the voice
+  pipeline, where the code, not the model, decides when to save. The worst a misled agent
+  can do is give a wrong answer, and an answer based on notes lists them, so it can be
+  checked.
+
+### 4. Duplicate Deliveries, Loops and Outages
+
+* **Problem**: RabbitMQ may deliver a question twice, a model may call tools forever, and
+  a local model may be slow or not running at all.
+* **Solution**: Questions of one dialog run one at a time under a Redis lock, and a
+  question marked as answered is skipped. A run is limited to 20 graph steps. Loops, model
+  timeouts and an unavailable model become separate domain errors, each with its own
+  Telegram message and its own label in `agent_errors_total`. Timeouts and outages are
+  retried; a loop is not, because a retry would resume the same loop with a fresh limit.
+  Tool calls, query rewrites and run duration are measured as well.
+* **Known gaps**: Only single model requests have a timeout, not the whole run. After a
+  hard worker crash the dialog stays locked until the lock expires, tracked in
+  [#79](https://github.com/VladyslavSeliukov/VoiceVault/issues/79).
 
 ---
 
@@ -188,6 +262,9 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 - [ ] **Phase 14: Backlog.** Open work, review findings and future ideas are tracked
   in [GitHub Issues](https://github.com/VladyslavSeliukov/VoiceVault/issues) and labeled
   by type, area and priority.
+- [x] **Phase 15: Agent Mode.** Answer `/ask` questions with a LangGraph agent: read-only
+  tools over the vault, corrective retrieval, dialog memory in Postgres, and metrics for
+  runs, tool calls and errors.
 
 ---
 
