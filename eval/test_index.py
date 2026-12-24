@@ -11,7 +11,7 @@ pytestmark = pytest.mark.eval
 
 
 async def test_collection_holds_every_note() -> None:
-    """Verifies the run starts from 50 notes embedded with the production model."""
+    """Verifies the run starts from 50 notes with vectors of the configured size."""
     info = await qdrant_client.get_collection(EVAL_COLLECTION)
 
     vectors = info.config.params.vectors

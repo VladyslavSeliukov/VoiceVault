@@ -1,10 +1,11 @@
 # Questions about the fictional vault in eval/vault.
-# reference_facts are quoted from the expected notes word for word, so a test can
-# check them. Always quote facts: YAML reads a bare 1:50 as the number 110.
+# reference_facts are copied word for word from the expected notes, or from the tag
+# list for list_tags cases, so a test can check them. Always put facts in quotes:
+# YAML reads a bare 1:50 as the number 110.
 cases:
   # --- Answer is in the processed note, many with a similar note as a trap ---
   - id: brakes-cost
-    question: What did I end up paying to get the stopping power on the 911 redone?
+    question: How much did I spend on getting the 911 to brake properly again?
     expected_notes: [ "Brake replacement on the 911.md" ]
     expected_tool: search_notes
     reference_facts: [ "$4,200" ]
@@ -119,7 +120,7 @@ cases:
       date_to: 2026-06-30
 
   - id: knee-cause
-    question: What turned out to be the real reason my leg was hurting?
+    question: What turned out to be the real reason my knee was hurting?
     expected_notes: [ "Physio exercises for the knee.md" ]
     expected_tool: search_notes
     reference_facts: [ "weak hips" ]
