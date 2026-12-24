@@ -130,3 +130,52 @@ class EvalDataset(BaseModel):
         if repeated:
             raise ValueError(f"repeated case ids: {', '.join(repeated)}")
         return self
+
+
+class FoundNote(BaseModel):
+    """One note in the search results.
+
+    Attributes:
+        filepath: Path of the note inside 'Processed'.
+        score: Cosine similarity between the question and the note.
+    """
+
+    filepath: str
+    score: float
+
+
+class RetrievalResult(BaseModel):
+    """What the search returned for one question.
+
+    Attributes:
+        case_id: Id of the question in the dataset.
+        expected_notes: Notes that hold the answer, empty if there is no answer.
+        found: Found notes, best first.
+    """
+
+    case_id: str
+    expected_notes: list[str]
+    found: list[FoundNote]
+
+    @property
+    def retrieved_notes(self) -> list[str]:
+        """Paths of the found notes, best first."""
+        return [note.filepath for note in self.found]
+
+
+class RetrievalMetrics(BaseModel):
+    """Search quality averaged over a set of questions.
+
+    Attributes:
+        questions: How many questions were measured.
+        hit_at_1: Share of questions with an expected note in the first place.
+        hit_at_3: Share with an expected note among the first three.
+        hit_at_5: Share with an expected note among the first five.
+        mrr: Mean of 1/place of the first expected note, 0 where not found.
+    """
+
+    questions: int
+    hit_at_1: float
+    hit_at_3: float
+    hit_at_5: float
+    mrr: float
