@@ -207,7 +207,7 @@ class RetrievalVariant(BaseModel):
 
 
 class RetrievalReport(BaseModel):
-    """A saved run: the numbers and everything needed to repeat them.
+    """A saved run: the numbers and the settings they were measured with.
 
     Attributes:
         created_at: When the run finished.

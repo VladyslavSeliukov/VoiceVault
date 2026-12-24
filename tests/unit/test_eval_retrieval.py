@@ -5,6 +5,7 @@ import pytest
 
 from eval import retrieval
 from eval.schemas import EvalDataset, FoundNote, RetrievalResult
+from modules.ai.tools.schemas import SearchNotesArgs
 from modules.vector.schemas import NoteHit
 from tests.helpers import eval_case
 
@@ -25,6 +26,11 @@ def search(mocker: Any) -> Any:
     return mocker.patch.object(retrieval, "search_notes", return_value=hits)
 
 
+def test_limit_matches_the_agent() -> None:
+    """Verifies a new default of the agent's search tool is noticed here."""
+    assert SearchNotesArgs.model_fields["limit"].default == retrieval.SEARCH_LIMIT
+
+
 async def test_search_case_keeps_order_and_scores(search: Any) -> None:
     """Verifies the question goes to the bot's search and nothing is reordered."""
     (case,) = EvalDataset.model_validate({"cases": [eval_case()]}).cases
@@ -38,7 +44,8 @@ async def test_search_case_keeps_order_and_scores(search: Any) -> None:
     assert [note.score for note in result.found] == [0.8, 0.6]
 
 
-async def test_only_search_questions_are_run(search: Any) -> None:
+@pytest.mark.usefixtures("search")
+async def test_only_search_questions_are_run() -> None:
     """Verifies questions for other tools are skipped and unanswerable ones kept."""
     cases = [
         eval_case(),
@@ -54,7 +61,8 @@ async def test_only_search_questions_are_run(search: Any) -> None:
     assert [result.case_id for result in results] == ["brakes-cost", "none-dog"]
 
 
-async def test_metrics_leave_out_unanswerable_questions(search: Any) -> None:
+@pytest.mark.usefixtures("search")
+async def test_metrics_leave_out_unanswerable_questions() -> None:
     """Verifies a question without an answer does not lower the scores."""
     cases = [eval_case(expected_notes=["Tires.md"]), UNANSWERABLE]
     results = await retrieval.run_retrieval(

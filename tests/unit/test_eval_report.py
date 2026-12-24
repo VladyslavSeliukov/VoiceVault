@@ -24,7 +24,7 @@ def _git(repo: Path, *args: str) -> None:
 
 @pytest.fixture
 def report() -> RetrievalReport:
-    """Report on three questions, one of them also run with filters.
+    """Report on four questions, one of them also run with filters.
 
     Returns:
         The report.

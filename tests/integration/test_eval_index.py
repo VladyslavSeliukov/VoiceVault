@@ -98,8 +98,8 @@ async def test_missing_note_stops_the_run_and_is_retried(embed: Any) -> None:
     assert await index.prepare_eval_data() is True
 
 
-@pytest.mark.usefixtures("eval_database")
-async def test_lost_note_rebuilds_index(embed: Any) -> None:
+@pytest.mark.usefixtures("eval_database", "embed")
+async def test_lost_note_rebuilds_index() -> None:
     """Verifies a collection that lost a note is not measured as a complete one."""
     await index.prepare_eval_data()
     points, _ = await qdrant_client.scroll(EVAL_COLLECTION, limit=1)
