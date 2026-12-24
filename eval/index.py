@@ -48,6 +48,29 @@ async def _stored_fingerprint() -> str | None:
     return (info.config.metadata or {}).get(FINGERPRINT_KEY)
 
 
+async def _is_index_ready(fingerprint: str) -> bool:
+    """Tell whether the stored vectors can be measured as they are.
+
+    Args:
+        fingerprint: Hash the collection must have been built with.
+
+    Returns:
+        True if nothing has changed since indexing and no note is missing.
+    """
+    if await _stored_fingerprint() != fingerprint:
+        return False
+    return await _count_notes() == NOTES_COUNT
+
+
+async def _count_notes() -> int:
+    """Count the notes in the eval collection.
+
+    Returns:
+        Exact number of points.
+    """
+    return (await qdrant_client.count(EVAL_COLLECTION, exact=True)).count
+
+
 def _used_tags() -> set[str]:
     """Collect the tags of all notes in the eval vault.
 
@@ -96,7 +119,7 @@ async def _rebuild_collection(fingerprint: str) -> None:
     await qdrant_client.delete_collection(EVAL_COLLECTION)
     await sync.sync_vault(VAULT, EVAL_COLLECTION)
 
-    indexed = (await qdrant_client.count(EVAL_COLLECTION, exact=True)).count
+    indexed = await _count_notes()
     if indexed != NOTES_COUNT:
         raise RuntimeError(
             f"Indexed {indexed} of {NOTES_COUNT} eval notes, see the log"
@@ -107,9 +130,10 @@ async def _rebuild_collection(fingerprint: str) -> None:
 
 
 async def prepare_eval_data() -> bool:
-    """Reset the eval database and index the vault if anything has changed.
+    """Reset the eval database and index the vault if the stored index is not usable.
 
-    Embedding all notes takes about a minute, so vectors are kept between runs.
+    Embedding all notes takes about a minute, so vectors are kept until something
+    changes or a note is missing.
 
     Returns:
         True if the notes were indexed, False if the stored vectors were reused.
@@ -117,7 +141,7 @@ async def prepare_eval_data() -> bool:
     await _reset_database()
 
     fingerprint = index_fingerprint()
-    if await _stored_fingerprint() == fingerprint:
+    if await _is_index_ready(fingerprint):
         logger.info("[eval] The index is up to date")
         return False
 

@@ -193,7 +193,7 @@ class Settings(BaseSettings):
     QDRANT_COLLECTION_NAME: str = "obsidian_notes"
     QDRANT_VECTOR_SIZE: int = 1024
     QDRANT_SEARCH_LIMIT: int = 3
-    QDRANT_SCORE_THRESHOLD: float = 0.5
+    QDRANT_SCORE_THRESHOLD: float = 0.3
     NOTE_SNIPPET_MAX_CHARS: int = Field(default=200, ge=1)
     VECTOR_SYNC_CRON: str = "* * * * *"
 
