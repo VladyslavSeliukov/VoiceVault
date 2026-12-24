@@ -1,3 +1,5 @@
+from typing import Any
+
 from prometheus_client import REGISTRY
 
 from modules.obsidian.schemas import NoteMeta
@@ -30,3 +32,22 @@ def raw_filename(meta: NoteMeta) -> str:
     """
     assert meta.source is not None, "the note has no source link"
     return meta.source.removeprefix("[[").removesuffix("]]")
+
+
+def eval_case(**changes: Any) -> dict[str, Any]:
+    """Build a valid search case of the eval dataset, with some fields replaced.
+
+    Args:
+        **changes: Fields to replace or add.
+
+    Returns:
+        The case as YAML would give it.
+    """
+    return {
+        "id": "brakes-cost",
+        "question": "How much were the new brakes?",
+        "expected_notes": ["Brakes.md"],
+        "expected_tool": "search_notes",
+        "reference_facts": ["$4,200"],
+        **changes,
+    }
