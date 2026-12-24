@@ -8,9 +8,11 @@ from eval.report import build_report, current_commit, format_table, save_report
 from eval.schemas import FoundNote, RetrievalReport, RetrievalResult
 
 
-def _result(case_id: str, retrieved: list[str], expected: list[str]) -> RetrievalResult:
+def _result(
+    case_id: str, retrieved: dict[str, float], expected: list[str]
+) -> RetrievalResult:
     """Return the search result of one question."""
-    found = [FoundNote(filepath=name, score=0.5) for name in retrieved]
+    found = [FoundNote(filepath=n, score=score) for n, score in retrieved.items()]
     return RetrievalResult(case_id=case_id, expected_notes=expected, found=found)
 
 
@@ -28,11 +30,12 @@ def report() -> RetrievalReport:
         The report.
     """
     results = [
-        _result("brakes", ["Brakes.md", "Tires.md"], ["Brakes.md"]),
-        _result("service", ["April.md", "September.md"], ["September.md"]),
-        _result("dog", ["Tires.md"], []),
+        _result("brakes", {"Brakes.md": 0.8, "Tires.md": 0.6}, ["Brakes.md"]),
+        _result("service", {"April.md": 0.6, "September.md": 0.4}, ["September.md"]),
+        _result("dog", {"Tires.md": 0.2}, []),
+        _result("gift", {"Gift.md": 0.6}, []),
     ]
-    filtered = [_result("service", ["September.md"], ["September.md"])]
+    filtered = [_result("service", {"September.md": 0.4}, ["September.md"])]
     return build_report(results, filtered)
 
 
@@ -52,9 +55,8 @@ def repo(tmp_path: Path) -> Path:
 
 def test_report_compares_filters_on_the_same_questions(report: RetrievalReport) -> None:
     """Verifies the filtered run is not compared with other questions."""
-    everything, without, with_filters = report.variants
+    without, with_filters = report.variants[-2:]
 
-    assert (everything.metrics.questions, everything.metrics.hit_at_1) == (2, 0.5)
     assert (without.metrics.questions, without.metrics.hit_at_1) == (1, 0)
     assert (with_filters.metrics.questions, with_filters.metrics.hit_at_1) == (1, 1)
 
@@ -64,16 +66,28 @@ def test_report_records_what_was_measured(report: RetrievalReport) -> None:
     assert report.embedding_model == settings.EMBEDDING_MODEL
     assert report.limit == 5
     assert report.commit
-    assert [variant.score_threshold for variant in report.variants] == [None] * 3
+
+
+def test_report_shows_both_sides_of_each_threshold(report: RetrievalReport) -> None:
+    """Verifies a threshold loses answers but silences unanswerable questions."""
+    rows = [
+        (v.score_threshold, v.metrics.hit_at_5, v.unanswerable, v.unanswerable_empty)
+        for v in report.variants[:4]
+    ]
+
+    assert rows == [(None, 1, 2, 0), (0.3, 1, 2, 1), (0.5, 0.5, 2, 1), (0.7, 0.5, 2, 2)]
 
 
 def test_format_table(report: RetrievalReport) -> None:
     """Verifies the table lines up and shows shares as percentages."""
     assert format_table(report.variants).splitlines() == [
-        "variant                     questions   hit@1   hit@3   hit@5    MRR",
-        "all questions                       2     50%    100%    100%   0.75",
-        "filterable, no filters              1      0%    100%    100%   0.50",
-        "filterable, with filters            1    100%    100%    100%   1.00",
+        "variant                     questions   hit@1   hit@3   hit@5    MRR   empty",
+        "all, no threshold                   2     50%    100%    100%   0.75     0/2",
+        "all, threshold 0.3                  2     50%    100%    100%   0.75     1/2",
+        "all, threshold 0.5                  2     50%     50%     50%   0.50     1/2",
+        "all, threshold 0.7                  2     50%     50%     50%   0.50     2/2",
+        "filterable, no filters              1      0%    100%    100%   0.50       -",
+        "filterable, with filters            1    100%    100%    100%   1.00       -",
     ]
 
 
@@ -88,7 +102,7 @@ def test_save_report(report: RetrievalReport, tmp_path: Path) -> None:
 
 def test_places_follow_expected_notes() -> None:
     """Verifies each expected note gets its own place, or none if not found."""
-    result = _result("services", ["a", "b", "c"], ["c", "x", "a"])
+    result = _result("services", {"a": 0.9, "b": 0.8, "c": 0.7}, ["c", "x", "a"])
 
     assert result.places == [3, None, 1]
 

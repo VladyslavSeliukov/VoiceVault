@@ -73,6 +73,29 @@ async def run_with_filters(dataset: EvalDataset) -> list[RetrievalResult]:
     ]
 
 
+def apply_threshold(
+    results: Sequence[RetrievalResult], threshold: float
+) -> list[RetrievalResult]:
+    """Drop found notes that are not similar enough to the question.
+
+    Results are sorted by score, so this gives what Qdrant would return with
+    `score_threshold`, without searching again.
+
+    Args:
+        results: Results of a run without a threshold.
+        threshold: Lowest score to keep.
+
+    Returns:
+        Copies of the results with the notes that are left.
+    """
+    return [
+        result.model_copy(
+            update={"found": [note for note in result.found if note.score >= threshold]}
+        )
+        for result in results
+    ]
+
+
 def measure(results: Sequence[RetrievalResult]) -> RetrievalMetrics:
     """Compute the metrics over the questions that have an answer.
 

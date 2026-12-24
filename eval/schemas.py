@@ -194,12 +194,16 @@ class RetrievalVariant(BaseModel):
     Attributes:
         name: What was measured.
         score_threshold: Lowest similarity a note needed, None if any would do.
-        metrics: Averages over the questions of this variant.
+        metrics: Averages over the questions that have an answer.
+        unanswerable: How many questions have no answer in the notes.
+        unanswerable_empty: For how many of them nothing was found, as it should be.
     """
 
     name: str
     score_threshold: float | None
     metrics: RetrievalMetrics
+    unanswerable: int
+    unanswerable_empty: int
 
 
 class RetrievalReport(BaseModel):

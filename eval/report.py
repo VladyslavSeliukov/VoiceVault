@@ -5,8 +5,10 @@ from pathlib import Path
 
 from core.config import settings
 from eval.environment import EVAL_DIR
-from eval.retrieval import SEARCH_LIMIT, measure
+from eval.retrieval import SEARCH_LIMIT, apply_threshold, measure
 from eval.schemas import RetrievalReport, RetrievalResult, RetrievalVariant
+
+THRESHOLDS = (0.3, 0.5, 0.7)
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -41,17 +43,29 @@ def current_commit(repo: Path) -> str:
     return f"{commit}-dirty" if changes else commit
 
 
-def _variant(name: str, results: Sequence[RetrievalResult]) -> RetrievalVariant:
-    """Measure results that were searched without a score threshold.
+def _variant(
+    name: str, results: Sequence[RetrievalResult], threshold: float | None = None
+) -> RetrievalVariant:
+    """Measure one way to run the search.
 
     Args:
         name: What was measured.
-        results: Results to average.
+        results: Results found without a threshold.
+        threshold: Lowest score to keep, None to keep every note.
 
     Returns:
         One row of the report.
     """
-    return RetrievalVariant(name=name, score_threshold=None, metrics=measure(results))
+    if threshold is not None:
+        results = apply_threshold(results, threshold)
+    unanswerable = [result for result in results if not result.expected_notes]
+    return RetrievalVariant(
+        name=name,
+        score_threshold=threshold,
+        metrics=measure(results),
+        unanswerable=len(unanswerable),
+        unanswerable_empty=sum(not result.found for result in unanswerable),
+    )
 
 
 def build_report(
@@ -74,13 +88,28 @@ def build_report(
         embedding_model=settings.EMBEDDING_MODEL,
         limit=SEARCH_LIMIT,
         variants=[
-            _variant("all questions", results),
+            _variant("all, no threshold", results),
+            *(_variant(f"all, threshold {t}", results, t) for t in THRESHOLDS),
             _variant("filterable, no filters", unfiltered),
             _variant("filterable, with filters", filtered_results),
         ],
         results=results,
         filtered_results=filtered_results,
     )
+
+
+def _empty_share(variant: RetrievalVariant) -> str:
+    """Show for how many unanswerable questions the search found nothing.
+
+    Args:
+        variant: Row of the report.
+
+    Returns:
+        For example '4/6', or '-' if there were no such questions.
+    """
+    if not variant.unanswerable:
+        return "-"
+    return f"{variant.unanswerable_empty}/{variant.unanswerable}"
 
 
 def format_table(variants: Sequence[RetrievalVariant]) -> str:
@@ -90,17 +119,18 @@ def format_table(variants: Sequence[RetrievalVariant]) -> str:
         variants: Rows of the table.
 
     Returns:
-        The table, one line per variant below the header.
+        The table, one line per variant below the header. 'empty' counts the
+        unanswerable questions for which nothing was found: the more, the better.
     """
     header = f"{'variant':<26}{'questions':>11}"
     header += "".join(f"{name:>8}" for name in ("hit@1", "hit@3", "hit@5"))
-    lines = [f"{header}{'MRR':>7}"]
+    lines = [f"{header}{'MRR':>7}{'empty':>8}"]
     for variant in variants:
         metrics = variant.metrics
         shares = (metrics.hit_at_1, metrics.hit_at_3, metrics.hit_at_5)
         line = f"{variant.name:<26}{metrics.questions:>11}"
         line += "".join(f"{share:>8.0%}" for share in shares)
-        lines.append(f"{line}{metrics.mrr:>7.2f}")
+        lines.append(f"{line}{metrics.mrr:>7.2f}{_empty_share(variant):>8}")
     return "\n".join(lines)
 
 

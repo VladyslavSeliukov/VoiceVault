@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 
 from eval import retrieval
-from eval.schemas import EvalDataset
+from eval.schemas import EvalDataset, FoundNote, RetrievalResult
 from modules.vector.schemas import NoteHit
 from tests.helpers import eval_case
 
@@ -83,3 +83,16 @@ async def test_filtered_run_passes_expected_filters(search: Any) -> None:
         date_to=date(2026, 9, 30),
         limit=retrieval.SEARCH_LIMIT,
     )
+
+
+def test_threshold_drops_only_lower_scores() -> None:
+    """Verifies the cut keeps the order, the threshold itself and the original."""
+    scores = {"a": 0.7, "b": 0.5, "c": 0.49}
+    found = [FoundNote(filepath=name, score=score) for name, score in scores.items()]
+    result = RetrievalResult(case_id="any", expected_notes=["c"], found=found)
+
+    (cut,) = retrieval.apply_threshold([result], 0.5)
+
+    assert cut.retrieved_notes == ["a", "b"]
+    assert cut.places == [None]
+    assert result.places == [3]
