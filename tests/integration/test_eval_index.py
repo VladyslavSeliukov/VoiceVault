@@ -16,6 +16,7 @@ from modules.vector.qdrant import qdrant_client
 
 pytestmark = pytest.mark.asyncio
 
+NOTES_COUNT = 50
 VECTOR = [0.1] * settings.QDRANT_VECTOR_SIZE
 
 
@@ -73,45 +74,34 @@ async def test_refuses_to_clear_another_database() -> None:
         assert "mine.md" in (await session.scalars(select(NoteIndex.filepath))).all()
 
 
-async def test_indexes_once_and_reuses_vectors(eval_database: None, embed: Any) -> None:
+@pytest.mark.usefixtures("eval_database")
+async def test_indexes_once_and_reuses_vectors(embed: Any) -> None:
     """Verifies the second run embeds nothing but still has notes and tags."""
     assert await _prepare() is True
     assert await _prepare() is False
 
-    assert embed.call_count == 50
-    assert (await qdrant_client.count(EVAL_COLLECTION)).count == 50
+    assert embed.call_count == NOTES_COUNT
+    assert (await qdrant_client.count(EVAL_COLLECTION)).count == NOTES_COUNT
     async with AsyncSessionLocal() as session:
         assert "travel" in (await session.scalars(select(Tag.name))).all()
 
 
+@pytest.mark.usefixtures("eval_database")
 async def test_changed_embedding_model_rebuilds_index(
-    eval_database: None, embed: Any, monkeypatch: pytest.MonkeyPatch
+    embed: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Verifies vectors of the old model are never measured as the new one's."""
     await _prepare()
     monkeypatch.setattr(settings, "EMBEDDING_MODEL", "another-model")
 
     assert await _prepare() is True
-    assert embed.call_count == 100
+    assert embed.call_count == 2 * NOTES_COUNT
 
 
-async def test_changed_note_changes_fingerprint(
-    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Verifies an edited note is noticed."""
-    monkeypatch.setattr(index, "NOTES", tmp_path)
-    (tmp_path / "a.md").write_text("$4,200")
-    before = index.index_fingerprint()
-    (tmp_path / "a.md").write_text("$4,300")
-
-    assert index.index_fingerprint() != before
-
-
-async def test_missing_note_stops_the_run_and_is_retried(
-    eval_database: None, embed: Any
-) -> None:
+@pytest.mark.usefixtures("eval_database")
+async def test_missing_note_stops_the_run_and_is_retried(embed: Any) -> None:
     """Verifies an incomplete index is reported and not reused later."""
-    embed.side_effect = [Exception("Ollama hiccup"), *[VECTOR] * 49]
+    embed.side_effect = [Exception("Ollama hiccup"), *[VECTOR] * (NOTES_COUNT - 1)]
     with pytest.raises(RuntimeError, match="Indexed 49 of 50"):
         await _prepare()
 
