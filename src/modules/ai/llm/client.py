@@ -20,6 +20,7 @@ async def _call_llm(
     user_prompt: str,
     temperature: float = 0.1,
     operation_name: str = "llm_generation",
+    think: bool | None = None,
 ) -> dict[str, Any]:
     """Asynchronously sends a request to the LLM server and retrieves the response.
 
@@ -36,6 +37,8 @@ async def _call_llm(
             Defaults to 0.1 for deterministic tasks.
         operation_name (str, optional): Identifier for the specific LLM operation
             used in Prometheus metrics tracking. Defaults to "llm_generation".
+        think (bool | None, optional): Whether the model reasons before answering.
+            Defaults to None (the model's own default).
 
     Returns:
         dict[str, Any]: A dictionary containing:
@@ -62,6 +65,8 @@ async def _call_llm(
         "keep_alive": settings.OLLAMA_KEEP_ALIVE,
         "stream": False,
     }
+    if think is not None:
+        payload["think"] = think
 
     async with httpx.AsyncClient(timeout=settings.OLLAMA_TIMEOUT_LLM) as client:
         try:
@@ -210,9 +215,11 @@ async def generate_rag_response(query: str, context: str) -> str:
     """Generates a contextual answer using the local LLM based on retrieved notes.
 
     Constructs a prompt combining the user's query with the aggregated context
-    from the Obsidian vault and sends it to the LLM. If the model fails to
-    return standard content (e.g., due to formatting constraints), it attempts
-    to fall back to the internal reasoning content.
+    from the Obsidian vault and sends it to the LLM. Reasoning is turned off: the
+    answer is already in the context, and the user waits for it in the chat.
+
+    If the model fails to return standard content (e.g., due to formatting
+    constraints), it attempts to fall back to the internal reasoning content.
 
     Args:
         query (str): The user's specific question to be answered.
@@ -229,6 +236,7 @@ async def generate_rag_response(query: str, context: str) -> str:
         user_prompt=query,
         temperature=0.1,
         operation_name="rag_generation",
+        think=False,
     )
 
     content: str = llm_response["content"]
