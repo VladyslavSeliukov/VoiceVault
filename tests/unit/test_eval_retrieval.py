@@ -1,0 +1,66 @@
+from typing import Any
+
+import pytest
+
+from eval import retrieval
+from eval.schemas import EvalDataset
+from modules.vector.schemas import NoteHit
+from tests.helpers import eval_case
+
+UNANSWERABLE = eval_case(id="none-dog", expected_notes=[], reference_facts=[])
+
+
+@pytest.fixture
+def search(mocker: Any) -> Any:
+    """Replace the bot's search with two fixed hits.
+
+    Returns:
+        The mock, to look at the calls.
+    """
+    hits = [
+        NoteHit(filepath="Tires.md", score=0.8),
+        NoteHit(filepath="B.md", score=0.6),
+    ]
+    return mocker.patch.object(retrieval, "search_notes", return_value=hits)
+
+
+async def test_search_case_keeps_order_and_scores(search: Any) -> None:
+    """Verifies the question goes to the bot's search and nothing is reordered."""
+    (case,) = EvalDataset.model_validate({"cases": [eval_case()]}).cases
+
+    result = await retrieval.search_case(case)
+
+    search.assert_awaited_once_with(case.question, limit=retrieval.SEARCH_LIMIT)
+    assert result.case_id == case.id
+    assert result.expected_notes == case.expected_notes
+    assert result.retrieved_notes == ["Tires.md", "B.md"]
+    assert [note.score for note in result.found] == [0.8, 0.6]
+
+
+async def test_only_search_questions_are_run(search: Any) -> None:
+    """Verifies questions for other tools are skipped and unanswerable ones kept."""
+    cases = [
+        eval_case(),
+        UNANSWERABLE,
+        eval_case(id="open-note", expected_tool="get_note"),
+        eval_case(id="tags", expected_tool="list_tags", expected_notes=[]),
+    ]
+
+    results = await retrieval.run_retrieval(
+        EvalDataset.model_validate({"cases": cases})
+    )
+
+    assert [result.case_id for result in results] == ["brakes-cost", "none-dog"]
+
+
+async def test_metrics_leave_out_unanswerable_questions(search: Any) -> None:
+    """Verifies a question without an answer does not lower the scores."""
+    cases = [eval_case(expected_notes=["Tires.md"]), UNANSWERABLE]
+    results = await retrieval.run_retrieval(
+        EvalDataset.model_validate({"cases": cases})
+    )
+
+    metrics = retrieval.measure(results)
+
+    assert metrics.questions == 1
+    assert metrics.hit_at_1 == 1
