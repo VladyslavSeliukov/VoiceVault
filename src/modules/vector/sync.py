@@ -14,6 +14,7 @@ from models.note_index import NoteIndex
 from modules.ai.embeddings import generate_embedding
 from modules.obsidian.frontmatter import make_snippet, parse_note
 from modules.vector.qdrant import init_qdrant, upsert_note_vector
+from modules.vector.schemas import NoteVector
 
 
 async def sync_vault(vault_path: Path, collection_name: str) -> None:
@@ -75,8 +76,7 @@ async def sync_vault(vault_path: Path, collection_name: str) -> None:
                     note = parse_note(content)
                     vector = await generate_embedding(content)
 
-                    await upsert_note_vector(
-                        collection_name=collection_name,
+                    note_vector = NoteVector(
                         filepath=rel_path,
                         vector=vector,
                         tags=note.meta.tags,
@@ -86,6 +86,7 @@ async def sync_vault(vault_path: Path, collection_name: str) -> None:
                             note.body, settings.NOTE_SNIPPET_MAX_CHARS
                         ),
                     )
+                    await upsert_note_vector(collection_name, note_vector)
 
                     upsert_stmt = (
                         insert(NoteIndex)

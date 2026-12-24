@@ -13,6 +13,7 @@ from core.exceptions import DatabaseError, VectorStorageError
 from models.note_index import NoteIndex
 from modules.vector.cron import sync_vault_to_qdrant_task
 from modules.vector.qdrant import qdrant_client
+from modules.vector.schemas import NoteVector
 
 pytestmark = pytest.mark.asyncio
 
@@ -64,13 +65,15 @@ class TestVaultSynchronization:
         await sync_vault_to_qdrant_task()
 
         mock_upsert.assert_called_once_with(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
-            filepath="gym.md",
-            vector=[0.1],
-            tags=["health"],
-            created_at=datetime(2026, 11, 12, 18, 30, tzinfo=UTC),
-            note_type="Analysed",
-            snippet="Gym day.",
+            settings.QDRANT_COLLECTION_NAME,
+            NoteVector(
+                filepath="gym.md",
+                vector=[0.1],
+                tags=["health"],
+                created_at=datetime(2026, 11, 12, 18, 30, tzinfo=UTC),
+                note_type="Analysed",
+                snippet="Gym day.",
+            ),
         )
 
     async def test_sync_falls_back_to_mtime_without_created(
@@ -87,8 +90,9 @@ class TestVaultSynchronization:
 
         await sync_vault_to_qdrant_task()
 
-        assert mock_upsert.call_args.kwargs["created_at"] == mtime
-        assert mock_upsert.call_args.kwargs["tags"] == []
+        _, note_vector = mock_upsert.call_args.args
+        assert note_vector.created_at == mtime
+        assert note_vector.tags == []
 
     async def test_synchronization_bypasses_individual_file_errors(
         self, isolate_filesystem: Any, mocker: Any

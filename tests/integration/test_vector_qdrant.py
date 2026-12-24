@@ -11,10 +11,23 @@ from modules.vector.qdrant import (
     search_vectors,
     upsert_note_vector,
 )
+from modules.vector.schemas import NoteVector
 
 CREATED_AT = datetime(2026, 11, 12, 18, 30, tzinfo=UTC)
 
 pytestmark = pytest.mark.asyncio
+
+
+def _note(filepath: str, vector: list[float]) -> NoteVector:
+    """Return a note without metadata, for tests that do not look at it."""
+    return NoteVector(
+        filepath=filepath,
+        vector=vector,
+        tags=[],
+        created_at=CREATED_AT,
+        note_type=None,
+        snippet="",
+    )
 
 
 class TestQdrantLifecycle:
@@ -25,13 +38,7 @@ class TestQdrantLifecycle:
         vector: list[float] = [0.1] * settings.QDRANT_VECTOR_SIZE
 
         await upsert_note_vector(
-            settings.QDRANT_COLLECTION_NAME,
-            "test_path.md",
-            vector,
-            tags=[],
-            created_at=CREATED_AT,
-            note_type=None,
-            snippet="",
+            settings.QDRANT_COLLECTION_NAME, _note("test_path.md", vector)
         )
 
         results: list[str] = await search_vectors(vector, limit=1)
@@ -43,15 +50,16 @@ class TestQdrantLifecycle:
         """Verify tags, creation date and type are written to the point payload."""
         vector: list[float] = [0.1] * settings.QDRANT_VECTOR_SIZE
 
-        await upsert_note_vector(
-            settings.QDRANT_COLLECTION_NAME,
-            "gym.md",
-            vector,
+        note = NoteVector(
+            filepath="gym.md",
+            vector=vector,
             tags=["health", "sport"],
             created_at=CREATED_AT,
             note_type="Analysed",
             snippet="Gym day.",
         )
+
+        await upsert_note_vector(settings.QDRANT_COLLECTION_NAME, note)
 
         points, _ = await qdrant_client.scroll(
             settings.QDRANT_COLLECTION_NAME, with_payload=True
@@ -96,13 +104,7 @@ class TestQdrantErrorHandling:
 
         with pytest.raises(VectorStorageError, match="Failed to upsert"):
             await upsert_note_vector(
-                settings.QDRANT_COLLECTION_NAME,
-                "test.md",
-                [0.1],
-                tags=[],
-                created_at=CREATED_AT,
-                note_type=None,
-                snippet="",
+                settings.QDRANT_COLLECTION_NAME, _note("test.md", [0.1])
             )
 
     async def test_search_error(self, mocker: Any) -> None:
