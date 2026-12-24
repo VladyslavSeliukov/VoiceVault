@@ -1,30 +1,32 @@
 import pytest
 
 from eval.dataset import load_dataset
-from eval.environment import DATASET, VAULT
+from eval.environment import DATASET, RESULTS, VAULT
+from eval.report import build_report, format_table, save_report
 from eval.retrieval import SEARCH_LIMIT, measure, run_retrieval, run_with_filters
 
 pytestmark = pytest.mark.eval
 
 
-async def test_retrieval() -> None:
-    """Runs every search question and checks that the numbers can be trusted.
+async def test_retrieval(capsys: pytest.CaptureFixture[str]) -> None:
+    """Measures the search, prints the metrics and saves them.
 
     Low metrics do not fail the test: this is a measurement. Only a broken run
-    does, such as a search that finds nothing or returns other note names.
+    does, such as a search that finds nothing or returns other note names, and
+    then nothing is saved. With filters fewer notes are fine: a month may hold
+    only a few.
     """
-    results = await run_retrieval(load_dataset(DATASET, VAULT))
+    dataset = load_dataset(DATASET, VAULT)
+
+    results = await run_retrieval(dataset)
+    filtered_results = await run_with_filters(dataset)
 
     assert all(len(result.found) == SEARCH_LIMIT for result in results)
+    assert all(result.found for result in filtered_results)
     assert measure(results).hit_at_5 > 0
+    assert measure(filtered_results).hit_at_5 > 0
 
-
-async def test_retrieval_with_filters() -> None:
-    """Runs the questions with filters and checks that every one finds something.
-
-    Fewer than the usual number of notes is fine: a month may hold only a few.
-    """
-    results = await run_with_filters(load_dataset(DATASET, VAULT))
-
-    assert all(result.found for result in results)
-    assert measure(results).hit_at_5 > 0
+    report = build_report(results, filtered_results)
+    path = save_report(report, RESULTS)
+    with capsys.disabled():
+        print(f"\n\n{format_table(report.variants)}\n\nSaved to {path}")

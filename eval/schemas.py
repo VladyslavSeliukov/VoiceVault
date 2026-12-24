@@ -1,8 +1,8 @@
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 ExpectedTool = Literal["search_notes", "get_note", "list_tags"]
 
@@ -162,6 +162,13 @@ class RetrievalResult(BaseModel):
         """Paths of the found notes, best first."""
         return [note.filepath for note in self.found]
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def places(self) -> list[int | None]:
+        """Place of each expected note, from 1; None if it was not found."""
+        order = {name: place for place, name in enumerate(self.retrieved_notes, 1)}
+        return [order.get(name) for name in self.expected_notes]
+
 
 class RetrievalMetrics(BaseModel):
     """Search quality averaged over a set of questions.
@@ -179,3 +186,39 @@ class RetrievalMetrics(BaseModel):
     hit_at_3: float
     hit_at_5: float
     mrr: float
+
+
+class RetrievalVariant(BaseModel):
+    """Metrics of one way to run the search, a row of the report table.
+
+    Attributes:
+        name: What was measured.
+        score_threshold: Lowest similarity a note needed, None if any would do.
+        metrics: Averages over the questions of this variant.
+    """
+
+    name: str
+    score_threshold: float | None
+    metrics: RetrievalMetrics
+
+
+class RetrievalReport(BaseModel):
+    """A saved run: the numbers and everything needed to repeat them.
+
+    Attributes:
+        created_at: When the run finished.
+        commit: Code version, ending with '-dirty' if it had uncommitted changes.
+        embedding_model: Model that made the vectors.
+        limit: How many notes each search returned at most.
+        variants: Metrics to compare.
+        results: What was found for every question, without filters.
+        filtered_results: The same for the questions with expected filters.
+    """
+
+    created_at: datetime
+    commit: str
+    embedding_model: str
+    limit: int
+    variants: list[RetrievalVariant]
+    results: list[RetrievalResult]
+    filtered_results: list[RetrievalResult]
