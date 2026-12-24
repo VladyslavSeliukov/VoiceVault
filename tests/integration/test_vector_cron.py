@@ -1,7 +1,7 @@
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from sqlalchemy import select
@@ -16,6 +16,41 @@ from modules.vector.qdrant import qdrant_client
 from modules.vector.schemas import NoteVector
 
 pytestmark = pytest.mark.asyncio
+
+# Good files on both sides of the broken ones: a failure must not stop the rest.
+MIXED_FILES = {
+    "good_first.md": "good",
+    "err_os.md": "unreadable",
+    "err_domain.md": "domain error",
+    "err_unexpected.md": "unexpected error",
+    "empty.md": "   ",
+    "good_last.md": "good",
+}
+
+
+def _read_or_fail(path: Path, encoding: str) -> str:
+    """Return the text of a mixed file, or fail like an unreadable one.
+
+    Raises:
+        OSError: For the file that stands for an unreadable one.
+    """
+    if path.name == "err_os.md":
+        raise OSError("Permission denied")
+    return MIXED_FILES[path.name]
+
+
+async def _embed_or_fail(content: str) -> list[float]:
+    """Return a vector, or fail if the text asks for an error.
+
+    Raises:
+        VectorStorageError: For the text 'domain error'.
+        Exception: For the text 'unexpected error'.
+    """
+    if content == "domain error":
+        raise VectorStorageError("Domain Error")
+    if content == "unexpected error":
+        raise Exception("Unknown Error")
+    return [0.1] * settings.QDRANT_VECTOR_SIZE
 
 
 class TestVaultSynchronization:
@@ -104,47 +139,19 @@ class TestVaultSynchronization:
         """
         processed_dir: Path = Path(settings.OBSIDIAN_DIR) / "Processed"
         processed_dir.mkdir(parents=True, exist_ok=True)
-
-        # Good files on both sides of the broken ones, whatever the disk order is.
-        contents = {
-            "good_first.md": "0",
-            "err_os.md": "1",
-            "err_domain.md": "2",
-            "err_unexpected.md": "3",
-            "empty.md": "   ",
-            "good_last.md": "4",
-        }
-        files = [processed_dir / name for name in contents]
+        files = [processed_dir / name for name in MIXED_FILES]
         for file in files:
-            file.write_text(contents[file.name])
+            file.write_text(MIXED_FILES[file.name])
         mocker.patch("modules.vector.sync.Path.rglob", return_value=files)
-
-        def mock_embed_logic(content: str) -> list[float]:
-            if content == "2":
-                raise VectorStorageError("Domain Error")
-            if content == "3":
-                raise Exception("Unknown Error")
-            return [0.1] * settings.QDRANT_VECTOR_SIZE
-
-        mocker.patch(
-            "modules.vector.sync.generate_embedding", side_effect=mock_embed_logic
-        )
-
-        original_read: Any = Path.read_text
-
-        def mock_read(self_path: Path, *args: Any, **kwargs: Any) -> str:
-            if self_path.name == "err_os.md":
-                raise OSError("Permission denied")
-            return cast(str, original_read(self_path, *args, **kwargs))
-
-        mocker.patch("modules.vector.sync.Path.read_text", new=mock_read)
+        mocker.patch("modules.vector.sync.Path.read_text", new=_read_or_fail)
+        mocker.patch("modules.vector.sync.generate_embedding", new=_embed_or_fail)
 
         await sync_vault_to_qdrant_task()
 
         good = {"good_first.md", "good_last.md"}
         async with AsyncSessionLocal() as session:
             # Other tests leave their own rows in this table.
-            stmt = select(NoteIndex.filepath).where(NoteIndex.filepath.in_(contents))
+            stmt = select(NoteIndex.filepath).where(NoteIndex.filepath.in_(MIXED_FILES))
             marked = (await session.scalars(stmt)).all()
         points, _ = await qdrant_client.scroll(settings.QDRANT_COLLECTION_NAME)
         assert set(marked) == good
