@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Any
 
 import pytest
@@ -64,3 +65,21 @@ async def test_metrics_leave_out_unanswerable_questions(search: Any) -> None:
 
     assert metrics.questions == 1
     assert metrics.hit_at_1 == 1
+
+
+async def test_filtered_run_passes_expected_filters(search: Any) -> None:
+    """Verifies only questions with filters are run, and the filters are used."""
+    filters = {"tags": ["car"], "date_from": "2026-09-01", "date_to": "2026-09-30"}
+    cases = [eval_case(), eval_case(id="service", expected_filters=filters)]
+    dataset = EvalDataset.model_validate({"cases": cases})
+
+    results = await retrieval.run_with_filters(dataset)
+
+    assert [result.case_id for result in results] == ["service"]
+    search.assert_awaited_once_with(
+        dataset.cases[1].question,
+        tags=["car"],
+        date_from=date(2026, 9, 1),
+        date_to=date(2026, 9, 30),
+        limit=retrieval.SEARCH_LIMIT,
+    )

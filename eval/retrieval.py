@@ -4,6 +4,7 @@ from eval.metrics import summarize
 from eval.schemas import (
     EvalCase,
     EvalDataset,
+    ExpectedFilters,
     FoundNote,
     RetrievalMetrics,
     RetrievalResult,
@@ -13,16 +14,20 @@ from modules.ai.tools.core import search_notes
 SEARCH_LIMIT = 5
 
 
-async def search_case(case: EvalCase) -> RetrievalResult:
+async def search_case(
+    case: EvalCase, filters: ExpectedFilters | None = None
+) -> RetrievalResult:
     """Ask one question the way the agent's search tool does.
 
     Args:
         case: Question to search for.
+        filters: Tags and dates to narrow the search to; all notes by default.
 
     Returns:
         The found notes with their scores, in the order the search gave them.
     """
-    hits = await search_notes(case.question, limit=SEARCH_LIMIT)
+    arguments = filters.model_dump() if filters else {}
+    hits = await search_notes(case.question, **arguments, limit=SEARCH_LIMIT)
     return RetrievalResult(
         case_id=case.id,
         expected_notes=case.expected_notes,
@@ -46,6 +51,25 @@ async def run_retrieval(dataset: EvalDataset) -> list[RetrievalResult]:
         await search_case(case)
         for case in dataset.cases
         if case.expected_tool == "search_notes"
+    ]
+
+
+async def run_with_filters(dataset: EvalDataset) -> list[RetrievalResult]:
+    """Search again for the questions that name a tag or a date, now filtered.
+
+    The filters come from the dataset, so this is the best the agent could get;
+    whether it sets them itself is not measured here.
+
+    Args:
+        dataset: The question set.
+
+    Returns:
+        One result per question with expected filters.
+    """
+    return [
+        await search_case(case, case.expected_filters)
+        for case in dataset.cases
+        if case.expected_filters
     ]
 
 
