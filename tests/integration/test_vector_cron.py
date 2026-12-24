@@ -12,6 +12,7 @@ from core.db import AsyncSessionLocal
 from core.exceptions import DatabaseError, VectorStorageError
 from models.note_index import NoteIndex
 from modules.vector.cron import sync_vault_to_qdrant_task
+from modules.vector.qdrant import qdrant_client
 
 pytestmark = pytest.mark.asyncio
 
@@ -92,21 +93,34 @@ class TestVaultSynchronization:
     async def test_synchronization_bypasses_individual_file_errors(
         self, isolate_filesystem: Any, mocker: Any
     ) -> None:
-        """Verify single file processing errors do not crash the entire batch."""
+        """Verifies broken and empty files are skipped and only the rest is indexed.
+
+        Skipped files must not be marked as indexed, or they would never be
+        retried.
+        """
         processed_dir: Path = Path(settings.OBSIDIAN_DIR) / "Processed"
         processed_dir.mkdir(parents=True, exist_ok=True)
 
-        (processed_dir / "err_os.md").write_text("1")
-        (processed_dir / "err_domain.md").write_text("2")
-        (processed_dir / "err_unexpected.md").write_text("3")
-        (processed_dir / "empty.md").write_text("   ")
+        # Good files on both sides of the broken ones, whatever the disk order is.
+        contents = {
+            "good_first.md": "0",
+            "err_os.md": "1",
+            "err_domain.md": "2",
+            "err_unexpected.md": "3",
+            "empty.md": "   ",
+            "good_last.md": "4",
+        }
+        files = [processed_dir / name for name in contents]
+        for file in files:
+            file.write_text(contents[file.name])
+        mocker.patch("modules.vector.sync.Path.rglob", return_value=files)
 
         def mock_embed_logic(content: str) -> list[float]:
             if content == "2":
                 raise VectorStorageError("Domain Error")
             if content == "3":
                 raise Exception("Unknown Error")
-            return [0.1]
+            return [0.1] * settings.QDRANT_VECTOR_SIZE
 
         mocker.patch(
             "modules.vector.sync.generate_embedding", side_effect=mock_embed_logic
@@ -122,6 +136,15 @@ class TestVaultSynchronization:
         mocker.patch("modules.vector.sync.Path.read_text", new=mock_read)
 
         await sync_vault_to_qdrant_task()
+
+        good = {"good_first.md", "good_last.md"}
+        async with AsyncSessionLocal() as session:
+            # Other tests leave their own rows in this table.
+            stmt = select(NoteIndex.filepath).where(NoteIndex.filepath.in_(contents))
+            marked = (await session.scalars(stmt)).all()
+        points, _ = await qdrant_client.scroll(settings.QDRANT_COLLECTION_NAME)
+        assert set(marked) == good
+        assert {point.payload["filepath"] for point in points if point.payload} == good
 
 
 class TestReindexMigration:
