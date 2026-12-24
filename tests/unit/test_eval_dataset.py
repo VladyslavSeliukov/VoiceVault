@@ -1,16 +1,15 @@
 import re
 from collections import Counter
-from pathlib import Path
 
 import pytest
 
+from eval.environment import DATASET, VAULT
 from eval.schemas import EvalCase, load_dataset
 from modules.obsidian.frontmatter import parse_note
 from modules.obsidian.schemas import ParsedNote
+from tests.helpers import raw_filename
 
-EVAL_DIR = Path(__file__).parents[2] / "eval"
-VAULT = EVAL_DIR / "vault"
-CASES = load_dataset(EVAL_DIR / "dataset.yaml", VAULT).cases
+CASES = load_dataset(DATASET, VAULT).cases
 
 
 def _processed(name: str) -> ParsedNote:
@@ -34,9 +33,8 @@ def _raw(name: str) -> str:
     Returns:
         Text of the transcript.
     """
-    source = _processed(name).meta.source or ""
-    raw_name = source.removeprefix("[[").removesuffix("]]")
-    return (VAULT / "RAW" / raw_name).read_text(encoding="utf-8")
+    path = VAULT / "RAW" / raw_filename(_processed(name).meta)
+    return path.read_text(encoding="utf-8")
 
 
 def _contains(text: str, fact: str) -> bool:
@@ -68,18 +66,25 @@ def _is_raw_only(case: EvalCase) -> bool:
     )
 
 
+def _kind(case: EvalCase) -> str:
+    """Name the kind of question, the way the dataset groups them.
+
+    Args:
+        case: Case to classify.
+
+    Returns:
+        The expected tool, or for searches where the answer is.
+    """
+    if case.expected_tool != "search_notes":
+        return case.expected_tool
+    if not case.is_answerable:
+        return "unanswerable"
+    return "raw_only" if _is_raw_only(case) else "processed"
+
+
 def test_dataset_has_every_kind_of_question() -> None:
     """Verifies the planned mix, which the reported numbers depend on."""
-    kinds = Counter(
-        case.expected_tool
-        if case.expected_tool != "search_notes"
-        else "unanswerable"
-        if not case.is_answerable
-        else "raw_only"
-        if _is_raw_only(case)
-        else "processed"
-        for case in CASES
-    )
+    kinds = Counter(_kind(case) for case in CASES)
 
     assert kinds == {
         "processed": 20,

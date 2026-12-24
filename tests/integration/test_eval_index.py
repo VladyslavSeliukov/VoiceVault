@@ -9,14 +9,13 @@ from sqlalchemy import delete, select
 from core.config import settings
 from core.db import AsyncSessionLocal
 from eval import index
-from eval.environment import EVAL_COLLECTION
+from eval.environment import EVAL_COLLECTION, NOTES_COUNT
 from models.note_index import NoteIndex
 from models.tag import Tag
 from modules.vector.qdrant import qdrant_client
 
 pytestmark = pytest.mark.asyncio
 
-NOTES_COUNT = 50
 VECTOR = [0.1] * settings.QDRANT_VECTOR_SIZE
 
 
@@ -51,16 +50,6 @@ def embed(mocker: Any) -> Any:
     return mocker.patch("modules.vector.sync.generate_embedding", return_value=VECTOR)
 
 
-async def _prepare() -> bool:
-    """Do what the eval suite does at the start of a run.
-
-    Returns:
-        True if the notes were indexed.
-    """
-    await index.prepare_database()
-    return await index.ensure_index()
-
-
 async def test_refuses_to_clear_another_database() -> None:
     """Verifies nothing is deleted when connected to a non-eval database."""
     async with AsyncSessionLocal() as session:
@@ -68,7 +57,7 @@ async def test_refuses_to_clear_another_database() -> None:
         await session.commit()
 
     with pytest.raises(RuntimeError, match="Refusing to clear"):
-        await index.prepare_database()
+        await index.prepare_eval_data()
 
     async with AsyncSessionLocal() as session:
         assert "mine.md" in (await session.scalars(select(NoteIndex.filepath))).all()
@@ -77,8 +66,8 @@ async def test_refuses_to_clear_another_database() -> None:
 @pytest.mark.usefixtures("eval_database")
 async def test_indexes_once_and_reuses_vectors(embed: Any) -> None:
     """Verifies the second run embeds nothing but still has notes and tags."""
-    assert await _prepare() is True
-    assert await _prepare() is False
+    assert await index.prepare_eval_data() is True
+    assert await index.prepare_eval_data() is False
 
     assert embed.call_count == NOTES_COUNT
     assert (await qdrant_client.count(EVAL_COLLECTION)).count == NOTES_COUNT
@@ -91,10 +80,10 @@ async def test_changed_embedding_model_rebuilds_index(
     embed: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Verifies vectors of the old model are never measured as the new one's."""
-    await _prepare()
+    await index.prepare_eval_data()
     monkeypatch.setattr(settings, "EMBEDDING_MODEL", "another-model")
 
-    assert await _prepare() is True
+    assert await index.prepare_eval_data() is True
     assert embed.call_count == 2 * NOTES_COUNT
 
 
@@ -103,7 +92,7 @@ async def test_missing_note_stops_the_run_and_is_retried(embed: Any) -> None:
     """Verifies an incomplete index is reported and not reused later."""
     embed.side_effect = [Exception("Ollama hiccup"), *[VECTOR] * (NOTES_COUNT - 1)]
     with pytest.raises(RuntimeError, match="Indexed 49 of 50"):
-        await _prepare()
+        await index.prepare_eval_data()
 
     embed.side_effect = None
-    assert await _prepare() is True
+    assert await index.prepare_eval_data() is True

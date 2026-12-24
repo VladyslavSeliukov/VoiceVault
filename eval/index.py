@@ -6,12 +6,13 @@ from sqlalchemy import delete, func, select
 from core.config import settings
 from core.db import AsyncSessionLocal
 from core.logger import logger
-from eval.environment import EVAL_COLLECTION, EVAL_DATABASE, VAULT
+from eval.environment import EVAL_COLLECTION, EVAL_DATABASE, NOTES_COUNT, VAULT
 from models.note_index import NoteIndex
 from models.tag import Tag
 from modules.ai import embeddings
 from modules.obsidian import frontmatter
 from modules.vector import qdrant, sync
+from modules.vector.qdrant import qdrant_client
 
 FINGERPRINT_KEY = "eval_fingerprint"
 NOTES = VAULT / "Processed"
@@ -41,23 +42,31 @@ async def _stored_fingerprint() -> str | None:
     Returns:
         The fingerprint, or None if the collection is missing or was not finished.
     """
-    if not await qdrant.qdrant_client.collection_exists(EVAL_COLLECTION):
+    if not await qdrant_client.collection_exists(EVAL_COLLECTION):
         return None
-    info = await qdrant.qdrant_client.get_collection(EVAL_COLLECTION)
+    info = await qdrant_client.get_collection(EVAL_COLLECTION)
     return (info.config.metadata or {}).get(FINGERPRINT_KEY)
 
 
-async def prepare_database() -> None:
-    """Reset the eval database: no sync records, only the tags the notes use.
+def _used_tags() -> set[str]:
+    """Collect the tags of all notes in the eval vault.
 
-    Raises:
-        RuntimeError: If the connected database is not the eval one.
+    Returns:
+        Tag names, each once.
     """
-    tags = {
+    return {
         tag
         for path in NOTES.glob("*.md")
         for tag in frontmatter.parse_note(path.read_text(encoding="utf-8")).meta.tags
     }
+
+
+async def _reset_database() -> None:
+    """Drop all sync records and leave only the tags the notes use.
+
+    Raises:
+        RuntimeError: If the connected database is not the eval one.
+    """
     async with AsyncSessionLocal() as session:
         database = await session.scalar(select(func.current_database()))
         if database != EVAL_DATABASE:
@@ -67,39 +76,50 @@ async def prepare_database() -> None:
             )
         await session.execute(delete(NoteIndex))
         await session.execute(delete(Tag))
-        session.add_all(Tag(name=tag) for tag in sorted(tags))
+        session.add_all(Tag(name=tag) for tag in sorted(_used_tags()))
         await session.commit()
 
 
-async def ensure_index() -> bool:
-    """Index the eval vault, unless the collection is already up to date.
+async def _rebuild_collection(fingerprint: str) -> None:
+    """Index all notes into a new collection.
 
-    Embedding all notes takes about a minute, so vectors are kept between runs.
-    The fingerprint is saved last: an interrupted run is repeated from scratch.
-    Call `prepare_database` first, or `sync_vault` will skip notes it has seen.
+    The fingerprint is saved last, so an interrupted run is repeated from scratch.
 
-    Returns:
-        True if the notes were indexed, False if the stored vectors were reused.
+    Args:
+        fingerprint: Hash to store with the collection.
 
     Raises:
         RuntimeError: If some notes were not indexed. `sync_vault` only logs
             failures of single files, and a missing note would quietly lower
             every metric.
     """
+    await qdrant_client.delete_collection(EVAL_COLLECTION)
+    await sync.sync_vault(VAULT, EVAL_COLLECTION)
+
+    indexed = (await qdrant_client.count(EVAL_COLLECTION, exact=True)).count
+    if indexed != NOTES_COUNT:
+        raise RuntimeError(
+            f"Indexed {indexed} of {NOTES_COUNT} eval notes, see the log"
+        )
+    await qdrant_client.update_collection(
+        EVAL_COLLECTION, metadata={FINGERPRINT_KEY: fingerprint}
+    )
+
+
+async def prepare_eval_data() -> bool:
+    """Reset the eval database and index the vault if anything has changed.
+
+    Embedding all notes takes about a minute, so vectors are kept between runs.
+
+    Returns:
+        True if the notes were indexed, False if the stored vectors were reused.
+    """
+    await _reset_database()
+
     fingerprint = index_fingerprint()
     if await _stored_fingerprint() == fingerprint:
         logger.info("[eval] The index is up to date")
         return False
 
-    client = qdrant.qdrant_client
-    await client.delete_collection(EVAL_COLLECTION)
-    await sync.sync_vault(VAULT, EVAL_COLLECTION)
-
-    indexed = (await client.count(EVAL_COLLECTION, exact=True)).count
-    expected = len(list(NOTES.glob("*.md")))
-    if indexed != expected:
-        raise RuntimeError(f"Indexed {indexed} of {expected} eval notes, see the log")
-    await client.update_collection(
-        EVAL_COLLECTION, metadata={FINGERPRINT_KEY: fingerprint}
-    )
+    await _rebuild_collection(fingerprint)
     return True

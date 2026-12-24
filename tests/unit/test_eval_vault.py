@@ -1,13 +1,10 @@
-from pathlib import Path
-
+from eval.environment import NOTES_COUNT, VAULT
 from modules.obsidian.frontmatter import parse_note
-
-VAULT = Path(__file__).parents[2] / "eval" / "vault"
-PAIRS = 50
+from tests.helpers import raw_filename
 
 
 def test_every_processed_note_links_to_its_own_raw_transcript() -> None:
-    """Verifies the vault holds 50 complete pairs the indexer can read."""
+    """Verifies the vault holds complete pairs the indexer can read."""
     raw_files = {path.name for path in (VAULT / "RAW").glob("*.md")}
     linked = set()
 
@@ -15,8 +12,7 @@ def test_every_processed_note_links_to_its_own_raw_transcript() -> None:
         meta = parse_note(path.read_text(encoding="utf-8")).meta
         assert meta.type == "Analysed", path.name
         assert meta.created is not None, path.name
-        assert meta.source is not None, path.name
-        linked.add(meta.source.removeprefix("[[").removesuffix("]]"))
+        linked.add(raw_filename(meta))
 
-    assert len(raw_files) == PAIRS
+    assert len(raw_files) == NOTES_COUNT
     assert linked == raw_files
