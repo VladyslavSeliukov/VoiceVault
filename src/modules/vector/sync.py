@@ -4,6 +4,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.config import settings
 from core.db import AsyncSessionLocal
@@ -15,6 +16,114 @@ from modules.ai.embeddings import generate_embedding
 from modules.obsidian.frontmatter import make_snippet, parse_note
 from modules.vector.qdrant import init_qdrant, upsert_note_vector
 from modules.vector.schemas import NoteVector
+
+
+def _count_error(error_type: str) -> None:
+    """Count a note that could not be indexed.
+
+    Args:
+        error_type: Label of the error in the metric.
+    """
+    BusinessMetrics.DOMAIN_ERRORS.labels(error_type=error_type).inc()
+
+
+async def _is_up_to_date(
+    session: AsyncSession, filepath: str, modified_at: datetime
+) -> bool:
+    """Check whether the current version of a file has already been indexed.
+
+    Args:
+        session: Open database session.
+        filepath: Path of the note inside 'Processed'.
+        modified_at: Last modification time of the file.
+
+    Returns:
+        True if the file has not changed since it was indexed.
+    """
+    stmt = select(NoteIndex).where(NoteIndex.filepath == filepath)
+    record = (await session.execute(stmt)).scalar_one_or_none()
+    return record is not None and record.last_modified >= modified_at
+
+
+async def _mark_indexed(
+    session: AsyncSession, filepath: str, modified_at: datetime
+) -> None:
+    """Remember which version of a file is stored in Qdrant.
+
+    Args:
+        session: Open database session; the caller commits.
+        filepath: Path of the note inside 'Processed'.
+        modified_at: Modification time of the indexed version.
+    """
+    stmt = (
+        insert(NoteIndex)
+        .values(filepath=filepath, last_modified=modified_at)
+        .on_conflict_do_update(
+            index_elements=["filepath"], set_={"last_modified": modified_at}
+        )
+    )
+    await session.execute(stmt)
+
+
+async def _vectorize(content: str, filepath: str, modified_at: datetime) -> NoteVector:
+    """Turn the text of a note into a vector with the metadata for search.
+
+    Args:
+        content: Full text of the markdown file.
+        filepath: Path of the note inside 'Processed'.
+        modified_at: Used as the creation time if the note does not name one.
+
+    Returns:
+        The note, ready to be written to Qdrant.
+    """
+    note = parse_note(content)
+    return NoteVector(
+        filepath=filepath,
+        vector=await generate_embedding(content),
+        tags=note.meta.tags,
+        created_at=note.meta.created or modified_at,
+        note_type=note.meta.type,
+        snippet=make_snippet(note.body, settings.NOTE_SNIPPET_MAX_CHARS),
+    )
+
+
+async def _sync_note(
+    session: AsyncSession, notes_dir: Path, path: Path, collection_name: str
+) -> None:
+    """Index one note if it is new or has changed.
+
+    Errors while reading or indexing the note are logged and counted, not
+    raised, so one broken file does not stop the others. It is not marked as
+    indexed, so the next sync tries it again.
+
+    Args:
+        session: Open database session; the caller commits.
+        notes_dir: The vault's 'Processed' folder.
+        path: Markdown file inside that folder.
+        collection_name: Qdrant collection to write to.
+    """
+    filepath = str(path.relative_to(notes_dir))
+    modified_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
+    if await _is_up_to_date(session, filepath, modified_at):
+        return
+
+    logger.info(f"[vector] Indexing changed/new file: {filepath}")
+    try:
+        content = path.read_text(encoding="utf-8")
+        if not content.strip():
+            return
+        note = await _vectorize(content, filepath, modified_at)
+        await upsert_note_vector(collection_name, note)
+        await _mark_indexed(session, filepath, modified_at)
+    except OSError:
+        logger.exception(f"[vector] Failed to read file {filepath}")
+        _count_error("cron_file_read_error")
+    except VoiceVaultError:
+        logger.exception(f"[vector] Domain error processing {filepath}")
+        _count_error("cron_domain_error")
+    except Exception:
+        logger.exception(f"[vector] Unexpected error processing {filepath}")
+        _count_error("cron_unexpected_error")
 
 
 async def sync_vault(vault_path: Path, collection_name: str) -> None:
@@ -51,69 +160,9 @@ async def sync_vault(vault_path: Path, collection_name: str) -> None:
         await init_qdrant(collection_name)
 
         notes_dir = vault_path / "Processed"
-
         async with AsyncSessionLocal() as session:
-            for file_path in notes_dir.rglob("*.md"):
-                rel_path = str(file_path.relative_to(notes_dir))
-
-                mtime_ts = file_path.stat().st_mtime
-                curr_mtime = datetime.fromtimestamp(mtime_ts, tz=UTC)
-
-                stmt = select(NoteIndex).where(NoteIndex.filepath == rel_path)
-                result = await session.execute(stmt)
-                record = result.scalar_one_or_none()
-
-                if record and record.last_modified >= curr_mtime:
-                    continue
-
-                logger.info(f"[vector] Indexing changed/new file: {rel_path}")
-
-                try:
-                    content = file_path.read_text(encoding="utf-8")
-                    if not content.strip():
-                        continue
-
-                    note = parse_note(content)
-                    vector = await generate_embedding(content)
-
-                    note_vector = NoteVector(
-                        filepath=rel_path,
-                        vector=vector,
-                        tags=note.meta.tags,
-                        created_at=note.meta.created or curr_mtime,
-                        note_type=note.meta.type,
-                        snippet=make_snippet(
-                            note.body, settings.NOTE_SNIPPET_MAX_CHARS
-                        ),
-                    )
-                    await upsert_note_vector(collection_name, note_vector)
-
-                    upsert_stmt = (
-                        insert(NoteIndex)
-                        .values(filepath=rel_path, last_modified=curr_mtime)
-                        .on_conflict_do_update(
-                            index_elements=["filepath"],
-                            set_={"last_modified": curr_mtime},
-                        )
-                    )
-                    await session.execute(upsert_stmt)
-
-                except OSError:
-                    BusinessMetrics.DOMAIN_ERRORS.labels(
-                        error_type="cron_file_read_error"
-                    ).inc()
-                    logger.exception(f"[vector] Failed to read file {rel_path}")
-                except VoiceVaultError:
-                    logger.exception(f"[vector] Domain error processing {rel_path}")
-                    BusinessMetrics.DOMAIN_ERRORS.labels(
-                        error_type="cron_domain_error"
-                    ).inc()
-                except Exception:
-                    BusinessMetrics.DOMAIN_ERRORS.labels(
-                        error_type="cron_unexpected_error"
-                    ).inc()
-                    logger.exception(f"[vector] Unexpected error processing {rel_path}")
-
+            for path in notes_dir.rglob("*.md"):
+                await _sync_note(session, notes_dir, path, collection_name)
             await session.commit()
 
         logger.info("[vector] Vault synchronization complete.")
