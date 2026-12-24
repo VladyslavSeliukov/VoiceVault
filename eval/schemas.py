@@ -226,3 +226,51 @@ class RetrievalReport(BaseModel):
     variants: list[RetrievalVariant]
     results: list[RetrievalResult]
     filtered_results: list[RetrievalResult]
+
+
+class FaithfulnessVerdict(BaseModel):
+    """The judge's verdict on whether the notes support an answer.
+
+    Attributes:
+        score: Share of the answer's claims that the notes support.
+        unsupported_claims: Claims the notes do not support.
+    """
+
+    score: float = Field(
+        ge=0, le=1, description="Share of claims the notes support, from 0 to 1."
+    )
+    unsupported_claims: list[str] = Field(
+        description="Claims from the answer that the notes do not support."
+    )
+
+    @model_validator(mode="after")
+    def _check_consistency(self) -> Self:
+        """Reject a score that does not match the listed claims.
+
+        Returns:
+            The verdict unchanged.
+
+        Raises:
+            ValueError: If a perfect score comes with unsupported claims, or a
+                lower one without any.
+        """
+        if (self.score == 1) != (not self.unsupported_claims):
+            raise ValueError(
+                f"score {self.score} does not match "
+                f"{len(self.unsupported_claims)} unsupported claims"
+            )
+        return self
+
+
+class CorrectnessVerdict(BaseModel):
+    """The judge's verdict on whether an answer contains the expected facts.
+
+    Attributes:
+        covered_facts: Expected facts the answer states.
+        missing_facts: Expected facts it does not state or gets wrong.
+    """
+
+    covered_facts: list[str] = Field(description="Facts the answer states.")
+    missing_facts: list[str] = Field(
+        description="Facts the answer does not state or gets wrong."
+    )
