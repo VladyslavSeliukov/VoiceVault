@@ -35,7 +35,7 @@ async def startup_event(state: TaskiqState) -> None:
     init_agent_metrics()
 
     logger.info("[worker] Running startup tasks: Initializing Qdrant...")
-    await init_qdrant()
+    await init_qdrant(settings.QDRANT_COLLECTION_NAME)
 
     logger.info("[worker] Preparing the agent checkpointer...")
     state.checkpoint_pool = await open_checkpoint_pool()

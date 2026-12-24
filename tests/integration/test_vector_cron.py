@@ -1,7 +1,7 @@
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from sqlalchemy import select
@@ -12,8 +12,45 @@ from core.db import AsyncSessionLocal
 from core.exceptions import DatabaseError, VectorStorageError
 from models.note_index import NoteIndex
 from modules.vector.cron import sync_vault_to_qdrant_task
+from modules.vector.qdrant import qdrant_client
+from modules.vector.schemas import NoteVector
 
 pytestmark = pytest.mark.asyncio
+
+# Good files on both sides of the broken ones: a failure must not stop the rest.
+MIXED_FILES = {
+    "good_first.md": "good",
+    "err_os.md": "unreadable",
+    "err_domain.md": "domain error",
+    "err_unexpected.md": "unexpected error",
+    "empty.md": "   ",
+    "good_last.md": "good",
+}
+
+
+def _read_or_fail(path: Path, encoding: str) -> str:
+    """Return the text of a mixed file, or fail like an unreadable one.
+
+    Raises:
+        OSError: For the file that stands for an unreadable one.
+    """
+    if path.name == "err_os.md":
+        raise OSError("Permission denied")
+    return MIXED_FILES[path.name]
+
+
+async def _embed_or_fail(content: str) -> list[float]:
+    """Return a vector, or fail if the text asks for an error.
+
+    Raises:
+        VectorStorageError: For the text 'domain error'.
+        Exception: For the text 'unexpected error'.
+    """
+    if content == "domain error":
+        raise VectorStorageError("Domain Error")
+    if content == "unexpected error":
+        raise Exception("Unknown Error")
+    return [0.1] * settings.QDRANT_VECTOR_SIZE
 
 
 class TestVaultSynchronization:
@@ -30,9 +67,9 @@ class TestVaultSynchronization:
         test_file.write_text("Hello vector")
 
         mock_embed: Any = mocker.patch(
-            "modules.vector.cron.generate_embedding", return_value=[0.1]
+            "modules.vector.sync.generate_embedding", return_value=[0.1]
         )
-        mocker.patch("modules.vector.cron.upsert_note_vector")
+        mocker.patch("modules.vector.sync.upsert_note_vector")
 
         await sync_vault_to_qdrant_task()
         mock_embed.assert_called_once()
@@ -57,18 +94,21 @@ class TestVaultSynchronization:
             "---\ntype: Analysed\ncreated: 2026-11-12T18:30:00+00:00\n"
             "tags:\n  - health\n---\n\n## Summary\nGym day."
         )
-        mocker.patch("modules.vector.cron.generate_embedding", return_value=[0.1])
-        mock_upsert: Any = mocker.patch("modules.vector.cron.upsert_note_vector")
+        mocker.patch("modules.vector.sync.generate_embedding", return_value=[0.1])
+        mock_upsert: Any = mocker.patch("modules.vector.sync.upsert_note_vector")
 
         await sync_vault_to_qdrant_task()
 
         mock_upsert.assert_called_once_with(
-            filepath="gym.md",
-            vector=[0.1],
-            tags=["health"],
-            created_at=datetime(2026, 11, 12, 18, 30, tzinfo=UTC),
-            note_type="Analysed",
-            snippet="Gym day.",
+            settings.QDRANT_COLLECTION_NAME,
+            NoteVector(
+                filepath="gym.md",
+                vector=[0.1],
+                tags=["health"],
+                created_at=datetime(2026, 11, 12, 18, 30, tzinfo=UTC),
+                note_type="Analysed",
+                snippet="Gym day.",
+            ),
         )
 
     async def test_sync_falls_back_to_mtime_without_created(
@@ -80,47 +120,42 @@ class TestVaultSynchronization:
         note: Path = processed_dir / "old.md"
         note.write_text("---\ntype: Analysed\n---\n\nLegacy note.")
         mtime = datetime.fromtimestamp(note.stat().st_mtime, tz=UTC)
-        mocker.patch("modules.vector.cron.generate_embedding", return_value=[0.1])
-        mock_upsert: Any = mocker.patch("modules.vector.cron.upsert_note_vector")
+        mocker.patch("modules.vector.sync.generate_embedding", return_value=[0.1])
+        mock_upsert: Any = mocker.patch("modules.vector.sync.upsert_note_vector")
 
         await sync_vault_to_qdrant_task()
 
-        assert mock_upsert.call_args.kwargs["created_at"] == mtime
-        assert mock_upsert.call_args.kwargs["tags"] == []
+        _, note_vector = mock_upsert.call_args.args
+        assert note_vector.created_at == mtime
+        assert note_vector.tags == []
 
     async def test_synchronization_bypasses_individual_file_errors(
         self, isolate_filesystem: Any, mocker: Any
     ) -> None:
-        """Verify single file processing errors do not crash the entire batch."""
+        """Verifies broken and empty files are skipped and only the rest is indexed.
+
+        Skipped files must not be marked as indexed, or they would never be
+        retried.
+        """
         processed_dir: Path = Path(settings.OBSIDIAN_DIR) / "Processed"
         processed_dir.mkdir(parents=True, exist_ok=True)
-
-        (processed_dir / "err_os.md").write_text("1")
-        (processed_dir / "err_domain.md").write_text("2")
-        (processed_dir / "err_unexpected.md").write_text("3")
-        (processed_dir / "empty.md").write_text("   ")
-
-        def mock_embed_logic(content: str) -> list[float]:
-            if content == "2":
-                raise VectorStorageError("Domain Error")
-            if content == "3":
-                raise Exception("Unknown Error")
-            return [0.1]
-
-        mocker.patch(
-            "modules.vector.cron.generate_embedding", side_effect=mock_embed_logic
-        )
-
-        original_read: Any = Path.read_text
-
-        def mock_read(self_path: Path, *args: Any, **kwargs: Any) -> str:
-            if self_path.name == "err_os.md":
-                raise OSError("Permission denied")
-            return cast(str, original_read(self_path, *args, **kwargs))
-
-        mocker.patch("modules.vector.cron.Path.read_text", new=mock_read)
+        files = [processed_dir / name for name in MIXED_FILES]
+        for file in files:
+            file.write_text(MIXED_FILES[file.name])
+        mocker.patch("modules.vector.sync.Path.rglob", return_value=files)
+        mocker.patch("modules.vector.sync.Path.read_text", new=_read_or_fail)
+        mocker.patch("modules.vector.sync.generate_embedding", new=_embed_or_fail)
 
         await sync_vault_to_qdrant_task()
+
+        good = {"good_first.md", "good_last.md"}
+        async with AsyncSessionLocal() as session:
+            # Other tests leave their own rows in this table.
+            stmt = select(NoteIndex.filepath).where(NoteIndex.filepath.in_(MIXED_FILES))
+            marked = (await session.scalars(stmt)).all()
+        points, _ = await qdrant_client.scroll(settings.QDRANT_COLLECTION_NAME)
+        assert set(marked) == good
+        assert {point.payload["filepath"] for point in points if point.payload} == good
 
 
 class TestReindexMigration:
@@ -151,9 +186,9 @@ class TestGlobalSynchronizationErrors:
         self, mocker: Any
     ) -> None:
         """Verifies DatabaseError is raised upon global session commit failure."""
-        mocker.patch("modules.vector.cron.init_qdrant")
+        mocker.patch("modules.vector.sync.init_qdrant")
 
-        mock_sessionmaker: Any = mocker.patch("modules.vector.cron.AsyncSessionLocal")
+        mock_sessionmaker: Any = mocker.patch("modules.vector.sync.AsyncSessionLocal")
 
         mock_session_ctx: Any = mocker.AsyncMock()
         mock_sessionmaker.return_value = mock_session_ctx
@@ -169,7 +204,7 @@ class TestGlobalSynchronizationErrors:
     async def test_synchronization_vector_storage_init_error(self, mocker: Any) -> None:
         """Verifies VectorStorageError is raised when Qdrant initialization fails."""
         mocker.patch(
-            "modules.vector.cron.init_qdrant",
+            "modules.vector.sync.init_qdrant",
             side_effect=VectorStorageError("Init failed"),
         )
         with pytest.raises(VectorStorageError):
@@ -178,7 +213,7 @@ class TestGlobalSynchronizationErrors:
     async def test_synchronization_fatal_unexpected_error(self, mocker: Any) -> None:
         """Verifies unhandled generic exceptions are correctly propagated."""
         mocker.patch(
-            "modules.vector.cron.init_qdrant", side_effect=Exception("Meteor strike")
+            "modules.vector.sync.init_qdrant", side_effect=Exception("Meteor strike")
         )
         with pytest.raises(Exception, match="Meteor strike"):
             await sync_vault_to_qdrant_task()

@@ -6,46 +6,47 @@ from qdrant_client import AsyncQdrantClient, models
 from core.config import settings
 from core.exceptions import VectorStorageError
 from core.logger import logger
-from modules.vector.schemas import NoteHit
+from modules.vector.schemas import NoteHit, NoteVector
 
 qdrant_client = AsyncQdrantClient(host=settings.QDRANT_HOST, port=settings.QDRANT_PORT)
 
 
-async def init_qdrant() -> None:
-    """Initialize the Qdrant vector database collection.
+async def init_qdrant(collection_name: str) -> None:
+    """Initialize a Qdrant vector database collection.
 
-    Checks if the target collection exists on the Qdrant server. If not,
+    Checks if the given collection exists on the Qdrant server. If not,
     creates a new collection using the vector dimensions and distance metric
     (Cosine) defined in the application environment settings. Then ensures the
     payload indexes used by filtered search exist ('tags' as keyword,
     'created_at' as datetime); this is idempotent, so existing collections
     created before the indexes were introduced get them too.
 
+    Args:
+        collection_name: Collection to create or bring up to date.
+
     Raises:
         VectorStorageError: If initializing the collection or its indexes fails.
     """
     try:
-        exists = await qdrant_client.collection_exists(settings.QDRANT_COLLECTION_NAME)
+        exists = await qdrant_client.collection_exists(collection_name)
 
         if not exists:
             await qdrant_client.create_collection(
-                collection_name=settings.QDRANT_COLLECTION_NAME,
+                collection_name=collection_name,
                 vectors_config=models.VectorParams(
                     size=settings.QDRANT_VECTOR_SIZE,
                     distance=models.Distance.COSINE,
                 ),
             )
-            logger.info(
-                f"[qdrant] Created collection '{settings.QDRANT_COLLECTION_NAME}'"
-            )
+            logger.info(f"[qdrant] Created collection '{collection_name}'")
 
         await qdrant_client.create_payload_index(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
+            collection_name=collection_name,
             field_name="tags",
             field_schema=models.PayloadSchemaType.KEYWORD,
         )
         await qdrant_client.create_payload_index(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
+            collection_name=collection_name,
             field_name="created_at",
             field_schema=models.PayloadSchemaType.DATETIME,
         )
@@ -54,14 +55,7 @@ async def init_qdrant() -> None:
         raise VectorStorageError("Failed to initialize Qdrant collection.") from e
 
 
-async def upsert_note_vector(
-    filepath: str,
-    vector: list[float],
-    tags: list[str],
-    created_at: datetime,
-    note_type: str | None,
-    snippet: str,
-) -> None:
+async def upsert_note_vector(collection_name: str, note: NoteVector) -> None:
     """Insert or update a vectorized note in the Qdrant database.
 
     Generates a deterministic UUID based on the file path (using UUID5).
@@ -71,40 +65,37 @@ async def upsert_note_vector(
     the original file and can be filtered by tags and creation date.
 
     Args:
-        filepath (str): The relative path to the markdown file within the vault.
-        vector (list[float]): The generated numerical embedding array.
-        tags (list[str]): Note tags, stored for keyword filtering.
-        created_at (datetime): Timezone-aware note creation time, stored as an
-            ISO 8601 string for datetime range filtering.
-        note_type (str | None): Note kind from the frontmatter, e.g. 'Analysed'.
-        snippet (str): The beginning of the note's text, shown in search results.
+        collection_name: The collection to write the vector to.
+        note: The note's vector and the metadata to store with it.
 
     Raises:
         VectorStorageError: If the operation to insert or update the vector in the
         Qdrant database fails.
     """
-    point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, filepath))
+    point_id = str(uuid.uuid5(uuid.NAMESPACE_URL, note.filepath))
 
     try:
         await qdrant_client.upsert(
-            collection_name=settings.QDRANT_COLLECTION_NAME,
+            collection_name=collection_name,
             points=[
                 models.PointStruct(
                     id=point_id,
-                    vector=vector,
+                    vector=note.vector,
                     payload={
-                        "filepath": filepath,
-                        "tags": tags,
-                        "created_at": created_at.isoformat(),
-                        "note_type": note_type,
-                        "snippet": snippet,
+                        "filepath": note.filepath,
+                        "tags": note.tags,
+                        "created_at": note.created_at.isoformat(),
+                        "note_type": note.note_type,
+                        "snippet": note.snippet,
                     },
                 )
             ],
         )
     except Exception as e:
-        logger.exception(f"[qdrant] Failed to upsert vector for '{filepath}'.")
-        raise VectorStorageError(f"Failed to upsert vector for '{filepath}'.") from e
+        logger.exception(f"[qdrant] Failed to upsert vector for '{note.filepath}'.")
+        raise VectorStorageError(
+            f"Failed to upsert vector for '{note.filepath}'."
+        ) from e
 
 
 async def search_vectors(

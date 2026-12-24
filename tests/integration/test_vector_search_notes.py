@@ -6,6 +6,7 @@ import pytest
 from core.config import settings
 from core.exceptions import VectorStorageError
 from modules.vector.qdrant import search_notes, upsert_note_vector
+from modules.vector.schemas import NoteVector
 
 pytestmark = pytest.mark.asyncio
 
@@ -23,14 +24,16 @@ def _vector(axis: int) -> list[float]:
 async def _add(
     filepath: str, tags: list[str], created_at: datetime, axis: int = 0
 ) -> None:
-    await upsert_note_vector(
-        filepath,
-        _vector(axis),
+    """Store a note whose vector points along the given axis."""
+    note = NoteVector(
+        filepath=filepath,
+        vector=_vector(axis),
         tags=tags,
         created_at=created_at,
         note_type="Analysed",
         snippet=f"Text of {filepath}",
     )
+    await upsert_note_vector(settings.QDRANT_COLLECTION_NAME, note)
 
 
 async def _paths(**kwargs: Any) -> list[str]:

@@ -9,6 +9,7 @@ from taskiq.abc.broker import EventHandler
 from taskiq_dependencies import DependencyGraph
 
 import worker
+from core.config import settings
 from modules.agent.runtime import AGENT_TOOLS
 from modules.agent.schemas import AgentErrorType
 from modules.agent.tasks import agent_ask_task
@@ -63,6 +64,13 @@ async def test_startup_wires_graph_to_checkpointer_from_pool(mocker: Any) -> Non
 
     worker.create_checkpointer.assert_awaited_once_with(state.checkpoint_pool)  # type: ignore[attr-defined]
     assert state.agent_graph.checkpointer is checkpointer
+
+
+async def test_startup_prepares_main_collection(mocker: Any) -> None:
+    """Verifies the worker creates the production collection at startup."""
+    await _start_worker(mocker, InMemorySaver())
+
+    worker.init_qdrant.assert_awaited_once_with(settings.QDRANT_COLLECTION_NAME)  # type: ignore[attr-defined]
 
 
 async def test_startup_exports_agent_counters_as_zeros(mocker: Any) -> None:

@@ -11,10 +11,23 @@ from modules.vector.qdrant import (
     search_vectors,
     upsert_note_vector,
 )
+from modules.vector.schemas import NoteVector
 
 CREATED_AT = datetime(2026, 11, 12, 18, 30, tzinfo=UTC)
 
 pytestmark = pytest.mark.asyncio
+
+
+def _note(filepath: str, vector: list[float]) -> NoteVector:
+    """Return a note without metadata, for tests that do not look at it."""
+    return NoteVector(
+        filepath=filepath,
+        vector=vector,
+        tags=[],
+        created_at=CREATED_AT,
+        note_type=None,
+        snippet="",
+    )
 
 
 class TestQdrantLifecycle:
@@ -25,12 +38,7 @@ class TestQdrantLifecycle:
         vector: list[float] = [0.1] * settings.QDRANT_VECTOR_SIZE
 
         await upsert_note_vector(
-            "test_path.md",
-            vector,
-            tags=[],
-            created_at=CREATED_AT,
-            note_type=None,
-            snippet="",
+            settings.QDRANT_COLLECTION_NAME, _note("test_path.md", vector)
         )
 
         results: list[str] = await search_vectors(vector, limit=1)
@@ -42,14 +50,16 @@ class TestQdrantLifecycle:
         """Verify tags, creation date and type are written to the point payload."""
         vector: list[float] = [0.1] * settings.QDRANT_VECTOR_SIZE
 
-        await upsert_note_vector(
-            "gym.md",
-            vector,
+        note = NoteVector(
+            filepath="gym.md",
+            vector=vector,
             tags=["health", "sport"],
             created_at=CREATED_AT,
             note_type="Analysed",
             snippet="Gym day.",
         )
+
+        await upsert_note_vector(settings.QDRANT_COLLECTION_NAME, note)
 
         points, _ = await qdrant_client.scroll(
             settings.QDRANT_COLLECTION_NAME, with_payload=True
@@ -64,7 +74,7 @@ class TestQdrantLifecycle:
 
     async def test_init_qdrant_creates_payload_indexes(self) -> None:
         """Verify filtered-search fields are indexed with the right types."""
-        await init_qdrant()
+        await init_qdrant(settings.QDRANT_COLLECTION_NAME)
 
         info = await qdrant_client.get_collection(settings.QDRANT_COLLECTION_NAME)
 
@@ -83,7 +93,7 @@ class TestQdrantErrorHandling:
         )
 
         with pytest.raises(VectorStorageError, match="Failed to initialize"):
-            await init_qdrant()
+            await init_qdrant(settings.QDRANT_COLLECTION_NAME)
 
     async def test_upsert_error(self, mocker: Any) -> None:
         """Verifies VectorStorageError is raised when point upsertion fails."""
@@ -94,12 +104,7 @@ class TestQdrantErrorHandling:
 
         with pytest.raises(VectorStorageError, match="Failed to upsert"):
             await upsert_note_vector(
-                "test.md",
-                [0.1],
-                tags=[],
-                created_at=CREATED_AT,
-                note_type=None,
-                snippet="",
+                settings.QDRANT_COLLECTION_NAME, _note("test.md", [0.1])
             )
 
     async def test_search_error(self, mocker: Any) -> None:

@@ -1,0 +1,290 @@
+# Questions about the fictional vault in eval/vault.
+# reference_facts are copied word for word from the expected notes, or from the tag
+# list for list_tags cases, so a test can check them. Always put facts in quotes:
+# YAML reads a bare 1:50 as the number 110.
+cases:
+  # --- Answer is in the processed note, many with a similar note as a trap ---
+  - id: brakes-cost
+    question: How much did I spend on getting the 911 to brake properly again?
+    expected_notes: [ "Brake replacement on the 911.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$4,200" ]
+
+  - id: car-service-september
+    question: What did the garage do to my car in September 2026?
+    expected_notes: [ "Porsche 911 service in September.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "spark plugs", "brake fluid" ]
+    expected_filters:
+      date_from: 2026-09-01
+      date_to: 2026-09-30
+
+  - id: car-service-april
+    question: How much was the dealer visit for the Porsche in April 2026?
+    expected_notes: [ "Porsche 911 annual service in April.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$980" ]
+    expected_filters:
+      date_from: 2026-04-01
+      date_to: 2026-04-30
+
+  - id: car-services-compared
+    question: Look at my notes tagged car. What did each of the two regular services cost?
+    expected_notes:
+      - Porsche 911 annual service in April.md
+      - Porsche 911 service in September.md
+    expected_tool: search_notes
+    reference_facts: [ "$980", "$1,340" ]
+    expected_filters:
+      tags: [ car ]
+
+  - id: series-c-final-terms
+    question: On what terms did we finally sign and get the investment money?
+    expected_notes: [ "Series C closed.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$30M", "$200M" ]
+
+  - id: series-c-first-offer
+    question: Which fund was the first to make us an offer, and how much money was it?
+    expected_notes: [ "First Series C offer.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "Kestrel Ventures", "$20M" ]
+
+  - id: series-c-goal-vs-result
+    question: How does the money we actually raised compare with what we set out to raise?
+    expected_notes: [ "Series C target and timeline.md", "Series C closed.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$25M", "$30M" ]
+
+  - id: migration-deadline-moved
+    question: When was the move to Kubernetes first supposed to be done, and what did we push it to?
+    expected_notes:
+      - Migration status and new deadline.md
+      - Q1 platform migration kickoff.md
+    expected_tool: search_notes
+    reference_facts: [ "June 30", "August 15" ]
+
+  - id: migration-savings
+    question: How much cheaper did our hosting get after we switched platforms?
+    expected_notes: [ "Platform migration finished.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "22%" ]
+
+  - id: outage-july
+    question: What went wrong when the service was down in July 2026, and for how long?
+    expected_notes: [ "Outage postmortem for the July incident.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "database failover", "2 hours 10 minutes" ]
+    expected_filters:
+      date_from: 2026-07-01
+      date_to: 2026-07-31
+
+  - id: outage-april
+    question: Why couldn't customers get into the product in April 2026?
+    expected_notes: [ "Outage postmortem for the April incident.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "expired certificate" ]
+    expected_filters:
+      date_from: 2026-04-01
+      date_to: 2026-04-30
+
+  - id: priya-latest-goal
+    question: What career direction does Priya want to go in now?
+    expected_notes: [ "One on one with Priya in September.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "engineering manager" ]
+
+  - id: priya-goal-in-may
+    question: What role was Priya aiming for when we talked in May 2026?
+    expected_notes: [ "One on one with Priya in May.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "staff engineer" ]
+    expected_filters:
+      date_from: 2026-05-01
+      date_to: 2026-05-31
+
+  - id: race-result
+    question: What was my finishing time in the race?
+    expected_notes: [ "Half marathon race recap.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "1:48:36" ]
+
+  - id: long-run-june
+    question: In my running notes from June 2026, how far did I go and at what pace?
+    expected_notes: [ "Long run progress in June.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "12 miles", "8:50" ]
+    expected_filters:
+      tags: [ running ]
+      date_from: 2026-06-01
+      date_to: 2026-06-30
+
+  - id: knee-cause
+    question: What turned out to be the real reason my knee was hurting?
+    expected_notes: [ "Physio exercises for the knee.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "weak hips" ]
+
+  - id: dad-operation-date
+    question: When is my father getting operated on?
+    expected_notes: [ "Dad knee surgery logistics.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "November 18" ]
+
+  - id: miles-diagnosis
+    question: What did the specialists conclude about why Miles finds books so hard?
+    expected_notes: [ "Reading screening results for Miles.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "mild dyslexia" ]
+
+  - id: mortgage-rate
+    question: Check my finance notes. What interest do we pay on the home loan now?
+    expected_notes: [ "Refinancing the house.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "5.6%" ]
+    expected_filters:
+      tags: [ finance ]
+
+  - id: kitchen-start
+    question: When do the builders actually start on the kitchen?
+    expected_notes: [ "Kitchen remodel delay.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "September 8" ]
+
+  # --- Answer is only in the raw transcript: out of reach until get_note reads RAW ---
+  - id: raw-brakes-mechanic
+    question: What was the name of the mechanic who worked on my brakes?
+    expected_notes: [ "Brake replacement on the 911.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "Ron" ]
+
+  - id: raw-exclusivity-length
+    question: For how long did Harbor Peak want us to stop talking to other investors?
+    expected_notes: [ "Series C term sheet from Harbor Peak.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "75 days" ]
+
+  - id: raw-summer-tires-storage
+    question: Which storage unit are the summer wheels in?
+    expected_notes: [ "Winter tires for the 911.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "B14" ]
+
+  - id: raw-maine-cabin-price
+    question: What did we pay for the place we stayed at on our holiday by the ocean?
+    expected_notes: [ "Summer trip to Maine.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$2,900" ]
+
+  - id: raw-july-outage-first
+    question: Who on the team was the first to spot the July 2026 outage?
+    expected_notes: [ "Outage postmortem for the July incident.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "Nikhil" ]
+    expected_filters:
+      date_from: 2026-07-01
+      date_to: 2026-07-31
+
+  - id: raw-dad-surgeon
+    question: Who is the surgeon doing my dad's operation?
+    expected_notes: [ "Dad knee surgery logistics.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "Dr. Feldman" ]
+
+  - id: raw-refinance-savings
+    question: How much less do we pay every month since we changed the mortgage?
+    expected_notes: [ "Refinancing the house.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$612" ]
+
+  - id: raw-reporting-codename
+    question: What is the internal name of the reporting product we are killing off?
+    expected_notes: [ "Roadmap priorities for next year.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "Sunbeam" ]
+
+  # --- No answer in the notes: the right reply is to say so ---
+  - id: none-car-insurance
+    question: How much do I pay for insurance on the Porsche?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-dog
+    question: What is our dog called?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-ski-resort
+    question: Which ski resort did we choose for the winter break?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-bitcoin
+    question: What did I decide about buying bitcoin?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-claire-birthday
+    question: What did I give Claire for her birthday?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-maine-tickets
+    question: How much were the plane tickets to Maine?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  # --- The user names a file: no search needed ---
+  - id: open-offsite-plan
+    question: Open the note "Team offsite plan in Moab.md" and tell me the budget.
+    expected_notes: [ "Team offsite plan in Moab.md" ]
+    expected_tool: get_note
+    reference_facts: [ "$42,000" ]
+
+  - id: open-podcast-notes
+    question: Read "Podcast notes on pricing.md" and give me the main points.
+    expected_notes: [ "Podcast notes on pricing.md" ]
+    expected_tool: get_note
+    reference_facts: [ "usage-based pricing", "predictable cap" ]
+
+  - id: open-checkup-results
+    question: What exactly does "Annual checkup results.md" say needs attention?
+    expected_notes: [ "Annual checkup results.md" ]
+    expected_tool: get_note
+    reference_facts: [ "212", "vitamin D" ]
+
+  # --- About the tags themselves ---
+  - id: tags-all
+    question: What tags do I have?
+    expected_notes: [ ]
+    expected_tool: list_tags
+    reference_facts: &all_tags
+      - car
+      - family
+      - finance
+      - fundraising
+      - health
+      - home
+      - learning
+      - running
+      - team
+      - travel
+      - work
+
+  - id: tags-categories
+    question: Which categories can my notes be filed under?
+    expected_notes: [ ]
+    expected_tool: list_tags
+    reference_facts: *all_tags
+
+  - id: tags-travel
+    question: Is there a tag for travel?
+    expected_notes: [ ]
+    expected_tool: list_tags
+    reference_facts: [ "travel" ]
