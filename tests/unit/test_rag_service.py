@@ -42,9 +42,8 @@ def notes(mocker: MockerFixture) -> dict[str, str]:
     return texts
 
 
-async def test_searches_with_the_question(
-    embed: AsyncMock, search: AsyncMock, notes: dict[str, str]
-) -> None:
+@pytest.mark.usefixtures("notes")
+async def test_searches_with_the_question(embed: AsyncMock, search: AsyncMock) -> None:
     """The vector of the question itself is what the search gets."""
     await find_context("What did I train?")
 
@@ -52,8 +51,8 @@ async def test_searches_with_the_question(
     search.assert_awaited_once_with([0.1])
 
 
-@pytest.mark.usefixtures("embed", "search")
-async def test_missing_note_is_skipped(notes: dict[str, str]) -> None:
+@pytest.mark.usefixtures("embed", "search", "notes")
+async def test_missing_note_is_skipped() -> None:
     """Readable notes keep the search order; a missing one is only in `found`."""
     context = await find_context("question")
 

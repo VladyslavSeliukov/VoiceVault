@@ -7,6 +7,7 @@ from langchain_core.language_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool, tool
+from pytest_mock import MockerFixture
 
 from eval.schemas import EvalDataset, ToolChoice, ToolMetrics
 from eval.tools import choose_tools, first_tool_call, format_tools, measure_tools
@@ -47,6 +48,12 @@ def _graph(*replies: AIMessage) -> AgentGraph:
     """Return an agent whose model gives these replies in turn."""
     tools: list[BaseTool] = [search_notes]
     return build_agent_graph(FakeAgentModel(messages=iter(replies)), tools)
+
+
+@pytest.fixture
+def _single_run(mocker: MockerFixture) -> None:
+    """Ask every question once: the fake model has one reply."""
+    mocker.patch("eval.tools.RUNS", 1)
 
 
 def _dataset(**changes: Any) -> EvalDataset:
@@ -95,6 +102,7 @@ async def test_answer_without_a_tool() -> None:
         ({"tags": ["car"]}, {}, False),
     ],
 )
+@pytest.mark.usefixtures("_single_run")
 async def test_filters(
     expected: dict[str, Any] | None, arguments: dict[str, Any], right: bool
 ) -> None:
@@ -102,7 +110,7 @@ async def test_filters(
     dataset = _dataset(expected_filters=expected)
     graph = _graph(_call("search_notes", query="outage", **arguments))
 
-    [choice] = await choose_tools(dataset, graph, "qwen", runs=1)
+    [choice] = await choose_tools(dataset, graph, "qwen")
 
     assert choice.right_tool
     assert choice.right_filters is right
@@ -117,15 +125,28 @@ async def test_filters(
         ("get_note", _call("search_notes", query="a"), False, None),
     ],
 )
+@pytest.mark.usefixtures("_single_run")
 async def test_tool(
     expected_tool: str, reply: AIMessage, right_tool: bool, right_filters: bool | None
 ) -> None:
     """Without the expected search its filters are wrong too."""
     dataset = _dataset(expected_tool=expected_tool)
 
-    [choice] = await choose_tools(dataset, _graph(reply), "qwen", runs=1)
+    [choice] = await choose_tools(dataset, _graph(reply), "qwen")
 
     assert (choice.right_tool, choice.right_filters) == (right_tool, right_filters)
+
+
+async def test_every_question_is_asked_in_every_run() -> None:
+    """Both runs of a model are recorded under its name."""
+    graph = _graph(_call("search_notes", query="a"), AIMessage("$4,200"))
+
+    choices = await choose_tools(_dataset(), graph, "qwen")
+
+    assert [(c.model, c.run, c.tool) for c in choices] == [
+        ("qwen", 1, "search_notes"),
+        ("qwen", 2, None),
+    ]
 
 
 def test_metrics_are_averaged_per_model_and_run() -> None:

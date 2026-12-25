@@ -8,6 +8,7 @@ from langchain_core.messages import HumanMessage, ToolMessage
 from core.config import settings
 from core.exceptions import AgentModelUnavailableError, VoiceVaultError
 from core.logger import logger
+from eval.environment import RUNS
 from eval.progress import save_progress
 from eval.schemas import (
     AnswersReport,
@@ -24,8 +25,6 @@ from modules.ai.llm.client import generate_rag_response
 from modules.rag.service import find_context
 from modules.telegram.templates import UI
 
-# One run is noise: conclusions are drawn from the average.
-RUNS = 2
 SYSTEMS: tuple[System, ...] = get_args(System)
 
 

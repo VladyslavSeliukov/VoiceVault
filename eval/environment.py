@@ -10,6 +10,8 @@ DATASET = EVAL_DIR / "dataset.yaml"
 RESULTS = EVAL_DIR / "results"
 PROGRESS = EVAL_DIR / ".progress" / "answers.json"
 NOTES_COUNT = 50
+# One run is noise: conclusions about models are drawn from the average.
+RUNS = 2
 EVAL_DATABASE = "voicevault_eval"
 EVAL_COLLECTION = "eval_notes"
 

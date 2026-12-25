@@ -27,6 +27,7 @@ class ScriptedJudge(BaseChatModel):
 
     @property
     def _llm_type(self) -> str:
+        """Name of the model type, required by LangChain."""
         return "scripted-judge"
 
     def with_structured_output(

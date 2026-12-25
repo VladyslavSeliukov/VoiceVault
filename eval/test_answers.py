@@ -52,6 +52,7 @@ async def test_answers(
     saved answers are judged again, for example after a change of the judge's
     prompt. Low metrics do not fail the test: this is a measurement.
     """
+    commit = current_commit(EVAL_DIR.parent)
     dataset = load_dataset(DATASET, VAULT)
     path = request.config.getoption("--answers") or await _collect(dataset)
     answers = AnswersReport.model_validate_json(path.read_text("utf-8")).answers
@@ -61,7 +62,7 @@ async def test_answers(
 
     report = ScoresReport(
         created_at=datetime.now().astimezone(),
-        commit=current_commit(EVAL_DIR.parent),
+        commit=commit,
         answers_file=path.name,
         usage=total_usage(usage.usage_metadata),
         metrics=measure_answers(dataset, answers, scores),

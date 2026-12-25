@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage, ToolCall
 from pydantic import ValidationError
 
 from core.logger import logger
+from eval.environment import RUNS
 from eval.report import share_of_runs
 from eval.schemas import EvalCase, EvalDataset, ToolChoice, ToolMetrics
 from modules.ai.agent.errors import agent_errors
@@ -63,7 +64,7 @@ def _has_right_filters(case: EvalCase, call: ToolCall | None) -> bool | None:
 
 
 async def choose_tools(
-    dataset: EvalDataset, graph: AgentGraph, model: str, runs: int
+    dataset: EvalDataset, graph: AgentGraph, model: str
 ) -> list[ToolChoice]:
     """Record the first tool call of one model for every question.
 
@@ -71,13 +72,12 @@ async def choose_tools(
         dataset: The question set.
         graph: The agent graph with that model.
         model: Name of the model for the report.
-        runs: How many times to ask everything.
 
     Returns:
         One choice per run and question.
     """
     choices = []
-    for run, case in product(range(1, runs + 1), dataset.cases):
+    for run, case in product(range(1, RUNS + 1), dataset.cases):
         call = await first_tool_call(graph, case.question)
         tool = call["name"] if call else None
         logger.info(f"[eval] Run {run}, {model}, {case.id}: {tool}")
@@ -114,18 +114,20 @@ def measure_tools(
 
     metrics = []
     for (model, run), group in groups.items():
-        filters: dict[bool, list[bool]] = {True: [], False: []}
+        needed: list[bool] = []
+        unneeded: list[bool] = []
         for choice in group:
-            if choice.right_filters is not None:
-                are_needed = choice.case_id in with_filters
-                filters[are_needed].append(choice.right_filters)
+            if choice.right_filters is None:
+                continue
+            verdicts = needed if choice.case_id in with_filters else unneeded
+            verdicts.append(choice.right_filters)
         metrics.append(
             ToolMetrics(
                 model=model,
                 run=run,
                 tool_accuracy=fmean(choice.right_tool for choice in group),
-                filters_set=fmean(filters[True]),
-                filters_not_invented=fmean(filters[False]),
+                filters_set=fmean(needed),
+                filters_not_invented=fmean(unneeded),
             )
         )
     return metrics

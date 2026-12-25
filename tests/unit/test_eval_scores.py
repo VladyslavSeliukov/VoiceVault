@@ -78,9 +78,7 @@ async def test_judge_gets_what_each_question_needs(
         "eval.scores.judge_faithfulness", return_value=supported
     )
 
-    def cover_all(
-        model: object, *, question: str, answer: str, facts: Sequence[str]
-    ) -> CorrectnessVerdict:
+    def cover_all(*_: object, facts: Sequence[str], **__: object) -> CorrectnessVerdict:
         """Return a verdict that finds every fact."""
         return CorrectnessVerdict(covered_facts=list(facts), missing_facts=[])
 

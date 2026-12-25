@@ -191,7 +191,7 @@ def share_of_runs(values: Iterable[float | None]) -> str:
     known = [value for value in values if value is not None]
     if not known:
         return "-"
-    low, high = f"{min(known):.0%}", f"{max(known):.0%}"
+    low, high = f"{min(known) * 100:.0f}", f"{max(known) * 100:.0f}"
     if low == high:
-        return low
-    return f"{fmean(known):.0%} ({low.rstrip('%')}-{high.rstrip('%')})"
+        return f"{low}%"
+    return f"{fmean(known):.0%} ({low}-{high})"
