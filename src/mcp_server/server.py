@@ -1,5 +1,5 @@
 from fastmcp import FastMCP
-from fastmcp.exceptions import ToolError
+from fastmcp.exceptions import ResourceError, ToolError
 
 from core.db import AsyncSessionLocal
 from core.exceptions import DatabaseError, NoteNotFoundError, VectorStorageError
@@ -22,9 +22,9 @@ mcp = FastMCP(
         "The user's personal voice notes. "
         "Name the files of the notes your answer is based on."
     ),
-    # The client sees what is wrong with its arguments and the texts of ToolError.
-    # Any other error may contain paths or connection details, so the client only
-    # learns that the call failed.
+    # The client sees what is wrong with its arguments and the texts of ToolError
+    # and ResourceError. Any other error may contain paths or connection details,
+    # so the client only learns that the call failed.
     mask_error_details=True,
 )
 
@@ -97,6 +97,30 @@ async def list_tags() -> str:
     except DatabaseError as e:
         raise ToolError(texts.TAGS_UNAVAILABLE) from e
     return texts.format_tags(tags)
+
+
+@mcp.resource(
+    "note://{filename}",
+    name="note",
+    description="The full text of one note, by its exact filename.",
+    mime_type="text/markdown",
+)
+async def note(filename: str) -> str:
+    """Give an MCP client the text of a note by its address.
+
+    Args:
+        filename: Exact filename of the note, already decoded from the URI.
+
+    Returns:
+        The full markdown of the note.
+
+    Raises:
+        ResourceError: If the note does not exist.
+    """
+    try:
+        return await core.get_note(filename)
+    except NoteNotFoundError as e:
+        raise ResourceError(texts.note_not_found(filename)) from e
 
 
 if __name__ == "__main__":

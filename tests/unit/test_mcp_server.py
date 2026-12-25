@@ -5,13 +5,15 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
+from urllib.parse import quote
 
 import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
-from mcp.types import TextContent
+from mcp.shared.exceptions import MCPError
+from mcp.types import TextContent, TextResourceContents
 
 from core.config import settings
 from core.exceptions import DatabaseError, VectorStorageError
@@ -243,6 +245,47 @@ async def test_list_tags_reports_database_error(
     mock_list_tags.side_effect = DatabaseError("connection refused")
 
     assert await _call(client, "list_tags") == (texts.TAGS_UNAVAILABLE, True)
+
+
+async def test_server_offers_notes_as_a_resource(client: Client[Any]) -> None:
+    """Verifies clients see one address template that covers every note."""
+    [template] = await client.list_resource_templates()
+
+    assert template.uri_template == "note://{filename}"
+    assert template.mime_type == "text/markdown"
+
+
+@pytest.mark.parametrize(
+    "filename", ["Gym plan.md", "Café résumé.md", "50% off.md", "Trip: day 1?.md"]
+)
+async def test_note_resource_returns_the_text(
+    client: Client[Any], filename: str
+) -> None:
+    """Verifies filenames survive the encoding a URI needs."""
+    note = "---\ntype: Analysed\n---\n\nTrain with a coach."
+    (Path(settings.OBSIDIAN_DIR) / "Processed" / filename).write_text(note)
+
+    [content] = await client.read_resource(f"note://{quote(filename, safe='')}")
+
+    assert isinstance(content, TextResourceContents)
+    assert content.text == note
+
+
+async def test_note_resource_reports_missing_note(client: Client[Any]) -> None:
+    """Verifies the client learns which note is missing."""
+    with pytest.raises(MCPError, match="Note 'Nope.md' not found"):
+        await client.read_resource("note://Nope.md")
+
+
+@pytest.mark.parametrize("path", ["../RAW/raw.md", "..%2FRAW%2Fraw.md"])
+async def test_note_resource_cannot_leave_the_folder(
+    client: Client[Any], path: str
+) -> None:
+    """Verifies an address cannot point outside 'Processed', encoded or not."""
+    (Path(settings.OBSIDIAN_DIR) / "RAW" / "raw.md").write_text("The coach is Anna.")
+
+    with pytest.raises(MCPError, match="not found"):
+        await client.read_resource(f"note://{path}")
 
 
 def test_start_prints_nothing_to_stdout() -> None:
