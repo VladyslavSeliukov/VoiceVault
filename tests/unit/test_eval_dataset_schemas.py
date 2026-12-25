@@ -3,7 +3,7 @@ from typing import Any, get_args
 import pytest
 from pydantic import ValidationError
 
-from eval.schemas import EvalCase, EvalDataset, ExpectedTool, FaithfulnessVerdict
+from eval.dataset.schemas import EvalCase, EvalDataset, ExpectedTool
 from modules.agent.runtime import AGENT_TOOLS
 from tests.helpers import eval_case
 
@@ -72,31 +72,3 @@ def test_case_rejects_mistakes(changes: dict[str, Any], message: str) -> None:
     """Verifies each kind of dataset mistake is reported, not ignored."""
     with pytest.raises(ValidationError, match=message):
         EvalCase.model_validate(eval_case(**changes))
-
-
-@pytest.mark.parametrize(
-    ("score", "claims"),
-    [(1, []), (0.5, ["Ron did it"]), (0, ["Ron did it"])],
-)
-def test_faithfulness_verdict(score: float, claims: list[str]) -> None:
-    """Verifies a score that agrees with the listed claims is accepted."""
-    verdict = FaithfulnessVerdict(score=score, unsupported_claims=claims)
-
-    assert verdict.score == score
-
-
-@pytest.mark.parametrize(
-    ("score", "claims", "message"),
-    [
-        (1, ["Ron did it"], "does not match"),
-        (0.5, [], "does not match"),
-        (1.5, [], "less than or equal to 1"),
-        (-0.5, ["Ron did it"], "greater than or equal to 0"),
-    ],
-)
-def test_impossible_faithfulness_verdict(
-    score: float, claims: list[str], message: str
-) -> None:
-    """Verifies a verdict that contradicts itself is rejected."""
-    with pytest.raises(ValidationError, match=message):
-        FaithfulnessVerdict(score=score, unsupported_claims=claims)

@@ -8,16 +8,10 @@ from langchain_core.messages import HumanMessage, ToolMessage
 from core.config import settings
 from core.exceptions import AgentModelUnavailableError, VoiceVaultError
 from core.logger import logger
-from eval.environment import RUNS
-from eval.progress import save_progress
-from eval.schemas import (
-    AnswersReport,
-    EvalCase,
-    EvalDataset,
-    Reply,
-    System,
-    SystemAnswer,
-)
+from eval.answers.progress import save_progress
+from eval.answers.schemas import AnswersReport, Reply, System, SystemAnswer
+from eval.dataset.schemas import EvalCase, EvalDataset
+from eval.harness.environment import RUNS
 from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import yaml
 
-from eval.schemas import EvalDataset
+from eval.dataset.schemas import EvalDataset
 
 
 def load_dataset(dataset_path: Path, vault_path: Path) -> EvalDataset:

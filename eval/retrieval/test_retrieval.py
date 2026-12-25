@@ -1,9 +1,10 @@
 import pytest
 
-from eval.dataset import load_dataset
-from eval.environment import DATASET, RESULTS, VAULT
-from eval.report import build_report, format_table, save_report
-from eval.retrieval import SEARCH_LIMIT, measure, run_retrieval, run_with_filters
+from eval.dataset.loader import load_dataset
+from eval.harness.environment import DATASET, RESULTS, VAULT
+from eval.harness.report import save_report
+from eval.retrieval.report import build_report, format_table
+from eval.retrieval.search import SEARCH_LIMIT, measure, run_retrieval, run_with_filters
 
 pytestmark = pytest.mark.eval
 

@@ -2,8 +2,8 @@ import pytest
 from qdrant_client.models import VectorParams
 
 from core.config import settings
-from eval.dataset import load_dataset
-from eval.environment import DATASET, EVAL_COLLECTION, NOTES_COUNT, VAULT
+from eval.dataset.loader import load_dataset
+from eval.harness.environment import DATASET, EVAL_COLLECTION, NOTES_COUNT, VAULT
 from modules.ai.tools.core import search_notes
 from modules.vector.qdrant import qdrant_client
 

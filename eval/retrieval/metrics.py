@@ -1,7 +1,7 @@
 from collections.abc import Collection, Sequence
 from statistics import fmean
 
-from eval.schemas import RetrievalMetrics, RetrievalResult
+from eval.retrieval.schemas import RetrievalMetrics, RetrievalResult
 
 
 def _check_expected(expected: Collection[str]) -> None:

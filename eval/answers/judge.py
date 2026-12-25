@@ -7,8 +7,8 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.runnables import Runnable, RunnableLambda
 from pydantic import ValidationError
 
-from eval.prompts import CORRECTNESS_PROMPT, FAITHFULNESS_PROMPT
-from eval.schemas import CorrectnessVerdict, FaithfulnessVerdict
+from eval.answers.prompts import CORRECTNESS_PROMPT, FAITHFULNESS_PROMPT
+from eval.answers.schemas import CorrectnessVerdict, FaithfulnessVerdict
 
 JUDGE_ATTEMPTS = 3
 

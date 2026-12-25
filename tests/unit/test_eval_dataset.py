@@ -3,9 +3,9 @@ from collections import Counter
 
 import pytest
 
-from eval.dataset import load_dataset
-from eval.environment import DATASET, VAULT
-from eval.schemas import EvalCase
+from eval.dataset.loader import load_dataset
+from eval.dataset.schemas import EvalCase
+from eval.harness.environment import DATASET, VAULT
 from modules.obsidian.frontmatter import parse_note
 from modules.obsidian.schemas import ParsedNote
 from tests.helpers import raw_filename

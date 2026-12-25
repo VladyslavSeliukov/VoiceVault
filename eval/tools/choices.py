@@ -7,9 +7,10 @@ from langchain_core.messages import HumanMessage, ToolCall
 from pydantic import ValidationError
 
 from core.logger import logger
-from eval.environment import RUNS
-from eval.report import share_of_runs
-from eval.schemas import EvalCase, EvalDataset, ToolChoice, ToolMetrics
+from eval.dataset.schemas import EvalCase, EvalDataset
+from eval.harness.environment import RUNS
+from eval.harness.report import share_of_runs
+from eval.tools.schemas import ToolChoice, ToolMetrics
 from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question

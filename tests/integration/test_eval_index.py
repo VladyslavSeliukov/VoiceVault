@@ -8,8 +8,8 @@ from sqlalchemy import delete, select
 
 from core.config import settings
 from core.db import AsyncSessionLocal
-from eval import index
-from eval.environment import EVAL_COLLECTION, NOTES_COUNT
+from eval.harness import index
+from eval.harness.environment import EVAL_COLLECTION, NOTES_COUNT
 from models.note_index import NoteIndex
 from models.tag import Tag
 from modules.vector.qdrant import qdrant_client

@@ -4,11 +4,11 @@ import pytest
 from langchain_core.callbacks import get_usage_metadata_callback
 
 from core.config import ChatProvider, settings
-from eval.dataset import load_dataset
-from eval.environment import DATASET, EVAL_DIR, RESULTS, VAULT
-from eval.report import current_commit, save_report, total_usage
-from eval.schemas import ToolChoice, ToolsReport
-from eval.tools import choose_tools, format_tools, measure_tools
+from eval.dataset.loader import load_dataset
+from eval.harness.environment import DATASET, EVAL_DIR, RESULTS, VAULT
+from eval.harness.report import current_commit, save_report, total_usage
+from eval.tools.choices import choose_tools, format_tools, measure_tools
+from eval.tools.schemas import ToolChoice, ToolsReport
 from modules.agent.runtime import AGENT_TOOLS
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.providers import get_chat_model

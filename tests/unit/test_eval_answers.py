@@ -14,9 +14,10 @@ from core.exceptions import (
     AgentModelUnavailableError,
     LLMProcessingError,
 )
-from eval.answers import ask_agent, ask_rag, collect_answers
-from eval.progress import resume
-from eval.schemas import AnswersReport, EvalDataset, Reply
+from eval.answers.collect import ask_agent, ask_rag, collect_answers
+from eval.answers.progress import resume
+from eval.answers.schemas import AnswersReport, Reply
+from eval.dataset.schemas import EvalDataset
 from modules.rag.schemas import RagContext
 from modules.telegram.templates import UI
 from tests.helpers import eval_case
@@ -57,7 +58,7 @@ def find(mocker: MockerFixture) -> AsyncMock:
         Mock that finds one note.
     """
     context = RagContext(found=["Brakes.md"], sources=["Brakes.md"], text="$4,200")
-    return mocker.patch("eval.answers.find_context", return_value=context)
+    return mocker.patch("eval.answers.collect.find_context", return_value=context)
 
 
 @pytest.fixture
@@ -68,7 +69,7 @@ def generate(mocker: MockerFixture) -> AsyncMock:
         Mock that always gives the same answer.
     """
     return mocker.patch(
-        "eval.answers.generate_rag_response", return_value="It's $4,200"
+        "eval.answers.collect.generate_rag_response", return_value="It's $4,200"
     )
 
 

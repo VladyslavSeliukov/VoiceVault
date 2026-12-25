@@ -1,14 +1,8 @@
 from collections.abc import Sequence
 
-from eval.metrics import summarize
-from eval.schemas import (
-    EvalCase,
-    EvalDataset,
-    ExpectedFilters,
-    FoundNote,
-    RetrievalMetrics,
-    RetrievalResult,
-)
+from eval.dataset.schemas import EvalCase, EvalDataset, ExpectedFilters
+from eval.retrieval.metrics import summarize
+from eval.retrieval.schemas import FoundNote, RetrievalMetrics, RetrievalResult
 from modules.ai.tools.core import search_notes
 
 SEARCH_LIMIT = 5

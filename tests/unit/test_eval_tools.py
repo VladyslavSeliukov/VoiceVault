@@ -9,8 +9,14 @@ from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool, tool
 from pytest_mock import MockerFixture
 
-from eval.schemas import EvalDataset, ToolChoice, ToolMetrics
-from eval.tools import choose_tools, first_tool_call, format_tools, measure_tools
+from eval.dataset.schemas import EvalDataset
+from eval.tools.choices import (
+    choose_tools,
+    first_tool_call,
+    format_tools,
+    measure_tools,
+)
+from eval.tools.schemas import ToolChoice, ToolMetrics
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
 from tests.helpers import eval_case
 
@@ -53,7 +59,7 @@ def _graph(*replies: AIMessage) -> AgentGraph:
 @pytest.fixture
 def _single_run(mocker: MockerFixture) -> None:
     """Ask every question once: the fake model has one reply."""
-    mocker.patch("eval.tools.RUNS", 1)
+    mocker.patch("eval.tools.choices.RUNS", 1)
 
 
 def _dataset(**changes: Any) -> EvalDataset:

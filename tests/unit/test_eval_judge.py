@@ -9,9 +9,10 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable
+from pydantic import ValidationError
 
-from eval.judge import JUDGE_ATTEMPTS, judge_correctness, judge_faithfulness
-from eval.schemas import CorrectnessVerdict, FaithfulnessVerdict
+from eval.answers.judge import JUDGE_ATTEMPTS, judge_correctness, judge_faithfulness
+from eval.answers.schemas import CorrectnessVerdict, FaithfulnessVerdict
 
 
 class ScriptedJudge(BaseChatModel):
@@ -175,3 +176,31 @@ async def test_no_facts() -> None:
 
     with pytest.raises(ValueError, match="no facts"):
         await judge_correctness(judge, question="q", answer="a", facts=[])
+
+
+@pytest.mark.parametrize(
+    ("score", "claims"),
+    [(1, []), (0.5, ["Ron did it"]), (0, ["Ron did it"])],
+)
+def test_consistent_faithfulness_verdict(score: float, claims: list[str]) -> None:
+    """Verifies a score that agrees with the listed claims is accepted."""
+    verdict = FaithfulnessVerdict(score=score, unsupported_claims=claims)
+
+    assert verdict.score == score
+
+
+@pytest.mark.parametrize(
+    ("score", "claims", "message"),
+    [
+        (1, ["Ron did it"], "does not match"),
+        (0.5, [], "does not match"),
+        (1.5, [], "less than or equal to 1"),
+        (-0.5, ["Ron did it"], "greater than or equal to 0"),
+    ],
+)
+def test_impossible_faithfulness_verdict(
+    score: float, claims: list[str], message: str
+) -> None:
+    """Verifies a verdict that contradicts itself is rejected."""
+    with pytest.raises(ValidationError, match=message):
+        FaithfulnessVerdict(score=score, unsupported_claims=claims)

@@ -6,18 +6,16 @@ from typing import get_args
 from langchain_core.language_models import BaseChatModel
 
 from core.logger import logger
-from eval.judge import judge_correctness, judge_faithfulness
-from eval.report import share_of_runs
-from eval.schemas import (
+from eval.answers.judge import judge_correctness, judge_faithfulness
+from eval.answers.schemas import (
     AnswerMetrics,
     AnswerScore,
-    CaseKind,
     CorrectnessVerdict,
-    EvalCase,
-    EvalDataset,
     System,
     SystemAnswer,
 )
+from eval.dataset.schemas import CaseKind, EvalCase, EvalDataset
+from eval.harness.report import share_of_runs
 
 # What a correct answer states when the notes do not hold the answer. Judged
 # like any other fact, so these questions need no metric of their own.

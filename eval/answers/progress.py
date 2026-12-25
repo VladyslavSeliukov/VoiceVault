@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from core.logger import logger
-from eval.schemas import AnswersReport
+from eval.answers.schemas import AnswersReport
 
 
 def resume(path: Path, fresh: AnswersReport) -> AnswersReport:

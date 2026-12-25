@@ -5,13 +5,14 @@ import pytest
 from langchain_core.callbacks import get_usage_metadata_callback
 
 from core.config import settings
-from eval.answers import collect_answers
-from eval.dataset import load_dataset
-from eval.environment import DATASET, EVAL_DIR, PROGRESS, RESULTS, VAULT
-from eval.progress import resume
-from eval.report import current_commit, save_report, total_usage
-from eval.schemas import AnswersReport, EvalDataset, ScoresReport
-from eval.scores import format_scores, judge_answers, measure_answers
+from eval.answers.collect import collect_answers
+from eval.answers.progress import resume
+from eval.answers.schemas import AnswersReport, ScoresReport
+from eval.answers.scores import format_scores, judge_answers, measure_answers
+from eval.dataset.loader import load_dataset
+from eval.dataset.schemas import EvalDataset
+from eval.harness.environment import DATASET, EVAL_DIR, PROGRESS, RESULTS, VAULT
+from eval.harness.report import current_commit, save_report, total_usage
 from modules.agent.runtime import AGENT_TOOLS
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.providers import get_chat_model

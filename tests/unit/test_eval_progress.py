@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from eval.progress import resume, save_progress
-from eval.schemas import AnswersReport, SystemAnswer
+from eval.answers.progress import resume, save_progress
+from eval.answers.schemas import AnswersReport, SystemAnswer
 
 
 def _report(**changes: str) -> AnswersReport:

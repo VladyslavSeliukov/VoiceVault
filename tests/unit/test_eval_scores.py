@@ -3,21 +3,21 @@ from collections.abc import Sequence
 import pytest
 from pytest_mock import MockerFixture
 
-from eval.schemas import (
+from eval.answers.schemas import (
     AnswerMetrics,
     AnswerScore,
     CorrectnessVerdict,
-    EvalDataset,
     FaithfulnessVerdict,
     System,
     SystemAnswer,
 )
-from eval.scores import (
+from eval.answers.scores import (
     NO_ANSWER_FACT,
     format_scores,
     judge_answers,
     measure_answers,
 )
+from eval.dataset.schemas import EvalDataset
 from tests.helpers import eval_case
 
 
@@ -75,14 +75,14 @@ async def test_judge_gets_what_each_question_needs(
     """Without an answer in the notes, admitting that is the expected fact."""
     supported = FaithfulnessVerdict(score=1, unsupported_claims=[])
     faithfulness = mocker.patch(
-        "eval.scores.judge_faithfulness", return_value=supported
+        "eval.answers.scores.judge_faithfulness", return_value=supported
     )
 
     def cover_all(*_: object, facts: Sequence[str], **__: object) -> CorrectnessVerdict:
         """Return a verdict that finds every fact."""
         return CorrectnessVerdict(covered_facts=list(facts), missing_facts=[])
 
-    mocker.patch("eval.scores.judge_correctness", side_effect=cover_all)
+    mocker.patch("eval.answers.scores.judge_correctness", side_effect=cover_all)
     answers = [_answer("services", "$980 and $1,340"), _answer("dog", "No notes")]
 
     services, dog = await judge_answers(mocker.Mock(), dataset, answers)
@@ -101,7 +101,7 @@ async def test_failure_covers_nothing(
     dataset: EvalDataset, mocker: MockerFixture
 ) -> None:
     """A failed answer lowers the coverage without asking the judge."""
-    judge = mocker.patch("eval.scores.judge_faithfulness")
+    judge = mocker.patch("eval.answers.scores.judge_faithfulness")
 
     [score] = await judge_answers(mocker.Mock(), dataset, [_answer("services", None)])
 

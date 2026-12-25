@@ -1,4 +1,4 @@
-from eval.environment import NOTES_COUNT, VAULT
+from eval.harness.environment import NOTES_COUNT, VAULT
 from modules.obsidian.frontmatter import parse_note
 from tests.helpers import raw_filename
 

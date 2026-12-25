@@ -1,4 +1,4 @@
-# Questions about the fictional vault in eval/vault.
+# Questions about the fictional vault in eval/dataset/vault.
 # reference_facts are copied word for word from the expected notes, or from the tag
 # list for list_tags cases, so a test can check them. Always put facts in quotes:
 # YAML reads a bare 1:50 as the number 110.

@@ -3,8 +3,8 @@ import sys
 
 import pytest_asyncio
 
-from eval.environment import EVAL_DIR
-from eval.index import prepare_eval_data
+from eval.harness.environment import EVAL_DIR
+from eval.harness.index import prepare_eval_data
 
 
 @pytest_asyncio.fixture(scope="session", autouse=True)
