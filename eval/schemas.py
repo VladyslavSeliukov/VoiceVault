@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validat
 
 ExpectedTool = Literal["search_notes", "get_note", "list_tags"]
 System = Literal["rag", "agent"]
+CaseKind = Literal["processed", "raw_only", "unanswerable", "get_note", "list_tags"]
 
 
 class ExpectedFilters(BaseModel):
@@ -59,6 +60,8 @@ class EvalCase(BaseModel):
         reference_facts: Facts a correct answer must contain.
         expected_filters: Filters the first search should use, if the question
             implies any.
+        raw_only: Whether the facts are only in the raw transcript, which
+            neither /rag nor the agent can read.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -69,11 +72,21 @@ class EvalCase(BaseModel):
     expected_tool: ExpectedTool
     reference_facts: list[str]
     expected_filters: ExpectedFilters | None = None
+    raw_only: bool = False
 
     @property
     def is_answerable(self) -> bool:
         """Whether the vault or the tag list contains the answer."""
         return bool(self.reference_facts)
+
+    @property
+    def kind(self) -> CaseKind:
+        """Kind of question: the expected tool, or for searches where the answer is."""
+        if self.expected_tool != "search_notes":
+            return self.expected_tool
+        if not self.is_answerable:
+            return "unanswerable"
+        return "raw_only" if self.raw_only else "processed"
 
     @model_validator(mode="after")
     def _check_expectations(self) -> Self:
@@ -102,6 +115,8 @@ class EvalCase(BaseModel):
             raise ValueError("a get_note case needs exactly one expected note")
         if self.expected_filters and self.expected_tool != "search_notes":
             raise ValueError("only search_notes cases can have expected_filters")
+        if self.raw_only and (self.expected_tool != "search_notes" or not notes):
+            raise ValueError("only a search with expected notes can be raw_only")
         return self
 
 
@@ -207,12 +222,22 @@ class RetrievalVariant(BaseModel):
     unanswerable_empty: int
 
 
-class RetrievalReport(BaseModel):
-    """A saved run: the numbers and the settings they were measured with.
+class Report(BaseModel):
+    """What every saved run has in common.
 
     Attributes:
-        created_at: When the run finished.
+        created_at: When the run was made.
         commit: Code version, ending with '-dirty' if it had uncommitted changes.
+    """
+
+    created_at: datetime
+    commit: str
+
+
+class RetrievalReport(Report):
+    """A saved run of the search and the settings it was measured with.
+
+    Attributes:
         embedding_model: Model that made the vectors.
         limit: How many notes each search returned at most.
         variants: Metrics to compare.
@@ -220,8 +245,6 @@ class RetrievalReport(BaseModel):
         filtered_results: The same for the questions with expected filters.
     """
 
-    created_at: datetime
-    commit: str
     embedding_model: str
     limit: int
     variants: list[RetrievalVariant]
@@ -311,19 +334,89 @@ class SystemAnswer(BaseModel):
     error: str | None
 
 
-class AnswersReport(BaseModel):
+class AnswersReport(Report):
     """Saved answers of both systems and the settings they were given with.
 
     Attributes:
-        created_at: When the answers were collected.
-        commit: Code version, ending with '-dirty' if it had uncommitted changes.
         llm_model: Model that wrote the answers.
         embedding_model: Model that made the vectors.
         answers: Every answer of every run.
     """
 
-    created_at: datetime
-    commit: str
     llm_model: str
     embedding_model: str
     answers: list[SystemAnswer]
+
+
+class AnswerScore(BaseModel):
+    """The judge's opinion of one answer.
+
+    Attributes:
+        run: Number of the run, from 1.
+        system: Which system answered.
+        case_id: Id of the question in the dataset.
+        faithfulness: Whether the notes support the answer, None if the system
+            failed and there is nothing to check.
+        correctness: Which expected facts the answer contains.
+    """
+
+    run: int
+    system: System
+    case_id: str
+    faithfulness: FaithfulnessVerdict | None
+    correctness: CorrectnessVerdict
+
+
+class AnswerMetrics(BaseModel):
+    """Averages of one system over one kind of question in one run.
+
+    Attributes:
+        kind: Kind of question.
+        system: Which system answered.
+        run: Number of the run, from 1.
+        questions: How many questions were averaged.
+        failed: How many of them got an error instead of an answer.
+        faithfulness: Average share of supported claims, failures left out; None
+            if there were only failures.
+        coverage: Average share of expected facts in the answer, 0 for a failure.
+        seconds: Median time to an answer or a failure.
+    """
+
+    kind: CaseKind
+    system: System
+    run: int
+    questions: int
+    failed: int
+    faithfulness: float | None
+    coverage: float
+    seconds: float
+
+
+class TokenUsage(BaseModel):
+    """Tokens a paid model used, as its provider counted them.
+
+    Attributes:
+        model: Name of the model.
+        input_tokens: Tokens in the prompts.
+        output_tokens: Tokens in the replies, thinking included.
+    """
+
+    model: str
+    input_tokens: int
+    output_tokens: int
+
+
+class ScoresReport(Report):
+    """Saved verdicts of the judge.
+
+    Attributes:
+        answers_file: File with the answers that were judged.
+        usage: Which model judged them and how many tokens it used.
+        metrics: Averages to compare.
+        scores: Verdict on every answer.
+    """
+
+    answers_file: str
+    usage: list[TokenUsage]
+    metrics: list[AnswerMetrics]
+    scores: list[AnswerScore]

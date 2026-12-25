@@ -7,7 +7,7 @@ from core.config import settings
 from eval.environment import EVAL_DIR
 from eval.retrieval import SEARCH_LIMIT, apply_threshold, measure
 from eval.schemas import (
-    AnswersReport,
+    Report,
     RetrievalReport,
     RetrievalResult,
     RetrievalVariant,
@@ -139,9 +139,7 @@ def format_table(variants: Sequence[RetrievalVariant]) -> str:
     return "\n".join(lines)
 
 
-def save_report(
-    report: RetrievalReport | AnswersReport, folder: Path, name: str
-) -> Path:
+def save_report(report: Report, folder: Path, name: str) -> Path:
     """Write a report as JSON, replacing an earlier one of the same day.
 
     Args:

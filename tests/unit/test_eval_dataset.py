@@ -67,25 +67,9 @@ def _is_raw_only(case: EvalCase) -> bool:
     )
 
 
-def _kind(case: EvalCase) -> str:
-    """Name the kind of question, the way the dataset groups them.
-
-    Args:
-        case: Case to classify.
-
-    Returns:
-        The expected tool, or for searches where the answer is.
-    """
-    if case.expected_tool != "search_notes":
-        return case.expected_tool
-    if not case.is_answerable:
-        return "unanswerable"
-    return "raw_only" if _is_raw_only(case) else "processed"
-
-
 def test_dataset_has_every_kind_of_question() -> None:
     """Verifies the planned mix, which the reported numbers depend on."""
-    kinds = Counter(_kind(case) for case in CASES)
+    kinds = Counter(case.kind for case in CASES)
 
     assert kinds == {
         "processed": 20,
@@ -94,6 +78,12 @@ def test_dataset_has_every_kind_of_question() -> None:
         "get_note": 3,
         "list_tags": 3,
     }
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda case: case.id)
+def test_raw_only_is_true_to_the_notes(case: EvalCase) -> None:
+    """Verifies the flag matches where the facts really are."""
+    assert case.raw_only is _is_raw_only(case)
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.id)

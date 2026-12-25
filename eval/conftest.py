@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from testcontainers.community.postgres import PostgresContainer
 
@@ -16,6 +18,19 @@ def _runs_alone(config: pytest.Config) -> bool:
     start = config.invocation_params.dir
     paths = [(start / arg.split("::")[0]).resolve() for arg in config.args]
     return all(path.is_relative_to(EVAL_DIR) for path in paths)
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Add an option to judge saved answers instead of collecting new ones.
+
+    Args:
+        parser: Parser of the pytest command line.
+    """
+    parser.addoption(
+        "--answers",
+        type=Path,
+        help="judge the answers saved in this file instead of collecting new ones",
+    )
 
 
 def pytest_configure(config: pytest.Config) -> None:

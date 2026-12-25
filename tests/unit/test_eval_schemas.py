@@ -20,23 +20,32 @@ def test_dataset_rejects_repeated_ids() -> None:
 
 
 @pytest.mark.parametrize(
-    ("changes", "answerable"),
+    ("changes", "kind"),
     [
-        ({}, True),
-        ({"expected_notes": [], "reference_facts": []}, False),
-        ({"expected_tool": "get_note"}, True),
-        ({"expected_tool": "list_tags", "expected_notes": []}, True),
+        ({}, "processed"),
+        ({"raw_only": True}, "raw_only"),
+        ({"expected_notes": [], "reference_facts": []}, "unanswerable"),
+        ({"expected_tool": "get_note"}, "get_note"),
+        ({"expected_tool": "list_tags", "expected_notes": []}, "list_tags"),
     ],
 )
-def test_case_kinds(changes: dict[str, Any], answerable: bool) -> None:
+def test_case_kinds(changes: dict[str, Any], kind: str) -> None:
     """Verifies every kind of question is accepted and classified."""
-    assert EvalCase.model_validate(eval_case(**changes)).is_answerable is answerable
+    case = EvalCase.model_validate(eval_case(**changes))
+
+    assert case.kind == kind
+    assert case.is_answerable is (kind != "unanswerable")
 
 
 @pytest.mark.parametrize(
     ("changes", "message"),
     [
         ({"expected_tool": "delete_note"}, "expected_tool"),
+        ({"raw_only": True, "expected_tool": "get_note"}, "raw_only"),
+        (
+            {"raw_only": True, "expected_notes": [], "reference_facts": []},
+            "raw_only",
+        ),
         ({"id": "Brakes cost"}, "id"),
         ({"question": ""}, "question"),
         ({"expected_note": ["Brakes.md"]}, "expected_note"),
