@@ -112,6 +112,10 @@ class Settings(BaseSettings):
         QDRANT_SCORE_THRESHOLD: The minimum cosine similarity score (0.0 to 1.0)
             required for a retrieved vector to be considered a relevant match,
             filtering out unrelated context.
+        RAG_SMALL_TO_BIG: Whether /rag gives the model the raw transcripts of the
+            found notes besides the notes themselves.
+        RAG_RESERVED_TOKENS: The part of LLM_NUM_CTX that transcripts must leave free
+            for the system prompt, the question and the answer.
         NOTE_SNIPPET_MAX_CHARS: How much of a note's text is stored next to its
             vector and shown in the agent's search results. Notes indexed before
             a change keep their old snippet until they are indexed again.
@@ -194,6 +198,8 @@ class Settings(BaseSettings):
     QDRANT_VECTOR_SIZE: int = 1024
     QDRANT_SEARCH_LIMIT: int = 3
     QDRANT_SCORE_THRESHOLD: float = 0.3
+    RAG_SMALL_TO_BIG: bool = False
+    RAG_RESERVED_TOKENS: int = Field(default=1024, ge=0)
     NOTE_SNIPPET_MAX_CHARS: int = Field(default=200, ge=1)
     VECTOR_SYNC_CRON: str = "* * * * *"
 
