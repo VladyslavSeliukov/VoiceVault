@@ -93,7 +93,7 @@ def test_format_table(report: RetrievalReport) -> None:
 
 def test_save_report(report: RetrievalReport, tmp_path: Path) -> None:
     """Verifies the file is named by date and can be read back."""
-    path = save_report(report, tmp_path / "results")
+    path = save_report(report, tmp_path / "results", "retrieval")
 
     text = path.read_text(encoding="utf-8")
     assert path.name == f"{report.created_at:%Y-%m-%d}_retrieval.json"

@@ -5,6 +5,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
 ExpectedTool = Literal["search_notes", "get_note", "list_tags"]
+System = Literal["rag", "agent"]
 
 
 class ExpectedFilters(BaseModel):
@@ -274,3 +275,55 @@ class CorrectnessVerdict(BaseModel):
     missing_facts: list[str] = Field(
         description="Facts the answer does not state or gets wrong."
     )
+
+
+class Reply(BaseModel):
+    """What a system replied to one question.
+
+    Attributes:
+        text: The answer, before it is formatted for Telegram.
+        notes: Everything the model could see when it wrote the answer.
+    """
+
+    text: str
+    notes: str
+
+
+class SystemAnswer(BaseModel):
+    """A reply together with how it was obtained.
+
+    Attributes:
+        run: Number of the run, from 1.
+        system: Which system answered.
+        case_id: Id of the question in the dataset.
+        seconds: How long the user would have waited.
+        text: The answer, None if the system failed.
+        notes: Everything the model could see when it wrote the answer.
+        error: Why there is no answer, None if there is one.
+    """
+
+    run: int
+    system: System
+    case_id: str
+    seconds: float
+    text: str | None
+    notes: str
+    error: str | None
+
+
+class AnswersReport(BaseModel):
+    """Saved answers of both systems and the settings they were given with.
+
+    Attributes:
+        created_at: When the answers were collected.
+        commit: Code version, ending with '-dirty' if it had uncommitted changes.
+        llm_model: Model that wrote the answers.
+        embedding_model: Model that made the vectors.
+        answers: Every answer of every run.
+    """
+
+    created_at: datetime
+    commit: str
+    llm_model: str
+    embedding_model: str
+    answers: list[SystemAnswer]

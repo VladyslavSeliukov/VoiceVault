@@ -6,7 +6,12 @@ from pathlib import Path
 from core.config import settings
 from eval.environment import EVAL_DIR
 from eval.retrieval import SEARCH_LIMIT, apply_threshold, measure
-from eval.schemas import RetrievalReport, RetrievalResult, RetrievalVariant
+from eval.schemas import (
+    AnswersReport,
+    RetrievalReport,
+    RetrievalResult,
+    RetrievalVariant,
+)
 
 THRESHOLDS = (0.3, 0.5, 0.7)
 
@@ -134,17 +139,20 @@ def format_table(variants: Sequence[RetrievalVariant]) -> str:
     return "\n".join(lines)
 
 
-def save_report(report: RetrievalReport, folder: Path) -> Path:
-    """Write the report as JSON, replacing an earlier one of the same day.
+def save_report(
+    report: RetrievalReport | AnswersReport, folder: Path, name: str
+) -> Path:
+    """Write a report as JSON, replacing an earlier one of the same day.
 
     Args:
         report: Report to save.
         folder: Folder for results, created if missing.
+        name: What was measured, goes into the file name.
 
     Returns:
         Path of the written file.
     """
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{report.created_at:%Y-%m-%d}_retrieval.json"
+    path = folder / f"{report.created_at:%Y-%m-%d}_{name}.json"
     path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return path
