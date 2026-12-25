@@ -39,9 +39,9 @@ async def search_notes(
 ) -> list[NoteHit]:
     """Find notes semantically close to a text query, optionally filtered.
 
-    Framework-agnostic tool logic: shared by the LangChain wrapper and,
-    later, the MCP server. Whole days are converted to a half-open UTC
-    range, so `date_to` is inclusive for the caller.
+    Framework-agnostic tool logic: shared by the LangChain wrapper and the MCP
+    server. Whole days are converted to a half-open UTC range, so `date_to` is
+    inclusive for the caller.
 
     Args:
         query: Free-text description of what to look for.

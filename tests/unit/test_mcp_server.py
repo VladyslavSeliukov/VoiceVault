@@ -1,0 +1,272 @@
+import os
+import sys
+from collections.abc import AsyncGenerator
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
+from langchain_core.tools import BaseTool
+from langchain_core.utils.function_calling import convert_to_openai_tool
+from mcp.types import TextContent
+
+from core.config import settings
+from core.exceptions import DatabaseError, VectorStorageError
+from mcp_server.server import mcp
+from modules.ai.tools import texts
+from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
+from modules.vector.schemas import NoteHit
+from tests.helpers import run_with_env
+
+AGENT_TOOLS: list[BaseTool] = [search_notes_tool, get_note_tool, list_tags_tool]
+
+
+@pytest.fixture
+async def client() -> AsyncGenerator[Client[Any], None]:
+    """Connect to the server inside this process, without a transport.
+
+    Yields:
+        A client that has finished the MCP handshake.
+    """
+    async with Client(mcp) as connected:
+        yield connected
+
+
+@pytest.fixture
+def mock_search(mocker: Any) -> AsyncMock:
+    """Replace the note search.
+
+    Returns:
+        Mock that finds nothing until a test gives it hits.
+    """
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.search_notes", new_callable=AsyncMock, return_value=[]
+    )
+    return mock
+
+
+@pytest.fixture
+def mock_list_tags(mocker: Any) -> AsyncMock:
+    """Replace the read of the tag taxonomy.
+
+    Returns:
+        Mock that takes a session and returns two tags.
+    """
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.list_tags",
+        new_callable=AsyncMock,
+        return_value=["health", "work"],
+    )
+    return mock
+
+
+@pytest.fixture
+def mock_session_factory(mocker: Any) -> MagicMock:
+    """Replace the database sessions the server opens.
+
+    Returns:
+        The patched session factory.
+    """
+    factory: MagicMock = mocker.patch("mcp_server.server.AsyncSessionLocal")
+    return factory
+
+
+async def _call(client: Client[Any], tool: str, **args: Any) -> tuple[str, bool]:
+    """Call a tool the way an MCP client does.
+
+    Args:
+        client: Connected client.
+        tool: Name of the tool.
+        **args: Arguments of the call.
+
+    Returns:
+        The text of the reply and whether the server marked it as an error.
+    """
+    result = await client.call_tool(tool, args, raise_on_error=False)
+    [content] = result.content
+    assert isinstance(content, TextContent)
+    assert result.structured_content is None, "the text is sent twice"
+    return content.text, result.is_error
+
+
+async def test_server_offers_the_same_tools_as_the_agent(client: Client[Any]) -> None:
+    """Verifies names, descriptions and arguments match the LangChain tools.
+
+    create_note is not offered: notes are made only from voice messages.
+    """
+    offered = {
+        tool.name: (
+            tool.description,
+            tool.input_schema["properties"],
+            tool.input_schema.get("required", []),
+        )
+        for tool in await client.list_tools()
+    }
+
+    expected = {}
+    for agent_tool in AGENT_TOOLS:
+        function = convert_to_openai_tool(agent_tool)["function"]
+        schema = function["parameters"]
+        expected[agent_tool.name] = (
+            function["description"],
+            schema["properties"],
+            schema.get("required", []),
+        )
+    assert offered == expected
+
+
+async def test_tools_are_marked_as_read_only(client: Client[Any]) -> None:
+    """Verifies clients are told that no tool changes anything."""
+    for tool in await client.list_tools():
+        assert tool.annotations is not None
+        assert tool.annotations.read_only_hint is True
+
+
+async def test_search_notes_passes_arguments_and_formats_hits(
+    client: Client[Any], mock_search: AsyncMock
+) -> None:
+    """Verifies every filter reaches the search and hits come back as text."""
+    mock_search.return_value = [
+        NoteHit(
+            filepath="Gym plan.md",
+            score=0.81,
+            tags=["health"],
+            created_at=datetime(2026, 11, 3, tzinfo=UTC),
+            snippet="Go three times a week.",
+        )
+    ]
+
+    text, is_error = await _call(
+        client,
+        "search_notes",
+        query="gym",
+        tags=["health"],
+        date_from="2026-11-01",
+        date_to="2026-11-30",
+        limit=3,
+    )
+
+    assert not is_error
+    assert text == (
+        "- Gym plan.md | created: 2026-11-03 | tags: health | score: 0.81\n"
+        "  Go three times a week."
+    )
+    mock_search.assert_awaited_once_with(
+        "gym", ["health"], date(2026, 11, 1), date(2026, 11, 30), 3
+    )
+
+
+async def test_search_notes_reports_unavailable_storage(
+    client: Client[Any], mock_search: AsyncMock
+) -> None:
+    """Verifies the client is told not to retry, without connection details."""
+    mock_search.side_effect = VectorStorageError("qdrant:6333 refused")
+
+    assert await _call(client, "search_notes", query="gym") == (
+        texts.SEARCH_UNAVAILABLE,
+        True,
+    )
+
+
+async def test_search_notes_rejects_invalid_arguments(
+    client: Client[Any], mock_search: AsyncMock
+) -> None:
+    """Verifies the client is told which argument is wrong, so it can fix it."""
+    text, is_error = await _call(client, "search_notes", query="gym", limit=99)
+
+    assert is_error
+    assert "limit" in text
+    assert "less than or equal to 20" in text
+    mock_search.assert_not_awaited()
+
+
+async def test_unexpected_error_does_not_leak_its_text(
+    client: Client[Any], mock_search: AsyncMock
+) -> None:
+    """Verifies the text of an error we did not expect stays on the server."""
+    mock_search.side_effect = RuntimeError("password=hunter2")
+
+    text, is_error = await _call(client, "search_notes", query="gym")
+
+    assert is_error
+    assert "hunter2" not in text
+
+
+async def test_get_note_reads_the_note_and_its_transcript(client: Client[Any]) -> None:
+    """Verifies the note comes from the vault, with its transcript only if asked."""
+    vault = Path(settings.OBSIDIAN_DIR)
+    note = "---\nsource: '[[raw.md]]'\n---\n\nTrain with a coach."
+    (vault / "Processed" / "Gym plan.md").write_text(note)
+    (vault / "RAW" / "raw.md").write_text("The coach is Anna.")
+
+    short, _ = await _call(client, "get_note", filename="Gym plan.md")
+    full, _ = await _call(client, "get_note", filename="Gym plan.md", include_raw=True)
+
+    assert short == note
+    assert full.startswith(note)
+    assert "The coach is Anna." in full
+
+
+@pytest.mark.parametrize("filename", ["Nope.md", "../RAW/raw.md"])
+async def test_get_note_reports_missing_note(
+    client: Client[Any], filename: str
+) -> None:
+    """Verifies a path outside 'Processed' looks the same as a missing note."""
+    (Path(settings.OBSIDIAN_DIR) / "RAW" / "raw.md").write_text("The coach is Anna.")
+
+    assert await _call(client, "get_note", filename=filename) == (
+        texts.note_not_found(filename),
+        True,
+    )
+
+
+async def test_list_tags_reads_in_its_own_session(
+    client: Client[Any], mock_list_tags: AsyncMock, mock_session_factory: MagicMock
+) -> None:
+    """Verifies the call gets its own session and closes it."""
+    session_context = mock_session_factory.return_value
+
+    assert await _call(client, "list_tags") == ("health, work", False)
+
+    mock_list_tags.assert_awaited_once_with(session_context.__aenter__.return_value)
+    session_context.__aexit__.assert_awaited_once()
+
+
+@pytest.mark.usefixtures("mock_session_factory")
+async def test_list_tags_reports_database_error(
+    client: Client[Any], mock_list_tags: AsyncMock
+) -> None:
+    """Verifies a stopped database is reported as text the model can act on."""
+    mock_list_tags.side_effect = DatabaseError("connection refused")
+
+    assert await _call(client, "list_tags") == (texts.TAGS_UNAVAILABLE, True)
+
+
+def test_start_prints_nothing_to_stdout() -> None:
+    """Verifies nothing gets into the protocol channel before the server starts."""
+    assert run_with_env("import mcp_server.server").stdout == ""
+
+
+async def test_server_answers_over_stdio(tmp_path: Path) -> None:
+    """Verifies the server answers when a client starts it as a process.
+
+    This is how Claude Desktop runs it. The other tests talk to the server in
+    memory, so they would not notice a module that breaks the start.
+    """
+    log_file = tmp_path / "server.log"
+    transport = StdioTransport(
+        command=sys.executable,
+        args=["-m", "mcp_server.server"],
+        env={**os.environ, "PYTHONPATH": "src", "OBSIDIAN_DIR": str(tmp_path)},
+        log_file=log_file,
+    )
+
+    async with Client(transport, timeout=30) as client:
+        assert len(await client.list_tools()) == len(AGENT_TOOLS)
+        text, is_error = await _call(client, "get_note", filename="Nope.md")
+
+    assert (text, is_error) == (texts.note_not_found("Nope.md"), True)
+    assert "File not found" in log_file.read_text()

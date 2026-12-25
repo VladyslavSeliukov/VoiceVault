@@ -20,6 +20,10 @@ GET_NOTE = (
 )
 LIST_TAGS = "List every tag a note can be labelled with."
 
+SEARCH_UNAVAILABLE = (
+    "Search is unavailable due to an embedding model or vector database error. "
+    "Do not retry; tell the user to try again later."
+)
 TAGS_UNAVAILABLE = (
     "Tags are unavailable due to a database error. "
     "Do not retry; tell the user to try again later."
