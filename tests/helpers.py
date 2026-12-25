@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from typing import Any
 
 from prometheus_client import REGISTRY
@@ -36,3 +39,25 @@ def eval_case(**changes: Any) -> dict[str, Any]:
         "reference_facts": ["$4,200"],
         **changes,
     }
+
+
+def run_with_env(code: str, **env: str) -> subprocess.CompletedProcess[str]:
+    """Run Python code in a fresh process with extra environment variables.
+
+    Module-level objects like the engine or the root logger are set up once at
+    import, so only a new process shows what a changed .env would do.
+
+    Args:
+        code: Python source to run.
+        **env: Variables to set on top of the current environment.
+
+    Returns:
+        The finished process with what the code printed to stdout and stderr.
+    """
+    return subprocess.run(
+        [sys.executable, "-c", code],
+        env={**os.environ, "PYTHONPATH": "src", **env},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
