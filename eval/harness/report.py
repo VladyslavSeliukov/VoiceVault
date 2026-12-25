@@ -40,19 +40,21 @@ def current_commit(repo: Path) -> str:
     return f"{commit}-dirty" if changes else commit
 
 
-def save_report(report: Report, folder: Path, name: str) -> Path:
-    """Write a report as JSON, replacing an earlier one of the same day.
+def save_report(report: Report, folder: Path, name: str, label: str = "") -> Path:
+    """Write a report as JSON, replacing one of the same day, name and label.
 
     Args:
         report: Report to save.
         folder: Folder for results, created if missing.
         name: What was measured, goes into the file name.
+        label: What is special about this run, goes after the name.
 
     Returns:
         Path of the written file.
     """
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{report.created_at:%Y-%m-%d}_{name}.json"
+    full_name = f"{name}-{label}" if label else name
+    path = folder / f"{report.created_at:%Y-%m-%d}_{full_name}.json"
     path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return path
 

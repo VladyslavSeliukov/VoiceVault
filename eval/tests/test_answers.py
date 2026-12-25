@@ -20,11 +20,12 @@ from modules.ai.providers import get_chat_model
 pytestmark = pytest.mark.eval
 
 
-async def _collect(dataset: EvalDataset) -> Path:
+async def _collect(dataset: EvalDataset, label: str) -> Path:
     """Ask both systems every question, continuing a stopped run if there is one.
 
     Args:
         dataset: The question set.
+        label: Mark for the name of the file.
 
     Returns:
         File with the answers.
@@ -34,18 +35,20 @@ async def _collect(dataset: EvalDataset) -> Path:
         commit=current_commit(EVAL_DIR.parent),
         llm_model=settings.LLM_MODEL,
         embedding_model=settings.EMBEDDING_MODEL,
+        num_ctx=settings.LLM_NUM_CTX,
+        small_to_big=settings.RAG_SMALL_TO_BIG,
         answers=[],
     )
     report = resume(PROGRESS, fresh)
     graph = build_agent_graph(get_chat_model("agent"), AGENT_TOOLS)
     await collect_answers(dataset, graph, report, PROGRESS)
-    path = save_report(report, RESULTS, "answers")
+    path = save_report(report, RESULTS, "answers", label)
     PROGRESS.unlink()
     return path
 
 
 async def test_answers(
-    request: pytest.FixtureRequest, capsys: pytest.CaptureFixture[str]
+    request: pytest.FixtureRequest, label: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Judges the answers of both systems, prints the metrics and saves them.
 
@@ -55,7 +58,7 @@ async def test_answers(
     """
     commit = current_commit(EVAL_DIR.parent)
     dataset = load_dataset(DATASET, VAULT)
-    path = request.config.getoption("--answers") or await _collect(dataset)
+    path = request.config.getoption("--answers") or await _collect(dataset, label)
     answers = AnswersReport.model_validate_json(path.read_text("utf-8")).answers
 
     with get_usage_metadata_callback() as usage:
@@ -69,7 +72,7 @@ async def test_answers(
         metrics=measure_answers(dataset, answers, scores),
         scores=scores,
     )
-    saved = save_report(report, RESULTS, "scores")
+    saved = save_report(report, RESULTS, "scores", label)
     with capsys.disabled():
         print(
             f"\n\n{format_scores(report.metrics)}\n\n{report.usage}\nSaved to {saved}"

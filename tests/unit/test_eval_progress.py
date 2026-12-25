@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -7,7 +8,7 @@ from eval.answers.progress import resume, save_progress
 from eval.answers.schemas import AnswersReport, SystemAnswer
 
 
-def _report(**changes: str) -> AnswersReport:
+def _report(**changes: Any) -> AnswersReport:
     """Build a report without answers.
 
     Args:
@@ -58,10 +59,16 @@ def test_same_run_is_continued(path: Path) -> None:
 
 @pytest.mark.parametrize(
     "changes",
-    [{"commit": "def5678"}, {"llm_model": "new"}, {"embedding_model": "new"}],
+    [
+        {"commit": "def5678"},
+        {"llm_model": "new"},
+        {"embedding_model": "new"},
+        {"num_ctx": 4096},
+        {"small_to_big": True},
+    ],
 )
-def test_changed_run_starts_over(path: Path, changes: dict[str, str]) -> None:
-    """Verifies answers of other code or models are not mixed in."""
+def test_changed_run_starts_over(path: Path, changes: dict[str, Any]) -> None:
+    """Verifies answers of other code, models or settings are not mixed in."""
     assert resume(path, _report(**changes)).answers == []
 
 

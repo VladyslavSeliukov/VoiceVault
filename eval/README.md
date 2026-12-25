@@ -59,9 +59,9 @@ The times are from a run with `qwen3.5:9b` on a laptop. The suite is not part of
 
 The first run also indexes the notes, which adds up to a minute. Later runs reuse the vectors until the notes, the embedding settings or the indexing code change. Notes go to a separate collection, `eval_notes`; the main collection and database are not touched.
 
-Each eval prints a table and writes `results/<date>_<name>.json` with the metrics, the commit and every single result. A second run on the same day replaces the file. Low metrics do not fail the run, only a broken measurement does.
+Each eval prints a table and writes `results/<date>_<name>.json` with the metrics, the commit and every single result. A second run on the same day replaces the file, unless it has another `--label`: `--label small-to-big` adds the label to the file name. Low metrics do not fail the run, only a broken measurement does.
 
-Collecting answers can be stopped and started again: it continues from the last answer as long as the commit and the models are the same and nothing is uncommitted. Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
+Collecting answers can be stopped and started again: it continues from the last answer as long as the commit, the models and the settings are the same and nothing is uncommitted. Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
 
 ```bash
 uv run pytest eval/tests/test_answers.py -m eval --answers eval/results/2026-12-25_answers.json

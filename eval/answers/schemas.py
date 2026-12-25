@@ -48,11 +48,15 @@ class AnswersReport(Report):
     Attributes:
         llm_model: Model that wrote the answers.
         embedding_model: Model that made the vectors.
+        num_ctx: Context window of the model, None in reports older than this field.
+        small_to_big: Whether /rag got the raw transcripts of the notes it found.
         answers: Every answer of every run.
     """
 
     llm_model: str
     embedding_model: str
+    num_ctx: int | None = None
+    small_to_big: bool = False
     answers: list[SystemAnswer]
 
 

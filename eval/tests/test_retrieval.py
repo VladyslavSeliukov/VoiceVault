@@ -9,7 +9,7 @@ from eval.retrieval.search import SEARCH_LIMIT, measure, run_retrieval, run_with
 pytestmark = pytest.mark.eval
 
 
-async def test_retrieval(capsys: pytest.CaptureFixture[str]) -> None:
+async def test_retrieval(label: str, capsys: pytest.CaptureFixture[str]) -> None:
     """Measures the search, prints the metrics and saves them.
 
     Low metrics do not fail the test: this is a measurement. Only a broken run
@@ -28,6 +28,6 @@ async def test_retrieval(capsys: pytest.CaptureFixture[str]) -> None:
     assert measure(filtered_results).hit_at_5 > 0
 
     report = build_report(results, filtered_results)
-    path = save_report(report, RESULTS, "retrieval")
+    path = save_report(report, RESULTS, "retrieval", label)
     with capsys.disabled():
         print(f"\n\n{format_table(report.variants)}\n\nSaved to {path}")
