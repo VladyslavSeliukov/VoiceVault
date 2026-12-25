@@ -28,6 +28,7 @@ dependencies = [
     "pyyaml>=6.0.3",
     "langgraph>=1.2,<2",
     "langgraph-checkpoint-postgres>=3.2,<4",
+    "fastmcp>=4.2,<5",
 ]
 
 [dependency-groups]
