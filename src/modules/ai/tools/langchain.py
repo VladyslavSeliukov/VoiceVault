@@ -11,9 +11,8 @@ from core.exceptions import (
     NoteNotFoundError,
     VaultIOError,
 )
-from modules.ai.tools import core
+from modules.ai.tools import core, texts
 from modules.ai.tools.schemas import CreateNoteArgs, GetNoteArgs, SearchNotesArgs
-from modules.vector.schemas import NoteHit
 
 
 def _format_validation_error(error: ValidationError) -> str:
@@ -32,24 +31,6 @@ def _format_validation_error(error: ValidationError) -> str:
 
     summary = "; ".join(problems)
     return f"Invalid arguments: {summary}. Fix them and call the tool again."
-
-
-def _format_hit(hit: NoteHit) -> str:
-    """Render one search hit as text the model can read.
-
-    Args:
-        hit: The search hit to render.
-
-    Returns:
-        A line with the path, creation day, tags and similarity score, and
-        below it the beginning of the note's text if it was indexed.
-    """
-    created = hit.created_at.date().isoformat() if hit.created_at else "unknown"
-    tags = ", ".join(hit.tags) or "none"
-    line = (
-        f"- {hit.filepath} | created: {created} | tags: {tags} | score: {hit.score:.2f}"
-    )
-    return f"{line}\n  {hit.snippet}" if hit.snippet else line
 
 
 async def _search_notes(
@@ -73,21 +54,13 @@ async def _search_notes(
         and the paths of the found notes, kept as the message artifact.
     """
     hits = await core.search_notes(query, tags, date_from, date_to, limit)
-    if not hits:
-        return "No matching notes found.", []
-    content = "\n".join(_format_hit(hit) for hit in hits)
-    return content, [hit.filepath for hit in hits]
+    return texts.format_hits(hits), [hit.filepath for hit in hits]
 
 
 search_notes_tool = StructuredTool.from_function(
     coroutine=_search_notes,
     name="search_notes",
-    description=(
-        "Search the user's personal voice notes by meaning. Use it whenever the "
-        "user asks what they said, planned or noted about something. Add tags or "
-        "a date range only when the user mentions them, and turn relative dates "
-        "like 'in November' or 'last week' into exact days."
-    ),
+    description=texts.SEARCH_NOTES,
     args_schema=SearchNotesArgs,
     response_format="content_and_artifact",
     handle_validation_error=_format_validation_error,
@@ -112,20 +85,14 @@ async def _get_note(filename: str, include_raw: bool = False) -> tuple[str, list
     try:
         content = await core.get_note(filename, include_raw)
     except NoteNotFoundError as e:
-        msg = f"Note '{filename}' not found. Call search_notes to get exact filenames."
-        raise ToolException(msg) from e
+        raise ToolException(texts.note_not_found(filename)) from e
     return content, [filename]
 
 
 get_note_tool = StructuredTool.from_function(
     coroutine=_get_note,
     name="get_note",
-    description=(
-        "Read one note by its exact filename. A note is a short summary of a voice "
-        "message, so small details like names, prices or exact words may be "
-        "missing from it. They are in the full transcript: call this tool with "
-        "include_raw=true before you say that the notes do not have the answer."
-    ),
+    description=texts.GET_NOTE,
     args_schema=GetNoteArgs,
     response_format="content_and_artifact",
     handle_tool_error=True,
@@ -147,21 +114,14 @@ async def _list_tags() -> str:
         async with AsyncSessionLocal() as session:
             tags = await core.list_tags(session)
     except DatabaseError as e:
-        msg = (
-            "Tags are unavailable due to a database error. "
-            "Do not retry; tell the user to try again later."
-        )
-        raise ToolException(msg) from e
-
-    if not tags:
-        return "No tags exist yet."
-    return ", ".join(tags)
+        raise ToolException(texts.TAGS_UNAVAILABLE) from e
+    return texts.format_tags(tags)
 
 
 list_tags_tool = StructuredTool.from_function(
     coroutine=_list_tags,
     name="list_tags",
-    description="List every tag a note can be labelled with.",
+    description=texts.LIST_TAGS,
     handle_tool_error=True,
     handle_validation_error=_format_validation_error,
 )
