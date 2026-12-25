@@ -32,7 +32,7 @@ Each level has its own `schemas.py`. The unit tests of this code are in the main
 | Questions | Kind | Count | The search should | The answer should |
 |---|---|---|---|---|
 | Answer is in a processed note | `processed` | 20 | Find the note | State the facts |
-| Answer is only in the raw transcript | `raw_only` | 8 | Find the note made from it | Miss the facts: neither system reads transcripts |
+| Answer is only in the raw transcript | `raw_only` | 8 | Find the note made from it | State the facts, which takes reading the transcript |
 | No answer in the notes | `unanswerable` | 6 | Find nothing | Say that the notes do not have it |
 | Asks to open a note by name | `get_note` | 3 | Not measured | State the facts |
 | Asks about tags | `list_tags` | 3 | Not measured | State the facts |
@@ -188,7 +188,7 @@ These numbers cannot settle whether the agent is needed. Every question is asked
 
 #### Neither invents what only the transcript knows
 
-In all 32 answers to `raw_only` questions the missing name, price or date was not made up. The facts are out of reach until the agent can read transcripts.
+In all 32 answers to `raw_only` questions the missing name, price or date was not made up. At this commit neither system could read transcripts, so the facts were out of reach.
 
 #### The agent crashes on a search without words
 
