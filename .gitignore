@@ -6,3 +6,6 @@ __pycache__/
 
 # pytest-cov data file
 .coverage
+
+# Unfinished eval run
+eval/.progress/

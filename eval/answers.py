@@ -1,18 +1,32 @@
 import time
-from collections.abc import Awaitable
+from itertools import product
+from pathlib import Path
+from typing import get_args
 
 from langchain_core.messages import HumanMessage, ToolMessage
 
 from core.config import settings
 from core.exceptions import AgentModelUnavailableError, VoiceVaultError
 from core.logger import logger
-from eval.schemas import EvalCase, EvalDataset, Reply, System, SystemAnswer
+from eval.progress import save_progress
+from eval.schemas import (
+    AnswersReport,
+    EvalCase,
+    EvalDataset,
+    Reply,
+    System,
+    SystemAnswer,
+)
 from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
 from modules.ai.llm.client import generate_rag_response
 from modules.rag.service import find_context
 from modules.telegram.templates import UI
+
+# One run is noise: conclusions are drawn from the average.
+RUNS = 2
+SYSTEMS: tuple[System, ...] = get_args(System)
 
 
 async def ask_rag(question: str) -> Reply:
@@ -52,19 +66,19 @@ async def ask_agent(graph: AgentGraph, question: str) -> Reply:
 
 
 async def _record(
-    system: System, case: EvalCase, run: int, reply: Awaitable[Reply]
+    system: System, case: EvalCase, run: int, graph: AgentGraph
 ) -> SystemAnswer:
-    """Wait for a reply and note how long it took or why there is none.
+    """Ask one system one question and note how long it took or why it failed.
 
     A failure is a result too: the user would get an error instead of an answer.
     Only an unreachable model stops the run, since that says nothing about the
     system.
 
     Args:
-        system: Which system is answering.
+        system: Which system to ask.
         case: The question.
         run: Number of the run, from 1.
-        reply: The answer in progress.
+        graph: The agent graph, without a checkpointer.
 
     Returns:
         The answer, without text if the system failed.
@@ -75,8 +89,12 @@ async def _record(
     start = time.perf_counter()
     text, notes, error = None, "", None
     try:
-        result = await reply
-        text, notes = result.text, result.notes
+        reply = await (
+            ask_rag(case.question)
+            if system == "rag"
+            else ask_agent(graph, case.question)
+        )
+        text, notes = reply.text, reply.notes
     except AgentModelUnavailableError:
         raise
     except VoiceVaultError as e:
@@ -96,26 +114,24 @@ async def _record(
 
 
 async def collect_answers(
-    dataset: EvalDataset, graph: AgentGraph, runs: int
-) -> list[SystemAnswer]:
-    """Ask both systems every question, one at a time.
+    dataset: EvalDataset, graph: AgentGraph, report: AnswersReport, progress: Path
+) -> None:
+    """Ask both systems every question and add the answers to the report.
 
-    The local model serves one request at a time, so asking in parallel would
-    only make the measured times meaningless.
+    Questions the report already has answers to are skipped, and every new
+    answer is saved at once, so a stopped run can be continued. The local model
+    serves one request at a time, so asking in parallel would only make the
+    measured times meaningless.
 
     Args:
         dataset: The question set.
         graph: The agent graph, without a checkpointer.
-        runs: How many times to ask everything.
-
-    Returns:
-        One answer per run, question and system.
+        report: Report to fill.
+        progress: File to keep the unfinished report in.
     """
-    answers = []
-    for run in range(1, runs + 1):
-        for case in dataset.cases:
-            answers += [
-                await _record("rag", case, run, ask_rag(case.question)),
-                await _record("agent", case, run, ask_agent(graph, case.question)),
-            ]
-    return answers
+    answered = {(a.run, a.case_id, a.system) for a in report.answers}
+    for run, case, system in product(range(1, RUNS + 1), dataset.cases, SYSTEMS):
+        if (run, case.id, system) in answered:
+            continue
+        report.answers.append(await _record(system, case, run, graph))
+        save_progress(progress, report)

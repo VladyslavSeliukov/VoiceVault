@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
 
@@ -13,7 +15,8 @@ from core.exceptions import (
     LLMProcessingError,
 )
 from eval.answers import ask_agent, ask_rag, collect_answers
-from eval.schemas import EvalDataset, Reply
+from eval.progress import resume
+from eval.schemas import AnswersReport, EvalDataset, Reply
 from modules.rag.schemas import RagContext
 from modules.telegram.templates import UI
 from tests.helpers import eval_case
@@ -28,6 +31,22 @@ def dataset() -> EvalDataset:
     """
     cases = [eval_case(id="brakes"), eval_case(id="tires")]
     return EvalDataset.model_validate({"cases": cases})
+
+
+@pytest.fixture
+def report() -> AnswersReport:
+    """Report of a run that has just started.
+
+    Returns:
+        The report without answers.
+    """
+    return AnswersReport(
+        created_at=datetime.now(UTC),
+        commit="abc1234",
+        llm_model="llm",
+        embedding_model="embedding",
+        answers=[],
+    )
 
 
 @pytest.fixture
@@ -109,13 +128,15 @@ async def test_looping_agent_is_a_known_failure() -> None:
 
 
 @pytest.mark.usefixtures("find", "generate")
-async def test_every_question_is_asked_in_every_run(dataset: EvalDataset) -> None:
-    """Both systems answer all questions as many times as asked."""
+async def test_every_question_is_asked_in_every_run(
+    dataset: EvalDataset, report: AnswersReport, tmp_path: Path
+) -> None:
+    """Both systems answer all questions twice."""
     graph = _graph(return_value={"messages": [AIMessage("$4,200")]})
 
-    answers = await collect_answers(dataset, graph, runs=2)
+    await collect_answers(dataset, graph, report, tmp_path / "progress.json")
 
-    assert [(a.run, a.case_id, a.system) for a in answers] == [
+    assert [(a.run, a.case_id, a.system) for a in report.answers] == [
         (1, "brakes", "rag"),
         (1, "brakes", "agent"),
         (1, "tires", "rag"),
@@ -125,26 +146,49 @@ async def test_every_question_is_asked_in_every_run(dataset: EvalDataset) -> Non
         (2, "tires", "rag"),
         (2, "tires", "agent"),
     ]
-    assert {a.text for a in answers} == {"It's $4,200", "$4,200"}
-    assert all(a.error is None and a.seconds >= 0 for a in answers)
+    texts = {(a.system, a.text) for a in report.answers}
+    assert texts == {("rag", "It's $4,200"), ("agent", "$4,200")}
+    assert all(a.error is None and a.seconds >= 0 for a in report.answers)
 
 
 @pytest.mark.usefixtures("find")
-async def test_failure_is_recorded(dataset: EvalDataset, generate: AsyncMock) -> None:
+async def test_failure_is_recorded(
+    dataset: EvalDataset, report: AnswersReport, tmp_path: Path, generate: AsyncMock
+) -> None:
     """A failed answer stays in the results, and the run goes on."""
-    generate.side_effect = [LLMProcessingError("too slow"), "It's $4,200"]
+    generate.side_effect = [LLMProcessingError("too slow"), *["It's $4,200"] * 3]
     graph = _graph(return_value={"messages": [AIMessage("$4,200")]})
 
-    failed, _, answered, _ = await collect_answers(dataset, graph, runs=1)
+    await collect_answers(dataset, graph, report, tmp_path / "progress.json")
 
+    failed, answered = report.answers[0], report.answers[2]
     assert (failed.text, failed.error) == (None, "LLMProcessingError: too slow")
     assert (answered.text, answered.error) == ("It's $4,200", None)
 
 
 @pytest.mark.usefixtures("find", "generate")
-async def test_unavailable_model_stops_the_run(dataset: EvalDataset) -> None:
-    """A model that is switched off must not look like a bad agent."""
-    graph = _graph(side_effect=AgentModelUnavailableError("no connection"))
+async def test_stopped_run_is_continued(
+    dataset: EvalDataset, report: AnswersReport, tmp_path: Path
+) -> None:
+    """Nothing answered before the stop is lost or asked again.
 
+    The run is stopped by a model that is switched off, which must not look like
+    a bad agent either.
+    """
+    progress = tmp_path / "progress.json"
+    state = {"messages": [AIMessage("$4,200")]}
+    graph = _graph(side_effect=[state, AgentModelUnavailableError("no connection")])
     with pytest.raises(AgentModelUnavailableError):
-        await collect_answers(dataset, graph, runs=1)
+        await collect_answers(dataset, graph, report.model_copy(deep=True), progress)
+
+    continued = resume(progress, report)
+    assert [(a.case_id, a.system) for a in continued.answers] == [
+        ("brakes", "rag"),
+        ("brakes", "agent"),
+        ("tires", "rag"),
+    ]
+
+    graph = _graph(return_value=state)
+    await collect_answers(dataset, graph, continued, progress)
+    assert len(continued.answers) == 8
+    assert graph.ainvoke.await_count == 3

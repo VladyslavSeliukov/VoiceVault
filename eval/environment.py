@@ -8,6 +8,7 @@ EVAL_DIR = Path(__file__).parent
 VAULT = EVAL_DIR / "vault"
 DATASET = EVAL_DIR / "dataset.yaml"
 RESULTS = EVAL_DIR / "results"
+PROGRESS = EVAL_DIR / ".progress" / "answers.json"
 NOTES_COUNT = 50
 EVAL_DATABASE = "voicevault_eval"
 EVAL_COLLECTION = "eval_notes"
