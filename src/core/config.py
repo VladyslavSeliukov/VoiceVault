@@ -80,7 +80,7 @@ class Settings(BaseSettings):
             sent to the agent model; keep it well below LLM_NUM_CTX to leave room
             for the system prompt, tool schemas and the answer.
         AGENT_TRANSCRIPT_MAX_TOKENS: The estimated size of a raw transcript the agent
-            may open with a note; a longer one is cut.
+            or an MCP client may open with a note; a longer one is cut.
         AGENT_CHECKPOINT_POOL_MIN_SIZE: The number of Postgres connections the
             agent checkpointer keeps open in each worker process.
         AGENT_CHECKPOINT_POOL_MAX_SIZE: The maximum number of Postgres connections
