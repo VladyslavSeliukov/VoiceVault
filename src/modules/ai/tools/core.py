@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.config import settings
 from core.exceptions import NoteNotFoundError
 from core.logger import logger
 from core.redis import RedisKeys
@@ -10,10 +11,13 @@ from modules.ai.embeddings import generate_embedding
 from modules.ai.llm.schemas import NoteAnalysis
 from modules.ai.tools.schemas import CreatedNote
 from modules.obsidian.service import read_note_content, save_processed_note
+from modules.rag.transcripts import add_transcripts
 from modules.tags.service import get_all_tags
 from modules.vector import qdrant
 from modules.vector.schemas import NoteHit
 from modules.voice.buffer import check_and_set_idempotency, remove_idempotency_lock
+
+NO_TRANSCRIPT = "The full transcript of this note is not available."
 
 
 def _day_start(day: date) -> datetime:
@@ -54,17 +58,20 @@ async def search_notes(
     )
 
 
-async def get_note(filename: str) -> str:
-    """Return the full text of a processed note.
+async def get_note(filename: str, include_raw: bool = False) -> str:
+    """Return the full text of a processed note, with its transcript if asked.
 
     Paths that point outside the 'Processed' folder are treated as missing,
     so the caller cannot tell them apart from a note that does not exist.
 
     Args:
         filename: Name of the note inside the vault's 'Processed' folder.
+        include_raw: Whether to add the raw transcript the note was made from.
 
     Returns:
-        The note's markdown, including its frontmatter.
+        The note's markdown, including its frontmatter. If the transcript was
+        asked for but is not there, the text says so: otherwise the caller could
+        not tell that from a transcript without the detail it needs.
 
     Raises:
         NoteNotFoundError: If the note is missing, unreadable or outside
@@ -73,7 +80,13 @@ async def get_note(filename: str) -> str:
     content = await read_note_content(filename)
     if content is None:
         raise NoteNotFoundError(filename)
-    return content
+    if not include_raw:
+        return content
+
+    [with_raw] = await add_transcripts([content], settings.AGENT_TRANSCRIPT_MAX_TOKENS)
+    if with_raw == content:
+        return f"{content.rstrip()}\n\n{NO_TRANSCRIPT}"
+    return with_raw
 
 
 async def list_tags(session: AsyncSession) -> list[str]:

@@ -79,6 +79,8 @@ class Settings(BaseSettings):
         AGENT_HISTORY_MAX_TOKENS: The estimated token budget for the dialog history
             sent to the agent model; keep it well below LLM_NUM_CTX to leave room
             for the system prompt, tool schemas and the answer.
+        AGENT_TRANSCRIPT_MAX_TOKENS: The estimated size of a raw transcript the agent
+            may open with a note; a longer one is cut.
         AGENT_CHECKPOINT_POOL_MIN_SIZE: The number of Postgres connections the
             agent checkpointer keeps open in each worker process.
         AGENT_CHECKPOINT_POOL_MAX_SIZE: The maximum number of Postgres connections
@@ -177,6 +179,7 @@ class Settings(BaseSettings):
     AGENT_MAX_REWRITES: int = Field(default=2, ge=0)
     AGENT_GRADE_ATTEMPTS: int = Field(default=3, ge=1)
     AGENT_HISTORY_MAX_TOKENS: int = 1800
+    AGENT_TRANSCRIPT_MAX_TOKENS: int = Field(default=2000, ge=0)
     AGENT_CHECKPOINT_POOL_MIN_SIZE: int = 1
     AGENT_CHECKPOINT_POOL_MAX_SIZE: int = 10
 
