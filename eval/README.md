@@ -172,9 +172,19 @@ Errors are counted over both runs, seconds are the median. Judging all 160 answe
 
 Where the answer is in a note, both state about the same share of facts, and the agent takes three times as long. A search takes it at least three model calls: choose a tool, grade the results, answer.
 
-In both runs each loses one question the other gets. `/rag` does not find the April car service, because the note is fifth and it takes three. The agent finds it with a date filter, but fails on the question that compares two services.
+The facts differ on 6 of the 32 questions that can be answered from what the systems read:
 
-The agent pays off where one search is not enough: it can list tags, while `/rag` names only those it sees in the three notes it found.
+| Question | Better | Why |
+|---|---|---|
+| Two questions about which tags exist | Agent | It can request the list. `/rag` sees only the tags of the three notes it found |
+| The April car service | Agent | It filters by date. For `/rag` the note is fifth, and it takes three |
+| Compare the two car services | RAG | The agent fails in both runs on an empty search query ([#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94)) |
+| Goal and result of the funding round | RAG | In one of two runs the agent did not find the second note |
+| A birthday gift that is not in the notes | RAG | The agent presents a Mother's Day gift as the answer |
+
+**For looking up a fact, `/rag` is the better choice**: the same share of facts, three times faster. The agent is better where one search with three notes is not enough. It stays as a separate command for these cases.
+
+These numbers cannot settle whether the agent is needed. Every question is asked on its own, while follow-up questions, which only the agent supports, are not measured. [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92) now includes 25 dialogs and a rule for the decision. [#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94) has to be fixed before that.
 
 #### Neither invents what only the transcript knows
 
@@ -182,7 +192,7 @@ In all 32 answers to `raw_only` questions the missing name, price or date was no
 
 #### The agent crashes on a search without words
 
-"Look at my notes tagged car..." ended with an error in both runs. Qwen calls the search with a tag but without a query. The tool rejects that and asks to fix the call, but an empty query is accepted, its vector has no dimensions, and Qdrant returns an error.
+"Look at my notes tagged car..." ended with an error in both runs. Qwen calls the search with a tag but without a query. The tool rejects that and asks to fix the call, but an empty query is accepted, its vector has no dimensions, and Qdrant returns an error. Tracked in [#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94).
 
 #### The agent takes the date of a note for the date of the event
 
@@ -216,5 +226,6 @@ Claude used 93,108 input and 6,212 output tokens, about $0.01.
 - **Synthetic notes.** They are cleaner and more alike than real recordings, so scores on a real vault will differ.
 - **Two runs.** They show how much the answers vary, but are too few for small differences: one `processed` question is 5 points of **facts**.
 - **One model wrote it all.** The notes, the questions and the expected facts were written with Claude, and Claude is the judge.
+- **No dialogs.** Every question is asked on its own, so the memory of the agent is not measured ([#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92)).
 - **First call only.** The tool eval does not show whether the agent recovers from a wrong first step.
 - **One try.** The bot retries a failed agent run up to three times, the eval does not.
