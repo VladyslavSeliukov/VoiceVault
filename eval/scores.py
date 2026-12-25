@@ -1,13 +1,13 @@
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from statistics import fmean, median
 from typing import get_args
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages.ai import UsageMetadata
 
 from core.logger import logger
 from eval.judge import judge_correctness, judge_faithfulness
+from eval.report import share_of_runs
 from eval.schemas import (
     AnswerMetrics,
     AnswerScore,
@@ -17,7 +17,6 @@ from eval.schemas import (
     EvalDataset,
     System,
     SystemAnswer,
-    TokenUsage,
 )
 
 # What a correct answer states when the notes do not hold the answer. Judged
@@ -131,43 +130,6 @@ def measure_answers(
     )
 
 
-def total_usage(usage: dict[str, UsageMetadata]) -> list[TokenUsage]:
-    """Take the token counts out of LangChain's usage callback.
-
-    Args:
-        usage: Counts by model name.
-
-    Returns:
-        One entry per model.
-    """
-    return [
-        TokenUsage(
-            model=model,
-            input_tokens=counts["input_tokens"],
-            output_tokens=counts["output_tokens"],
-        )
-        for model, counts in usage.items()
-    ]
-
-
-def _with_spread(values: Iterable[float | None]) -> str:
-    """Show the average of the runs and, if they differ, their range.
-
-    Args:
-        values: One value per run, None if a run has none.
-
-    Returns:
-        For example '95% (93-97)', or '-' without values.
-    """
-    known = [value for value in values if value is not None]
-    if not known:
-        return "-"
-    low, high = f"{min(known):.0%}", f"{max(known):.0%}"
-    if low == high:
-        return low
-    return f"{fmean(known):.0%} ({low.rstrip('%')}-{high.rstrip('%')})"
-
-
 def format_scores(metrics: Sequence[AnswerMetrics]) -> str:
     """Lay the metrics out as a plain text table, averaged over the runs.
 
@@ -188,8 +150,8 @@ def format_scores(metrics: Sequence[AnswerMetrics]) -> str:
     ]
     for (kind, system), runs in rows.items():
         name = f"{kind} ({runs[0].questions})"
-        faithful = _with_spread(run.faithfulness for run in runs)
-        facts = _with_spread(run.coverage for run in runs)
+        faithful = share_of_runs(run.faithfulness for run in runs)
+        facts = share_of_runs(run.coverage for run in runs)
         failed = sum(run.failed for run in runs)
         seconds = fmean(run.seconds for run in runs)
         lines.append(

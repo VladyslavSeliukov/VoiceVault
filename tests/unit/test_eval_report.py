@@ -2,10 +2,18 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from langchain_core.messages.ai import UsageMetadata
 
 from core.config import settings
-from eval.report import build_report, current_commit, format_table, save_report
-from eval.schemas import FoundNote, RetrievalReport, RetrievalResult
+from eval.report import (
+    build_report,
+    current_commit,
+    format_table,
+    save_report,
+    share_of_runs,
+    total_usage,
+)
+from eval.schemas import FoundNote, RetrievalReport, RetrievalResult, TokenUsage
 
 
 def _result(
@@ -121,3 +129,27 @@ def test_commit_with_uncommitted_code_is_marked(repo: Path, name: str) -> None:
     (repo / name).write_text("limit = 10")
 
     assert current_commit(repo).endswith("-dirty")
+
+
+def test_total_usage() -> None:
+    """Verifies token counts are kept per model."""
+    counts = UsageMetadata(input_tokens=100, output_tokens=20, total_tokens=120)
+
+    assert total_usage({"claude": counts}) == [
+        TokenUsage(model="claude", input_tokens=100, output_tokens=20)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ([0.9, 1.0], "95% (90-100)"),
+        ([0.95, 0.95], "95%"),
+        ([0.951, 0.954], "95%"),
+        ([None, 0.5], "50%"),
+        ([None, None], "-"),
+    ],
+)
+def test_share_of_runs(values: list[float | None], expected: str) -> None:
+    """Verifies the range is shown only when the runs differ."""
+    assert share_of_runs(values) == expected

@@ -1,7 +1,10 @@
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from pathlib import Path
+from statistics import fmean
+
+from langchain_core.messages.ai import UsageMetadata
 
 from core.config import settings
 from eval.environment import EVAL_DIR
@@ -11,6 +14,7 @@ from eval.schemas import (
     RetrievalReport,
     RetrievalResult,
     RetrievalVariant,
+    TokenUsage,
 )
 
 THRESHOLDS = (0.3, 0.5, 0.7)
@@ -154,3 +158,40 @@ def save_report(report: Report, folder: Path, name: str) -> Path:
     path = folder / f"{report.created_at:%Y-%m-%d}_{name}.json"
     path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def total_usage(usage: dict[str, UsageMetadata]) -> list[TokenUsage]:
+    """Take the token counts out of LangChain's usage callback.
+
+    Args:
+        usage: Counts by model name.
+
+    Returns:
+        One entry per model.
+    """
+    return [
+        TokenUsage(
+            model=model,
+            input_tokens=counts["input_tokens"],
+            output_tokens=counts["output_tokens"],
+        )
+        for model, counts in usage.items()
+    ]
+
+
+def share_of_runs(values: Iterable[float | None]) -> str:
+    """Show the average of the runs and, if they differ, their range.
+
+    Args:
+        values: One value per run, None if a run has none.
+
+    Returns:
+        For example '95% (93-97)', or '-' without values.
+    """
+    known = [value for value in values if value is not None]
+    if not known:
+        return "-"
+    low, high = f"{min(known):.0%}", f"{max(known):.0%}"
+    if low == high:
+        return low
+    return f"{fmean(known):.0%} ({low.rstrip('%')}-{high.rstrip('%')})"

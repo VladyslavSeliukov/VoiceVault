@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 
 import pytest
-from langchain_core.messages.ai import UsageMetadata
 from pytest_mock import MockerFixture
 
 from eval.schemas import (
@@ -12,14 +11,12 @@ from eval.schemas import (
     FaithfulnessVerdict,
     System,
     SystemAnswer,
-    TokenUsage,
 )
 from eval.scores import (
     NO_ANSWER_FACT,
     format_scores,
     judge_answers,
     measure_answers,
-    total_usage,
 )
 from tests.helpers import eval_case
 
@@ -189,13 +186,4 @@ def test_format_scores() -> None:
         "questions         system          faithful           facts  failed  seconds",
         "processed (20)    rag         95% (90-100)             95%       0       15",
         "processed (20)    agent                  -              0%      39       15",
-    ]
-
-
-def test_total_usage() -> None:
-    """Token counts are kept per model."""
-    counts = UsageMetadata(input_tokens=100, output_tokens=20, total_tokens=120)
-
-    assert total_usage({"claude": counts}) == [
-        TokenUsage(model="claude", input_tokens=100, output_tokens=20)
     ]
