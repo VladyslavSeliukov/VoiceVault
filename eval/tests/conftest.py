@@ -46,7 +46,7 @@ def pytest_configure(config: pytest.Config) -> None:
         postgres = PostgresContainer("postgres:16-alpine", dbname=EVAL_DATABASE)
         config.add_cleanup(postgres.stop)
         use_eval_environment(postgres.start())
-        config.pluginmanager.import_plugin("eval.harness.fixtures")
+        config.pluginmanager.import_plugin("eval.tests.fixtures")
 
 
 def pytest_ignore_collect(config: pytest.Config) -> bool | None:

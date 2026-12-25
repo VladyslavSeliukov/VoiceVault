@@ -19,9 +19,10 @@ Everything here is synthetic: the notes, the questions and the people in them.
 | `retrieval/` | Level 1: the search, its metrics and report |
 | `answers/` | Level 2: collecting answers, the judge and its prompts, scores |
 | `tools/` | Level 3: the agent's first tool call |
+| `tests/` | What starts the evals: one `test_*.py` per level, and the pytest setup |
 | `results/` | Saved runs |
 
-Each level has its own `schemas.py` and one `test_*.py`, which starts it.
+Each level has its own `schemas.py`. The unit tests of this code are in the main `tests/` folder.
 
 ## Data
 
@@ -49,9 +50,9 @@ Requirements:
 - for answers and tools, `ANTHROPIC_API_KEY`: Claude is the judge and the second model
 
 ```bash
-uv run pytest eval/retrieval -m eval   # a minute
-uv run pytest eval/tools -m eval       # 25 minutes
-uv run pytest eval/answers -m eval     # 2.5 hours
+uv run pytest eval/tests/test_retrieval.py -m eval   # a minute
+uv run pytest eval/tests/test_tools.py -m eval       # 25 minutes
+uv run pytest eval/tests/test_answers.py -m eval     # 2.5 hours
 ```
 
 The times are from a run with `qwen3.5:9b` on a laptop. The suite is not part of CI.
@@ -63,7 +64,7 @@ Each eval prints a table and writes `results/<date>_<name>.json` with the metric
 Collecting answers can be stopped and started again: it continues from the last answer as long as the commit and the models are the same and nothing is uncommitted. Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
 
 ```bash
-uv run pytest eval/answers -m eval --answers eval/results/2026-12-25_answers.json
+uv run pytest eval/tests/test_answers.py -m eval --answers eval/results/2026-12-25_answers.json
 ```
 
 ## Retrieval
