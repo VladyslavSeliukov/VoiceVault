@@ -44,6 +44,26 @@ class TestLowLevelLLMCall:
             "reasoning_content": "Thinking",
         }
 
+    async def test_call_llm_think(self, mocker: Any) -> None:
+        """Verifies the request mentions reasoning only when the caller sets it."""
+        mock_client: Any = mocker.AsyncMock()
+        mock_client.post.return_value = mocker.Mock(
+            spec=httpx.Response, json=lambda: {"message": {"content": "Hello"}}
+        )
+        mocker.patch(
+            "modules.ai.llm.client.httpx.AsyncClient.__aenter__",
+            return_value=mock_client,
+        )
+
+        await _call_llm("sys", "user")
+        await _call_llm("sys", "user", think=False)
+
+        by_default, turned_off = [
+            request.kwargs["json"] for request in mock_client.post.await_args_list
+        ]
+        assert "think" not in by_default
+        assert turned_off["think"] is False
+
     async def test_call_llm_http_error(self, mocker: Any) -> None:
         """Verifies HTTP status errors are wrapped into LLMProcessingError."""
         mock_response: Any = mocker.Mock(spec=httpx.Response)
@@ -191,6 +211,7 @@ class TestDomainWrappers:
 
         result: str = await generate_rag_response("Query", "Context")
         assert result == "RAG Answer"
+        assert mock_call.await_args.kwargs["think"] is False
 
     async def test_generate_rag_response_fallback(self, mocker: Any) -> None:
         """Verify RAG fallback to reasoning content on empty response."""

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from eval import index
+from eval.harness import index
 
 
 def test_changed_note_changes_fingerprint(

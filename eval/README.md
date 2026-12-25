@@ -1,23 +1,43 @@
 # Evaluation
 
-Measures how well VoiceVault finds notes, using questions with known answers. The bot's own code does the indexing and the search, so a change in either shows up in the numbers.
+Measures VoiceVault on questions with known answers, at three levels:
+
+1. **Retrieval**: does the search find the right note?
+2. **Answers**: is the answer supported by the notes, and does it contain the facts? Compares `/rag` with the agent behind `/ask`.
+3. **Tools**: does the agent start with the right tool and the right filters? Compares Qwen with Claude Haiku.
+
+The bot's own code is measured, not a copy of it, so a change there shows up in the numbers.
 
 Everything here is synthetic: the notes, the questions and the people in them.
 
+## Layout
+
+| Folder | What is inside |
+|---|---|
+| `dataset/` | The questions and the notes, and the code that loads and checks them |
+| `harness/` | What every eval needs: a separate environment, the index, saving results |
+| `retrieval/` | Level 1: the search, its metrics and report |
+| `answers/` | Level 2: collecting answers, the judge and its prompts, scores |
+| `tools/` | Level 3: the agent's first tool call |
+| `tests/` | What starts the evals: one `test_*.py` per level, and the pytest setup |
+| `results/` | Saved runs |
+
+Each level has its own `schemas.py`. The unit tests of this code are in the main `tests/` folder.
+
 ## Data
 
-- **`vault/`**: 50 processed notes with their raw transcripts, in the format the bot writes. Some are similar on purpose, such as two outages or two car services.
-- **`dataset.yaml`**: 40 questions with the expected notes, facts, tool and, where the question implies them, filters.
+- **`dataset/vault/`**: 50 processed notes with their raw transcripts, in the format the bot writes. Some are similar on purpose, such as two outages or two car services.
+- **`dataset/dataset.yaml`**: 40 questions with the expected notes, facts, tool and, where the question implies them, filters.
 
-The retrieval eval uses the 34 questions that need a search:
+| Questions | Kind | Count | The search should | The answer should |
+|---|---|---|---|---|
+| Answer is in a processed note | `processed` | 20 | Find the note | State the facts |
+| Answer is only in the raw transcript | `raw_only` | 8 | Find the note made from it | Miss the facts: neither system reads transcripts |
+| No answer in the notes | `unanswerable` | 6 | Find nothing | Say that the notes do not have it |
+| Asks to open a note by name | `get_note` | 3 | Not measured | State the facts |
+| Asks about tags | `list_tags` | 3 | Not measured | State the facts |
 
-| Questions | Count | Expected result |
-|---|---|---|
-| Answer is in a processed note | 20 | The note is found |
-| Answer is only in the raw transcript | 8 | The note made from it is found |
-| No answer in the notes | 6 | Nothing is found |
-
-The other six are left out: three are about tags and need no search, and three name a file, which would make the search look better than it is.
+The last two kinds are left out of the retrieval eval: tags need no search, and a file name in the question would make the search look better than it is.
 
 ## Running
 
@@ -26,17 +46,30 @@ Requirements:
 - a filled `.env`
 - a running Docker daemon, for a throwaway Postgres container
 - Qdrant: `docker compose up -d qdrant`
-- Ollama with the model from `EMBEDDING_MODEL`
+- Ollama with the models from `EMBEDDING_MODEL` and `LLM_MODEL`
+- for answers and tools, `ANTHROPIC_API_KEY`: Claude is the judge and the second model
 
 ```bash
-uv run pytest eval -m eval
+uv run pytest eval/tests/test_retrieval.py -m eval   # a minute
+uv run pytest eval/tests/test_tools.py -m eval       # 25 minutes
+uv run pytest eval/tests/test_answers.py -m eval     # 2.5 hours
 ```
+
+The times are from a run with `qwen3.5:9b` on a laptop. The suite is not part of CI.
 
 The first run also indexes the notes, which adds up to a minute. Later runs reuse the vectors until the notes, the embedding settings or the indexing code change. Notes go to a separate collection, `eval_notes`; the main collection and database are not touched.
 
-Each run prints a table and writes `results/<date>_retrieval.json` with the metrics, the settings, the commit and the notes found for every question. A second run on the same day replaces the file. Low metrics do not fail the run, only a broken search does. The suite is not part of CI.
+Each eval prints a table and writes `results/<date>_<name>.json` with the metrics, the commit and every single result. A second run on the same day replaces the file. Low metrics do not fail the run, only a broken measurement does.
 
-## Metrics
+Collecting answers can be stopped and started again: it continues from the last answer as long as the commit and the models are the same and nothing is uncommitted. Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
+
+```bash
+uv run pytest eval/tests/test_answers.py -m eval --answers eval/results/2026-12-25_answers.json
+```
+
+## Retrieval
+
+### Metrics
 
 - **hit@k**: share of questions with an expected note among the first k results. It does not show the place inside k.
 - **MRR** (mean reciprocal rank): average of 1 / place of the first expected note, 0 if it was not found. It does not show whether a low value comes from many second places or a few complete misses.
@@ -44,7 +77,7 @@ Each run prints a table and writes `results/<date>_retrieval.json` with the metr
 
 If a question expects two notes, finding one of them counts as a hit. The place of each is in the results file.
 
-## Baseline
+### Baseline
 
 `qwen3-embedding:0.6b`, 5 results per question, commit `4069b06` ([results](results/2026-12-24_retrieval.json)).
 
@@ -59,9 +92,9 @@ If a question expects two notes, finding one of them counts as a hit. The place 
 
 An expected note is always among the first five, so hit@5 cannot show an improvement. hit@1 and MRR can.
 
-## Findings
+### Findings
 
-### The score threshold was dropping answers
+#### The score threshold was dropping answers
 
 `/rag` used a threshold of 0.5. It removed every expected note in 7 of 28 questions, so the user would get "nothing found" or an answer based on other notes, with no error in the log.
 
@@ -71,13 +104,13 @@ No threshold solves this completely. "What did I give Claire for her birthday?" 
 
 The agent's search has no threshold. It grades the found notes with a model instead.
 
-### Filters fix questions about dates
+#### Filters fix questions about dates
 
 The vectors capture the topic much better than the date. Without filters, the April outage comes before the July one when the question is about July. With the right filter, all nine questions have an expected note in first place.
 
-This is the best case. The filters come from the dataset, not from the agent, and they leave only 1 to 7 notes to choose from.
+This is the best case. The filters come from the dataset, not from the agent, and they leave only 1 to 7 notes to choose from. How often the agent sets them itself is measured [below](#tools).
 
-### The five worst questions
+#### The five worst questions
 
 No question missed completely. In these the expected note lost to another one by the widest margin:
 
@@ -91,9 +124,108 @@ No question missed completely. In these the expected note lost to another one by
 
 The month is often spelled out only in the title, and the title is not part of the embedded text ([#90](https://github.com/VladyslavSeliukov/VoiceVault/issues/90)).
 
+## Answers
+
+Both systems answer all 40 questions twice. For every answer the judge, Claude Haiku, gives two verdicts in separate calls:
+
+- **faithful**: share of the answer's claims that are supported by the notes the system saw. It does not show whether the question was answered.
+- **facts**: share of the expected facts that the answer states. For a question without an answer the only expected fact is that the answer says so.
+
+They are independent. "The notes do not name the mechanic" is fully faithful and has no facts. For the same reason a system that always refuses would look faithful, so the two are only read together.
+
+An error instead of an answer counts as no facts and is left out of **faithful**.
+
+### Why the judge can be trusted, and how far
+
+- It is another and stronger model than the one that answers, so it does not grade its own answers.
+- The prompts give rules for the unclear cases, such as rounding, other wording, or "the notes do not say this".
+- Code checks each verdict. A verdict that contradicts itself, or loses or rewords a fact, is asked again, and after three bad ones the run fails.
+- Before the first run it judged 16 prepared answers with known verdicts, such as an invented name, a wrong number and a false refusal, and got all of them right twice.
+- Its temperature cannot be set to 0: Claude Haiku 5.5 does not accept the parameter. How much its verdicts vary on the same answer is not measured yet.
+
+**Calibration: 5 of 5 answers agree, but not with a human.** Five answers, good and bad, were labelled by hand and compared with the verdicts. Agreement means the same "all supported or not" and the same split of facts. The labels were made with Claude Code, which had already seen the verdicts, and one of the five was debatable. This shows that the verdicts can be justified from the notes, not that a person would agree.
+
+**faithful** is probably too low. A review of 20 other claims the judge rejected, also done with Claude Code, found 8 right, 8 wrong and 4 debatable. The wrong ones are mostly words repeated from the question. They hit the agent more often, because its answers say more.
+
+### Baseline
+
+`qwen3.5:9b` answers without reasoning, commit `242a4a8` ([answers](results/2026-12-25_answers.json), [scores](results/2026-12-25_scores.json)). Average of two runs, with the range in brackets if they differ.
+
+| Questions | System | faithful | facts | Errors | Seconds |
+|---|---|---|---|---|---|
+| `processed` (20) | RAG | 100% | 95% | 0 | 23 |
+| | Agent | 92% (91-92) | 94% (92-95) | 2 | 72 |
+| `raw_only` (8) | RAG | 100% | 0% | 0 | 25 |
+| | Agent | 99% (98-100) | 0% | 0 | 121 |
+| `unanswerable` (6) | RAG | 97% | 100% | 0 | 22 |
+| | Agent | 89% (78-100) | 83% | 0 | 168 |
+| `get_note` (3) | RAG | 97% (93-100) | 100% | 0 | 26 |
+| | Agent | 97% (93-100) | 100% | 0 | 49 |
+| `list_tags` (3) | RAG | 98% (95-100) | 45% | 0 | 23 |
+| | Agent | 100% | 100% | 0 | 38 |
+
+Errors are counted over both runs, seconds are the median. Judging all 160 answers took 365,070 input and 42,185 output tokens of `claude-haiku-5-5`, about $0.06 at $0.10 and $0.50 per million. The answers themselves are free, the model is local.
+
+### Findings
+
+#### For a simple question the agent is not better, only slower
+
+Where the answer is in a note, both state about the same share of facts, and the agent takes three times as long. A search takes it at least three model calls: choose a tool, grade the results, answer.
+
+The facts differ on 6 of the 32 questions that can be answered from what the systems read:
+
+| Question | Better | Why |
+|---|---|---|
+| Two questions about which tags exist | Agent | It can request the list. `/rag` sees only the tags of the three notes it found |
+| The April car service | Agent | It filters by date. For `/rag` the note is fifth, and it takes three |
+| Compare the two car services | RAG | The agent fails in both runs on an empty search query ([#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94)) |
+| Goal and result of the funding round | RAG | In one of two runs the agent did not find the second note |
+| A birthday gift that is not in the notes | RAG | The agent presents a Mother's Day gift as the answer |
+
+**For looking up a fact, `/rag` is the better choice**: the same share of facts, three times faster. The agent is better where one search with three notes is not enough. It stays as a separate command for these cases.
+
+These numbers cannot settle whether the agent is needed. Every question is asked on its own, while follow-up questions, which only the agent supports, are not measured. [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92) now includes 25 dialogs and a rule for the decision. [#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94) has to be fixed before that.
+
+#### Neither invents what only the transcript knows
+
+In all 32 answers to `raw_only` questions the missing name, price or date was not made up. The facts are out of reach until the agent can read transcripts.
+
+#### The agent crashes on a search without words
+
+"Look at my notes tagged car..." ended with an error in both runs. Qwen calls the search with a tag but without a query. The tool rejects that and asks to fix the call, but an empty query is accepted, its vector has no dimensions, and Qdrant returns an error. Tracked in [#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94).
+
+#### The agent takes the date of a note for the date of the event
+
+It answers that the brakes were replaced on May 16, but the note gives no date. May 16 is the day it was recorded: the search results show it as `created`, and the agent repeats it as a fact.
+
+## Tools
+
+Only the first step of the agent runs, and the tool is not executed. Two runs over all 40 questions, commit `74579f2` ([results](results/2026-12-25_tools.json)).
+
+- **right tool**: share of questions where the first call is the expected tool.
+- **filters set**: share of the 9 questions naming a tag or a date where the search has exactly these filters.
+- **none invented**: share of the other 25 search questions where the search has no filters.
+
+A question where the agent did not search counts as wrong in both.
+
+| Model | right tool | filters set | none invented |
+|---|---|---|---|
+| `qwen3.5:9b` | 95% | 56% | 98% (96-100) |
+| `claude-haiku-5-5` | 100% | 78% | 100% |
+
+Claude used 93,108 input and 6,212 output tokens, about $0.01.
+
+- **Dates work, tags do not.** Both models turn "in July 2026" into the right days. Both ignore the tag in "my running notes" and "check my finance notes".
+- **Qwen sometimes answers without looking.** That happened in 4 of 80 cases, although every question needs a tool. In the answers eval it once said that it found no notes about the surgery, without having searched.
+- **A wrong filter is worse than none**, because it hides the note. That did not happen: the mistakes were missing filters, not wrong ones.
+
 ## Limits
 
-- **Small set.** One question is 3.6 points of hit@k, or 11 points for the questions with filters. A difference of one question proves nothing.
+- **Small set.** In the retrieval eval one question is 3.6 points of hit@k, or 11 points for the questions with filters. A difference of one question proves nothing.
 - **Risk of overfitting.** The threshold was compared on the same questions the table reports. A value tuned to two decimals would fit these 34 questions, not new ones. For the same reason, questions are not reworded after a miss.
 - **Synthetic notes.** They are cleaner and more alike than real recordings, so scores on a real vault will differ.
-- **Search only.** Whether the final answer is correct is not measured here.
+- **Two runs.** They show how much the answers vary, but are too few for small differences: one `processed` question is 5 points of **facts**.
+- **One model wrote it all.** The notes, the questions and the expected facts were written with Claude, and Claude is the judge.
+- **No dialogs.** Every question is asked on its own, so the memory of the agent is not measured ([#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92)).
+- **First call only.** The tool eval does not show whether the agent recovers from a wrong first step.
+- **One try.** The bot retries a failed agent run up to three times, the eval does not.

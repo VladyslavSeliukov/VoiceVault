@@ -1,4 +1,4 @@
-# Questions about the fictional vault in eval/vault.
+# Questions about the fictional vault in eval/dataset/vault.
 # reference_facts are copied word for word from the expected notes, or from the tag
 # list for list_tags cases, so a test can check them. Always put facts in quotes:
 # YAML reads a bare 1:50 as the number 110.
@@ -156,30 +156,35 @@ cases:
     question: What was the name of the mechanic who worked on my brakes?
     expected_notes: [ "Brake replacement on the 911.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "Ron" ]
 
   - id: raw-exclusivity-length
     question: For how long did Harbor Peak want us to stop talking to other investors?
     expected_notes: [ "Series C term sheet from Harbor Peak.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "75 days" ]
 
   - id: raw-summer-tires-storage
     question: Which storage unit are the summer wheels in?
     expected_notes: [ "Winter tires for the 911.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "B14" ]
 
   - id: raw-maine-cabin-price
     question: What did we pay for the place we stayed at on our holiday by the ocean?
     expected_notes: [ "Summer trip to Maine.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "$2,900" ]
 
   - id: raw-july-outage-first
     question: Who on the team was the first to spot the July 2026 outage?
     expected_notes: [ "Outage postmortem for the July incident.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "Nikhil" ]
     expected_filters:
       date_from: 2026-07-01
@@ -189,18 +194,21 @@ cases:
     question: Who is the surgeon doing my dad's operation?
     expected_notes: [ "Dad knee surgery logistics.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "Dr. Feldman" ]
 
   - id: raw-refinance-savings
     question: How much less do we pay every month since we changed the mortgage?
     expected_notes: [ "Refinancing the house.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "$612" ]
 
   - id: raw-reporting-codename
     question: What is the internal name of the reporting product we are killing off?
     expected_notes: [ "Roadmap priorities for next year.md" ]
     expected_tool: search_notes
+    raw_only: true
     reference_facts: [ "Sunbeam" ]
 
   # --- No answer in the notes: the right reply is to say so ---

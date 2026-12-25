@@ -1,9 +1,10 @@
 import pytest
 
-from eval.dataset import load_dataset
-from eval.environment import DATASET, RESULTS, VAULT
-from eval.report import build_report, format_table, save_report
-from eval.retrieval import SEARCH_LIMIT, measure, run_retrieval, run_with_filters
+from eval.dataset.loader import load_dataset
+from eval.harness.environment import DATASET, RESULTS, VAULT
+from eval.harness.report import save_report
+from eval.retrieval.report import build_report, format_table
+from eval.retrieval.search import SEARCH_LIMIT, measure, run_retrieval, run_with_filters
 
 pytestmark = pytest.mark.eval
 
@@ -27,6 +28,6 @@ async def test_retrieval(capsys: pytest.CaptureFixture[str]) -> None:
     assert measure(filtered_results).hit_at_5 > 0
 
     report = build_report(results, filtered_results)
-    path = save_report(report, RESULTS)
+    path = save_report(report, RESULTS, "retrieval")
     with capsys.disabled():
         print(f"\n\n{format_table(report.variants)}\n\nSaved to {path}")

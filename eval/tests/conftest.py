@@ -1,7 +1,9 @@
+from pathlib import Path
+
 import pytest
 from testcontainers.community.postgres import PostgresContainer
 
-from eval.environment import EVAL_DATABASE, EVAL_DIR, use_eval_environment
+from eval.harness.environment import EVAL_DATABASE, EVAL_DIR, use_eval_environment
 
 
 def _runs_alone(config: pytest.Config) -> bool:
@@ -18,6 +20,19 @@ def _runs_alone(config: pytest.Config) -> bool:
     return all(path.is_relative_to(EVAL_DIR) for path in paths)
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """Add an option to judge saved answers instead of collecting new ones.
+
+    Args:
+        parser: Parser of the pytest command line.
+    """
+    parser.addoption(
+        "--answers",
+        type=Path,
+        help="judge the answers saved in this file instead of collecting new ones",
+    )
+
+
 def pytest_configure(config: pytest.Config) -> None:
     """Switch to the eval environment, then load the fixtures.
 
@@ -31,7 +46,7 @@ def pytest_configure(config: pytest.Config) -> None:
         postgres = PostgresContainer("postgres:16-alpine", dbname=EVAL_DATABASE)
         config.add_cleanup(postgres.stop)
         use_eval_environment(postgres.start())
-        config.pluginmanager.import_plugin("eval.fixtures")
+        config.pluginmanager.import_plugin("eval.tests.fixtures")
 
 
 def pytest_ignore_collect(config: pytest.Config) -> bool | None:

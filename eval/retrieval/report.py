@@ -1,46 +1,13 @@
-import subprocess
 from collections.abc import Sequence
 from datetime import datetime
-from pathlib import Path
 
 from core.config import settings
-from eval.environment import EVAL_DIR
-from eval.retrieval import SEARCH_LIMIT, apply_threshold, measure
-from eval.schemas import RetrievalReport, RetrievalResult, RetrievalVariant
+from eval.harness.environment import EVAL_DIR
+from eval.harness.report import current_commit
+from eval.retrieval.schemas import RetrievalReport, RetrievalResult, RetrievalVariant
+from eval.retrieval.search import SEARCH_LIMIT, apply_threshold, measure
 
 THRESHOLDS = (0.3, 0.5, 0.7)
-
-
-def _git(repo: Path, *args: str) -> str:
-    """Run a git command.
-
-    Args:
-        repo: Folder to run it in.
-        *args: The command, without 'git'.
-
-    Returns:
-        What it printed, without the final newline.
-    """
-    command = subprocess.run(
-        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
-    )
-    return command.stdout.strip()
-
-
-def current_commit(repo: Path) -> str:
-    """Name the version of the code in a repository.
-
-    Saved results are ignored: a second run would otherwise always look changed.
-
-    Args:
-        repo: Root folder of the repository.
-
-    Returns:
-        Short commit hash, ending with '-dirty' if any other file differs from it.
-    """
-    commit = _git(repo, "rev-parse", "--short", "HEAD")
-    changes = _git(repo, "status", "--porcelain", "--", ".", ":!eval/results")
-    return f"{commit}-dirty" if changes else commit
 
 
 def _variant(
@@ -132,19 +99,3 @@ def format_table(variants: Sequence[RetrievalVariant]) -> str:
         line += "".join(f"{share:>8.0%}" for share in shares)
         lines.append(f"{line}{metrics.mrr:>7.2f}{_empty_share(variant):>8}")
     return "\n".join(lines)
-
-
-def save_report(report: RetrievalReport, folder: Path) -> Path:
-    """Write the report as JSON, replacing an earlier one of the same day.
-
-    Args:
-        report: Report to save.
-        folder: Folder for results, created if missing.
-
-    Returns:
-        Path of the written file.
-    """
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{report.created_at:%Y-%m-%d}_retrieval.json"
-    path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    return path

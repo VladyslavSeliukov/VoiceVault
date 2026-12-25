@@ -1,7 +1,7 @@
 import pytest
 
-from eval.metrics import hit_at_k, reciprocal_rank, summarize
-from eval.schemas import FoundNote, RetrievalResult
+from eval.retrieval.metrics import hit_at_k, reciprocal_rank, summarize
+from eval.retrieval.schemas import FoundNote, RetrievalResult
 
 
 def _result(retrieved: list[str], expected: list[str]) -> RetrievalResult:

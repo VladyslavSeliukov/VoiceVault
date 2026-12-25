@@ -1,5 +1,7 @@
 import json
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any, TypeVar
 
 import httpx
@@ -15,18 +17,57 @@ from modules.ai.llm.schemas import NoteAnalysis
 T = TypeVar("T", bound=BaseModel)
 
 
+@contextmanager
+def _llm_errors(operation_name: str) -> Iterator[None]:
+    """Count the failures of a request and turn them into LLMProcessingError.
+
+    Args:
+        operation_name: Label of the operation in the Prometheus metrics.
+
+    Yields:
+        Nothing; send the request and read the response inside the block.
+
+    Raises:
+        LLMProcessingError: If the API returns an error status code, a network issue
+            occurs, or the response structure is malformed.
+    """
+
+    def count(error_type: str) -> None:
+        """Count one failed operation."""
+        AIMetrics.OPERATION_ERRORS.labels(
+            operation=operation_name, provider="ollama", error_type=error_type
+        ).inc()
+
+    try:
+        yield
+    except httpx.HTTPStatusError as e:
+        count("http_error")
+        logger.exception("[llm] Ollama returned an error status code.")
+        raise LLMProcessingError("Ollama API returned an error status code.") from e
+    except httpx.RequestError as e:
+        count("network_error")
+        logger.exception("[llm] Failed to connect to Ollama or request timed out.")
+        raise LLMProcessingError("Network issue communicating with Ollama.") from e
+    except KeyError as e:
+        count("parsing_error")
+        logger.exception("[llm] Unexpected API response structure from Ollama.")
+        raise LLMProcessingError("Malformed API response structure.") from e
+
+
 async def _call_llm(
     system_prompt: str,
     user_prompt: str,
     temperature: float = 0.1,
     operation_name: str = "llm_generation",
+    think: bool | None = None,
 ) -> dict[str, Any]:
     """Asynchronously sends a request to the LLM server and retrieves the response.
 
     Acts as a private core utility for all network interactions with the LLM. It
     isolates the HTTP client logic and encapsulates the raw API response into a flexible
     dictionary, ensuring forward compatibility for future feature additions
-    (e.g., token usage tracking).
+    (e.g., token usage tracking). An error status code, a network issue or a malformed
+    response structure ends in LLMProcessingError.
 
     Args:
         system_prompt (str): The system prompt defining the LLM's behavior and
@@ -36,6 +77,8 @@ async def _call_llm(
             Defaults to 0.1 for deterministic tasks.
         operation_name (str, optional): Identifier for the specific LLM operation
             used in Prometheus metrics tracking. Defaults to "llm_generation".
+        think (bool | None, optional): Whether the model reasons before answering.
+            Defaults to None (the model's own default).
 
     Returns:
         dict[str, Any]: A dictionary containing:
@@ -44,10 +87,6 @@ async def _call_llm(
                 (if applicable).
             - 'raw_message' (dict[str, Any]): The complete, unparsed message object
                 from the API.
-
-    Raises:
-        LLMProcessingError: If the API returns an error status code, a network issue
-            occurs, or the response structure is malformed.
     """
     payload: dict[str, Any] = {
         "model": settings.LLM_MODEL,
@@ -62,18 +101,15 @@ async def _call_llm(
         "keep_alive": settings.OLLAMA_KEEP_ALIVE,
         "stream": False,
     }
+    if think is not None:
+        payload["think"] = think
 
+    logger.info(f"[llm] Sending request to Ollama (model: {settings.LLM_MODEL})...")
     async with httpx.AsyncClient(timeout=settings.OLLAMA_TIMEOUT_LLM) as client:
-        try:
-            logger.info(
-                f"[llm] Sending request to Ollama (model: {settings.LLM_MODEL})..."
-            )
+        with _llm_errors(operation_name):
             start_time = time.perf_counter()
-
             response = await client.post(
-                f"{settings.OLLAMA_API_BASE}/chat",
-                json=payload,
-                headers={"Content-Type": "application/json"},
+                f"{settings.OLLAMA_API_BASE}/chat", json=payload
             )
             response.raise_for_status()
 
@@ -82,37 +118,16 @@ async def _call_llm(
                 operation=operation_name, provider="ollama"
             ).observe(elapsed_time)
 
-            response_data = response.json()
-            message: dict[str, Any] = response_data.get("message", {})
+            message: dict[str, Any] = response.json().get("message", {})
 
-            logger.info(
-                f"[llm] Successfully received response from Ollama in "
-                f"{elapsed_time:.2f}s."
-            )
-
-            return {
-                "content": message.get("content") or "",
-                "reasoning_content": message.get("reasoning_content") or "",
-                "raw_message": message,
-            }
-        except httpx.HTTPStatusError as e:
-            AIMetrics.OPERATION_ERRORS.labels(
-                operation=operation_name, provider="ollama", error_type="http_error"
-            ).inc()
-            logger.exception("[llm] Ollama returned an error status code.")
-            raise LLMProcessingError("Ollama API returned an error status code.") from e
-        except httpx.RequestError as e:
-            AIMetrics.OPERATION_ERRORS.labels(
-                operation=operation_name, provider="ollama", error_type="network_error"
-            ).inc()
-            logger.exception("[llm] Failed to connect to Ollama or request timed out.")
-            raise LLMProcessingError("Network issue communicating with Ollama.") from e
-        except KeyError as e:
-            AIMetrics.OPERATION_ERRORS.labels(
-                operation=operation_name, provider="ollama", error_type="parsing_error"
-            ).inc()
-            logger.exception("[llm] Unexpected API response structure from Ollama.")
-            raise LLMProcessingError("Malformed API response structure.") from e
+    logger.info(
+        f"[llm] Successfully received response from Ollama in {elapsed_time:.2f}s."
+    )
+    return {
+        "content": message.get("content") or "",
+        "reasoning_content": message.get("reasoning_content") or "",
+        "raw_message": message,
+    }
 
 
 async def extract_structured_data[T: BaseModel](
@@ -210,9 +225,11 @@ async def generate_rag_response(query: str, context: str) -> str:
     """Generates a contextual answer using the local LLM based on retrieved notes.
 
     Constructs a prompt combining the user's query with the aggregated context
-    from the Obsidian vault and sends it to the LLM. If the model fails to
-    return standard content (e.g., due to formatting constraints), it attempts
-    to fall back to the internal reasoning content.
+    from the Obsidian vault and sends it to the LLM. Reasoning is turned off: the
+    answer is already in the context, and the user waits for it in the chat.
+
+    If the model fails to return standard content (e.g., due to formatting
+    constraints), it attempts to fall back to the internal reasoning content.
 
     Args:
         query (str): The user's specific question to be answered.
@@ -229,6 +246,7 @@ async def generate_rag_response(query: str, context: str) -> str:
         user_prompt=query,
         temperature=0.1,
         operation_name="rag_generation",
+        think=False,
     )
 
     content: str = llm_response["content"]

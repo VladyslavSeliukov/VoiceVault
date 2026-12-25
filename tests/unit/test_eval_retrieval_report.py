@@ -1,11 +1,8 @@
-import subprocess
-from pathlib import Path
-
 import pytest
 
 from core.config import settings
-from eval.report import build_report, current_commit, format_table, save_report
-from eval.schemas import FoundNote, RetrievalReport, RetrievalResult
+from eval.retrieval.report import build_report, format_table
+from eval.retrieval.schemas import FoundNote, RetrievalReport, RetrievalResult
 
 
 def _result(
@@ -14,12 +11,6 @@ def _result(
     """Return the search result of one question."""
     found = [FoundNote(filepath=n, score=score) for n, score in retrieved.items()]
     return RetrievalResult(case_id=case_id, expected_notes=expected, found=found)
-
-
-def _git(repo: Path, *args: str) -> None:
-    """Run git in a test repository."""
-    identity = ["-c", "user.name=test", "-c", "user.email=test@example.com"]
-    subprocess.run(["git", *identity, *args], cwd=repo, check=True, capture_output=True)
 
 
 @pytest.fixture
@@ -37,20 +28,6 @@ def report() -> RetrievalReport:
     ]
     filtered = [_result("service", {"September.md": 0.4}, ["September.md"])]
     return build_report(results, filtered)
-
-
-@pytest.fixture
-def repo(tmp_path: Path) -> Path:
-    """Create a git repository with one commit.
-
-    Returns:
-        Its root folder.
-    """
-    _git(tmp_path, "init")
-    (tmp_path / "code.py").write_text("limit = 5")
-    _git(tmp_path, "add", ".")
-    _git(tmp_path, "commit", "--no-verify", "-m", "first")
-    return tmp_path
 
 
 def test_report_compares_filters_on_the_same_questions(report: RetrievalReport) -> None:
@@ -91,33 +68,8 @@ def test_format_table(report: RetrievalReport) -> None:
     ]
 
 
-def test_save_report(report: RetrievalReport, tmp_path: Path) -> None:
-    """Verifies the file is named by date and can be read back."""
-    path = save_report(report, tmp_path / "results")
-
-    text = path.read_text(encoding="utf-8")
-    assert path.name == f"{report.created_at:%Y-%m-%d}_retrieval.json"
-    assert RetrievalReport.model_validate_json(text) == report
-
-
 def test_places_follow_expected_notes() -> None:
     """Verifies each expected note gets its own place, or none if not found."""
     result = _result("services", {"a": 0.9, "b": 0.8, "c": 0.7}, ["c", "x", "a"])
 
     assert result.places == [3, None, 1]
-
-
-def test_commit_of_a_clean_repository(repo: Path) -> None:
-    """Verifies saved results do not count as changed code."""
-    (repo / "eval" / "results").mkdir(parents=True)
-    (repo / "eval" / "results" / "old.json").write_text("{}")
-
-    assert not current_commit(repo).endswith("-dirty")
-
-
-@pytest.mark.parametrize("name", ["code.py", "new.py"])
-def test_commit_with_uncommitted_code_is_marked(repo: Path, name: str) -> None:
-    """Verifies both edited and new files mark the commit as not exact."""
-    (repo / name).write_text("limit = 10")
-
-    assert current_commit(repo).endswith("-dirty")

@@ -6,7 +6,7 @@ from sqlalchemy import delete, func, select
 from core.config import settings
 from core.db import AsyncSessionLocal
 from core.logger import logger
-from eval.environment import EVAL_COLLECTION, EVAL_DATABASE, NOTES_COUNT, VAULT
+from eval.harness.environment import EVAL_COLLECTION, EVAL_DATABASE, NOTES_COUNT, VAULT
 from models.note_index import NoteIndex
 from models.tag import Tag
 from modules.ai import embeddings

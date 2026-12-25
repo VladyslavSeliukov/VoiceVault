@@ -5,7 +5,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from eval.dataset import load_dataset
+from eval.dataset.loader import load_dataset
 from tests.helpers import eval_case
 
 

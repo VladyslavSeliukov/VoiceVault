@@ -1,6 +1,6 @@
 import base64
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, call
 
 import pytest
 from aiogram.filters import CommandObject
@@ -47,24 +47,37 @@ class TestRAGCommandHandler:
         status_msg: Any = mocker.AsyncMock()
         mock_message.answer.return_value = status_msg
 
+        mocker.patch("modules.rag.service.generate_embedding", return_value=[0.1])
         mocker.patch(
-            "modules.telegram.handlers.rag.generate_embedding", return_value=[0.1]
+            "modules.rag.service.search_vectors",
+            return_value=["Gym.md", "Diet.md"],
         )
         mocker.patch(
-            "modules.telegram.handlers.rag.search_vectors", return_value=["test.md"]
+            "modules.rag.service.read_note_content",
+            side_effect=["Leg day", "No sugar"],
         )
-        mocker.patch(
-            "modules.telegram.handlers.rag.read_note_content", return_value="Content"
-        )
-        mocker.patch(
+        generate = mocker.patch(
             "modules.telegram.handlers.rag.generate_rag_response",
-            return_value="RAG Answer",
+            return_value="**RAG** Answer",
         )
 
         await handle_rag_command(mock_message, command)
 
         mock_message.answer.assert_called_once_with(UI.RAG_SEARCHING)
-        assert status_msg.edit_text.call_count == 2
+        generate.assert_awaited_once_with(
+            query="My query",
+            context=(
+                "--- Note: Gym.md ---\nLeg day\n\n--- Note: Diet.md ---\nNo sugar"
+            ),
+        )
+        answer = UI.RAG_ANSWER.format(
+            answer="<b>RAG</b> Answer",
+            sources="- <code>Gym.md</code>\n- <code>Diet.md</code>",
+        )
+        assert status_msg.edit_text.await_args_list == [
+            call(UI.RAG_ANALYZING),
+            call(answer),
+        ]
 
     async def test_rag_command_no_vectors(self, mock_message: Any, mocker: Any) -> None:
         """Verify fallback UI message when Qdrant returns no matching vectors."""
@@ -72,10 +85,8 @@ class TestRAGCommandHandler:
         status_msg: Any = mocker.AsyncMock()
         mock_message.answer.return_value = status_msg
 
-        mocker.patch(
-            "modules.telegram.handlers.rag.generate_embedding", return_value=[0.1]
-        )
-        mocker.patch("modules.telegram.handlers.rag.search_vectors", return_value=[])
+        mocker.patch("modules.rag.service.generate_embedding", return_value=[0.1])
+        mocker.patch("modules.rag.service.search_vectors", return_value=[])
 
         await handle_rag_command(mock_message, command)
         status_msg.edit_text.assert_called_once_with(UI.RAG_NO_NOTES)
@@ -88,15 +99,9 @@ class TestRAGCommandHandler:
         status_msg: Any = mocker.AsyncMock()
         mock_message.answer.return_value = status_msg
 
-        mocker.patch(
-            "modules.telegram.handlers.rag.generate_embedding", return_value=[0.1]
-        )
-        mocker.patch(
-            "modules.telegram.handlers.rag.search_vectors", return_value=["test.md"]
-        )
-        mocker.patch(
-            "modules.telegram.handlers.rag.read_note_content", return_value=None
-        )
+        mocker.patch("modules.rag.service.generate_embedding", return_value=[0.1])
+        mocker.patch("modules.rag.service.search_vectors", return_value=["test.md"])
+        mocker.patch("modules.rag.service.read_note_content", return_value=None)
 
         await handle_rag_command(mock_message, command)
         status_msg.edit_text.assert_called_once_with(UI.RAG_MISSING_FILES)
@@ -110,7 +115,7 @@ class TestRAGCommandHandler:
         mock_message.answer.return_value = status_msg
 
         mocker.patch(
-            "modules.telegram.handlers.rag.generate_embedding",
+            "modules.rag.service.generate_embedding",
             side_effect=VoiceVaultError("Domain issue"),
         )
 
@@ -126,7 +131,7 @@ class TestRAGCommandHandler:
         mock_message.answer.return_value = status_msg
 
         mocker.patch(
-            "modules.telegram.handlers.rag.generate_embedding",
+            "modules.rag.service.generate_embedding",
             side_effect=Exception("Boom"),
         )
 
