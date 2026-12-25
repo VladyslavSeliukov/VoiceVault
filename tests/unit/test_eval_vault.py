@@ -1,5 +1,5 @@
 from eval.harness.environment import NOTES_COUNT, VAULT
-from modules.obsidian.frontmatter import parse_note, raw_filename
+from modules.obsidian.frontmatter import parse_note, transcript_filename
 
 
 def test_every_processed_note_links_to_its_own_raw_transcript() -> None:
@@ -11,7 +11,7 @@ def test_every_processed_note_links_to_its_own_raw_transcript() -> None:
         meta = parse_note(path.read_text(encoding="utf-8")).meta
         assert meta.type == "Analysed", path.name
         assert meta.created is not None, path.name
-        linked.add(raw_filename(meta))
+        linked.add(transcript_filename(meta))
 
     assert len(raw_files) == NOTES_COUNT
     assert linked == raw_files

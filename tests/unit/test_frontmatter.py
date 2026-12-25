@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from modules.obsidian.frontmatter import make_snippet, parse_note, raw_filename
+from modules.obsidian.frontmatter import make_snippet, parse_note, transcript_filename
 from modules.obsidian.schemas import NoteMeta
 
 PROCESSED_NOTE = """---
@@ -113,12 +113,12 @@ def test_snippet_keeps_lines_that_start_with_an_obsidian_tag() -> None:
     ],
     ids=["as_the_bot_writes", "no_extension", "label", "spaces"],
 )
-def test_raw_filename_reads_every_form_of_the_link(source: str) -> None:
+def test_transcript_filename_reads_every_form_of_the_link(source: str) -> None:
     """The bot writes one form, but Obsidian and the user may change it."""
-    assert raw_filename(NoteMeta(source=source)) == "raw_voice_1.md"
+    assert transcript_filename(NoteMeta(source=source)) == "raw_voice_1.md"
 
 
 @pytest.mark.parametrize("source", [None, "", "raw_voice_1.md", "[[]]"])
-def test_raw_filename_without_a_link(source: str | None) -> None:
+def test_transcript_filename_without_a_link(source: str | None) -> None:
     """Without a link there is no filename, and nothing is raised."""
-    assert raw_filename(NoteMeta(source=source)) is None
+    assert transcript_filename(NoteMeta(source=source)) is None

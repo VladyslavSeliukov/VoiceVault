@@ -179,7 +179,7 @@ class Settings(BaseSettings):
     AGENT_MAX_REWRITES: int = Field(default=2, ge=0)
     AGENT_GRADE_ATTEMPTS: int = Field(default=3, ge=1)
     AGENT_HISTORY_MAX_TOKENS: int = 1800
-    AGENT_TRANSCRIPT_MAX_TOKENS: int = Field(default=2000, ge=0)
+    AGENT_TRANSCRIPT_MAX_TOKENS: int = Field(default=2000, ge=100)
     AGENT_CHECKPOINT_POOL_MIN_SIZE: int = 1
     AGENT_CHECKPOINT_POOL_MAX_SIZE: int = 10
 

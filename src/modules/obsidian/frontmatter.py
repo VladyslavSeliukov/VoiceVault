@@ -51,7 +51,7 @@ def parse_note(text: str) -> ParsedNote:
     return ParsedNote(meta=meta, body=body)
 
 
-def raw_filename(meta: NoteMeta) -> str | None:
+def transcript_filename(meta: NoteMeta) -> str | None:
     """Take the filename of the raw transcript out of a note's 'source' link.
 
     The name comes from a file the user can edit, so it is not checked here to

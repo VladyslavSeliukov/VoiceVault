@@ -60,7 +60,7 @@ def mock_transcript(mocker: Any) -> AsyncMock:
         Mock that takes the note's text and returns the transcript.
     """
     mock: AsyncMock = mocker.patch(
-        "modules.rag.transcripts.read_raw_transcript",
+        "modules.ai.tools.core.read_raw_transcript",
         new_callable=AsyncMock,
         return_value="squats with Anna",
     )

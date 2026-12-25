@@ -6,7 +6,7 @@ import pytest
 from eval.dataset.loader import load_dataset
 from eval.dataset.schemas import EvalCase
 from eval.harness.environment import DATASET, VAULT
-from modules.obsidian.frontmatter import parse_note, raw_filename
+from modules.obsidian.frontmatter import parse_note, transcript_filename
 from modules.obsidian.schemas import ParsedNote
 
 CASES = load_dataset(DATASET, VAULT).cases
@@ -33,7 +33,7 @@ def _raw(name: str) -> str:
     Returns:
         Text of the transcript.
     """
-    filename = raw_filename(_processed(name).meta)
+    filename = transcript_filename(_processed(name).meta)
     assert filename is not None, f"{name} has no source link"
     return (VAULT / "RAW" / filename).read_text(encoding="utf-8")
 

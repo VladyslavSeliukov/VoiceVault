@@ -3,8 +3,21 @@ from modules.ai.budget import fit_texts
 from modules.obsidian.service import read_raw_transcript
 
 
+def join_transcript(note: str, transcript: str) -> str:
+    """Put a transcript below the note it belongs to.
+
+    Args:
+        note: Full text of the note.
+        transcript: Text of its transcript.
+
+    Returns:
+        Both texts, the way the model sees them.
+    """
+    return f"{note.rstrip()}\n\nFull transcript:\n{transcript}"
+
+
 async def add_transcripts(notes: list[str], max_tokens: int) -> list[str]:
-    """Put the raw transcript of each note below the note.
+    """Add the raw transcripts of several notes, sharing one token budget.
 
     The notes are never cut: they hold the date, the tags and the main points,
     which transcripts do not have.
@@ -23,8 +36,9 @@ async def add_transcripts(notes: list[str], max_tokens: int) -> list[str]:
     cut = sum(
         before != after for before, after in zip(transcripts, fitted, strict=True)
     )
-    logger.info(f"[rag] Transcripts: {sum(map(bool, fitted))} added, {cut} cut")
+    added = sum(map(bool, fitted))
+    logger.info(f"[rag] {added} of {len(notes)} notes got a transcript, {cut} cut")
     return [
-        f"{note.rstrip()}\n\nFull transcript:\n{transcript}" if transcript else note
+        join_transcript(note, transcript) if transcript else note
         for note, transcript in zip(notes, fitted, strict=True)
     ]

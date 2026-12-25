@@ -9,7 +9,7 @@ from core.exceptions import VaultIOError
 from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
 from modules.ai.llm.schemas import NoteAnalysis
-from modules.obsidian.frontmatter import parse_note, raw_filename
+from modules.obsidian.frontmatter import parse_note, transcript_filename
 
 
 async def _write_obsidian_note(
@@ -211,10 +211,8 @@ async def read_raw_transcript(note_text: str) -> str | None:
     Returns:
         The text of the transcript, or None if there is none to read.
     """
-    filename = raw_filename(parse_note(note_text).meta)
+    filename = transcript_filename(parse_note(note_text).meta)
     if filename is None:
-        logger.info("[obsidian] The note has no link to a raw transcript")
         return None
-
-    transcript = await _read_vault_file("RAW", filename)
-    return transcript.strip() or None if transcript else None
+    transcript = await _read_vault_file("RAW", filename) or ""
+    return transcript.strip() or None

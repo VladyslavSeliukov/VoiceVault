@@ -7,11 +7,16 @@ from core.config import settings
 from core.exceptions import NoteNotFoundError
 from core.logger import logger
 from core.redis import RedisKeys
+from modules.ai.budget import cut_to_tokens
 from modules.ai.embeddings import generate_embedding
 from modules.ai.llm.schemas import NoteAnalysis
 from modules.ai.tools.schemas import CreatedNote
-from modules.obsidian.service import read_note_content, save_processed_note
-from modules.rag.transcripts import add_transcripts
+from modules.obsidian.service import (
+    read_note_content,
+    read_raw_transcript,
+    save_processed_note,
+)
+from modules.rag.transcripts import join_transcript
 from modules.tags.service import get_all_tags
 from modules.vector import qdrant
 from modules.vector.schemas import NoteHit
@@ -83,10 +88,11 @@ async def get_note(filename: str, include_raw: bool = False) -> str:
     if not include_raw:
         return content
 
-    [with_raw] = await add_transcripts([content], settings.AGENT_TRANSCRIPT_MAX_TOKENS)
-    if with_raw == content:
+    transcript = await read_raw_transcript(content)
+    if transcript is None:
         return f"{content.rstrip()}\n\n{NO_TRANSCRIPT}"
-    return with_raw
+    short = cut_to_tokens(transcript, settings.AGENT_TRANSCRIPT_MAX_TOKENS)
+    return join_transcript(content, short)
 
 
 async def list_tags(session: AsyncSession) -> list[str]:
