@@ -1,6 +1,5 @@
 from eval.harness.environment import NOTES_COUNT, VAULT
-from modules.obsidian.frontmatter import parse_note
-from tests.helpers import raw_filename
+from modules.obsidian.frontmatter import parse_note, raw_filename
 
 
 def test_every_processed_note_links_to_its_own_raw_transcript() -> None:

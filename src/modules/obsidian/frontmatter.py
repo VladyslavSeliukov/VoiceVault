@@ -11,6 +11,8 @@ from modules.obsidian.schemas import NoteMeta, ParsedNote
 _DELIMITER = "---\n"
 # A space after the hashes tells a heading from an Obsidian "#tag".
 _HEADING = re.compile(r"#{1,6}\s")
+# Obsidian also allows a label after the target: "[[note.md|label]]".
+_LINK_TARGET = re.compile(r"\[\[([^\[\]|]+)")
 
 
 def parse_note(text: str) -> ParsedNote:
@@ -47,6 +49,25 @@ def parse_note(text: str) -> ParsedNote:
         meta = NoteMeta()
 
     return ParsedNote(meta=meta, body=body)
+
+
+def raw_filename(meta: NoteMeta) -> str | None:
+    """Take the filename of the raw transcript out of a note's 'source' link.
+
+    The name comes from a file the user can edit, so it is not checked here to
+    be a safe path: whoever opens the file has to do that.
+
+    Args:
+        meta: Metadata of a processed note.
+
+    Returns:
+        The filename with its extension, which Obsidian may leave out of a link,
+        or None if the note has no link.
+    """
+    link = _LINK_TARGET.search(meta.source or "")
+    if link is None:
+        return None
+    return link[1].strip().removesuffix(".md") + ".md"
 
 
 def make_snippet(body: str, max_chars: int) -> str:

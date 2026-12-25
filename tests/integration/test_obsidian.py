@@ -10,6 +10,7 @@ from modules.obsidian.frontmatter import parse_note
 from modules.obsidian.service import (
     _write_obsidian_note,
     read_note_content,
+    read_raw_transcript,
     save_processed_note,
     save_raw_transcript,
 )
@@ -209,6 +210,67 @@ class TestNoteReadingOperations:
         monkeypatch.setattr(settings, "OBSIDIAN_DIR", str(vault_link))
 
         assert await read_note_content("Gym.md") == "gym"
+
+    async def test_read_note_content_broken_encoding(
+        self, isolate_filesystem: Any
+    ) -> None:
+        """Verifies a file that is not UTF-8 counts as unreadable."""
+        path = Path(settings.OBSIDIAN_DIR) / "Processed" / "broken.md"
+        path.write_bytes(b"\xff\xfe")
+
+        assert await read_note_content("broken.md") is None
+
+
+class TestRawTranscriptReading:
+    """Tests for following a note's link to its raw transcript."""
+
+    async def test_reads_what_the_bot_saved(
+        self, isolate_filesystem: Any, dummy_analysis: NoteAnalysis
+    ) -> None:
+        """Verifies the link the bot writes leads back to the transcript."""
+        raw = await save_raw_transcript("The mechanic was Ron.", "file123")
+        note = await read_note_content(await save_processed_note(dummy_analysis, raw))
+        assert note is not None
+
+        assert await read_raw_transcript(note) == "The mechanic was Ron."
+
+    @pytest.mark.parametrize(
+        "note",
+        [
+            "Old note without frontmatter",
+            "---\ntype: Analysed\n---\nNo source",
+            "---\nsource: '[[gone.md]]'\n---\nThe file was deleted",
+            "---\nsource: '[[blank.md]]'\n---\nThe file is empty",
+        ],
+        ids=["no_frontmatter", "no_source", "missing_file", "blank_file"],
+    )
+    async def test_no_transcript_is_not_an_error(
+        self, isolate_filesystem: Any, note: str
+    ) -> None:
+        """Verifies the caller gets None and can go on with the note itself."""
+        (Path(settings.OBSIDIAN_DIR) / "RAW" / "blank.md").write_text(" \n")
+
+        assert await read_raw_transcript(note) is None
+
+    @pytest.mark.parametrize(
+        "target",
+        ["../Processed/secret.md", "../../secret.md", "{vault}/Processed/secret.md"],
+        ids=["other_folder", "outside_the_vault", "absolute"],
+    )
+    async def test_link_cannot_leave_the_raw_folder(
+        self, isolate_filesystem: Any, target: str
+    ) -> None:
+        """Verifies an edited link does not put other files into the prompt.
+
+        Every target exists, so None proves the path check rejected it.
+        """
+        vault = Path(settings.OBSIDIAN_DIR)
+        for path in (vault / "Processed" / "secret.md", vault.parent / "secret.md"):
+            path.write_text("private", encoding="utf-8")
+        link = target.format(vault=vault)
+        assert (vault / "RAW" / link).resolve().is_file()
+
+        assert await read_raw_transcript(f"---\nsource: '[[{link}]]'\n---\n") is None
 
 
 class TestInternalUtilities:
