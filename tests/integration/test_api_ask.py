@@ -27,6 +27,7 @@ def model(mocker: Any) -> StreamingChatModel:
     model = StreamingChatModel(replies=[])
     mocker.patch("modules.agent.runtime.get_chat_model", return_value=model)
     mocker.patch("modules.agent.runtime.load_agent_tools", return_value=[search])
+    mocker.patch("api.main.start_metrics_server")
     return model
 
 
@@ -179,6 +180,30 @@ async def test_client_that_leaves_stops_the_agent_and_frees_the_session(
     answer = await client.post("/api/ask", json=_body(session_id, "And now?"))
     assert 'event: done\ndata: {"answer":"again ","sources":[]}' in answer.text
     assert [m.text for m in model.seen[-1][1:]] == ["And now?"]
+
+
+async def test_stopped_server_does_not_leave_the_session_locked(
+    model: StreamingChatModel,
+) -> None:
+    """Verifies a restart in the middle of an answer cleans up like a break does.
+
+    The lock is checked at once: a real process ends here and would clean up nothing
+    later.
+    """
+    assert settings.API_KEY is not None
+    model.replies, model.hang_after = [AIMessage("one two three")], 1
+    headers = {"X-API-Key": settings.API_KEY.get_secret_value()}
+    url = f"http://127.0.0.1:{(port := find_available_port())}/api/ask"
+
+    async with AsyncClient(headers=headers) as client:
+        async with serve(create_app(), port, grace_seconds=1):
+            request = client.build_request("POST", url, json=_body("restart"))
+            response = await client.send(request, stream=True)
+            assert await _is_locked("restart")
+        await response.aclose()
+
+    assert not await _is_locked("restart")
+    assert "agent" not in {task.get_name() for task in asyncio.all_tasks()}
 
 
 async def test_second_question_of_a_busy_session_is_refused(

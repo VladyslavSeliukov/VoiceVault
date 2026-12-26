@@ -119,7 +119,12 @@ services:
   api:
     build: .
     container_name: api
-    command: uvicorn api.main:create_app --factory --host 0.0.0.0 --port 8000
+    # A stopping server lets answers finish, like the worker does. The limit is shorter
+    # than Docker's: a killed process would leave its sessions locked for half an hour.
+    command: >
+      uvicorn api.main:create_app --factory --host 0.0.0.0 --port 8000
+      --timeout-graceful-shutdown 170
+    stop_grace_period: 180s
     env_file: .env
     ports:
       - "127.0.0.1:8000:8000"

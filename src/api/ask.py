@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
-from api.dependencies import get_agent_graph, require_api_key
+from api.dependencies import get_agent_graph, require_api_key, track_request
 from api.schemas import AskRequest
 from core.exceptions import AgentBusyError
 from modules.agent.runs import thread_lock
@@ -13,7 +13,9 @@ from modules.agent.stream import answer_in_background
 from modules.ai.agent.graph import AgentGraph
 
 router = APIRouter(
-    prefix="/api", tags=["agent"], dependencies=[Depends(require_api_key)]
+    prefix="/api",
+    tags=["agent"],
+    dependencies=[Depends(require_api_key), Depends(track_request)],
 )
 
 # The lock is released a moment after the client has read the last event. Without

@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -14,16 +15,21 @@ from modules.agent.runtime import (
     open_checkpoint_pool,
 )
 
+# Enough to stop the model and to release a lock in Redis.
+CLEANUP_TIMEOUT_SECONDS = 5
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Prepare the agent before the first request and clean up after the last one.
 
     The pool is closed even if the graph cannot be built, for example because the
-    MCP server does not answer.
+    MCP server does not answer. Requests that the server has cancelled finish their
+    clean-up before that, see track_request.
 
     Args:
-        app: The application; its state keeps the graph for the requests.
+        app: The application; its state keeps the graph for the requests, and the
+            requests themselves.
 
     Yields:
         Nothing; the application serves requests during the pause.
@@ -35,8 +41,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     pool = await open_checkpoint_pool()
     try:
         app.state.agent_graph = await create_agent_graph(pool)
+        app.state.unfinished_requests = set()
         logger.info("[api] Ready")
         yield
+        if app.state.unfinished_requests:
+            await asyncio.wait(
+                app.state.unfinished_requests, timeout=CLEANUP_TIMEOUT_SECONDS
+            )
     finally:
         logger.info("[api] Closing the agent checkpoint pool...")
         await pool.close()

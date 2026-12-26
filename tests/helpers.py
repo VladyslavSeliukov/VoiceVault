@@ -44,17 +44,28 @@ def api_client(app: FastAPI) -> AsyncClient:
 
 
 @asynccontextmanager
-async def serve(app: ASGIApp, port: int) -> AsyncGenerator[None, None]:
+async def serve(
+    app: ASGIApp, port: int, *, grace_seconds: int | None = None
+) -> AsyncGenerator[None, None]:
     """Run an application on a real port and stop it the way Docker does.
 
     Args:
         app: The application.
         port: Port to listen on.
+        grace_seconds: How long a stopping server waits for unfinished responses;
+            None for as long as they take.
 
     Yields:
         Nothing, once the server accepts connections.
     """
-    server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="error"))
+    server = uvicorn.Server(
+        uvicorn.Config(
+            app,
+            port=port,
+            log_level="error",
+            timeout_graceful_shutdown=grace_seconds,
+        )
+    )
     serving = asyncio.create_task(server.serve())
     async with asyncio.timeout(5):
         while not server.started:

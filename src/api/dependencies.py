@@ -1,5 +1,6 @@
+import asyncio
 import secrets
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Request, Security
 from fastapi.security import APIKeyHeader
@@ -23,6 +24,21 @@ async def get_agent_graph(request: Request) -> AgentGraph:
     """
     graph: AgentGraph = request.app.state.agent_graph
     return graph
+
+
+async def track_request(request: Request) -> None:
+    """Remember a request that has something to clean up, so the shutdown can wait.
+
+    A stopping server cancels long requests but does not wait for them, and the
+    process would end before they release their locks.
+
+    Args:
+        request: The request; it knows the application that serves it.
+    """
+    unfinished: set[asyncio.Task[Any]] = request.app.state.unfinished_requests
+    if task := asyncio.current_task():
+        unfinished.add(task)
+        task.add_done_callback(unfinished.discard)
 
 
 async def require_api_key(key: Annotated[str, Security(api_key_header)]) -> None:
