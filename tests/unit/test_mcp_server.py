@@ -342,6 +342,14 @@ async def test_http_with_the_token_offers_the_tools(http_server: ASGIServer) -> 
     assert reply == (texts.note_not_found("Nope.md"), True)
 
 
+async def test_health_is_open_without_the_token(http_server: ASGIServer) -> None:
+    """Verifies Docker can check the server without knowing the secret."""
+    async with http_server.http_client() as http:
+        response = await http.get("/health")
+
+    assert (response.status_code, response.text) == (200, "ok")
+
+
 def test_transport_comes_from_settings(
     mocker: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:

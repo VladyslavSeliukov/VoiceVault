@@ -1,5 +1,7 @@
 from fastmcp import FastMCP
 from fastmcp.exceptions import ResourceError, ToolError
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
 
 from core.config import settings
 from core.db import AsyncSessionLocal
@@ -129,6 +131,21 @@ async def note(filename: str) -> str:
         return await core.get_note(filename)
     except NoteNotFoundError as e:
         raise ResourceError(texts.note_not_found(filename)) from e
+
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health(_request: Request) -> PlainTextResponse:
+    """Tell Docker that the server accepts requests.
+
+    The route is open without the token, so it says nothing else.
+
+    Args:
+        _request: The HTTP request; FastMCP passes it to every route.
+
+    Returns:
+        The text "ok".
+    """
+    return PlainTextResponse("ok")
 
 
 def main() -> None:
