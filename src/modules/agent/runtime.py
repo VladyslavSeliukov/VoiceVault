@@ -11,7 +11,8 @@ from core.config import settings
 from core.logger import logger
 from core.metrics.definitions import AgentMetrics
 from modules.agent.schemas import AgentErrorType
-from modules.ai.agent.graph import UNKNOWN_TOOL
+from modules.ai.agent.graph import UNKNOWN_TOOL, AgentGraph, build_agent_graph
+from modules.ai.providers import get_chat_model
 from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
 from modules.ai.tools.mcp import build_mcp_client, load_mcp_tools
 
@@ -124,6 +125,25 @@ async def load_agent_tools() -> list[BaseTool]:
         return AGENT_TOOLS
     logger.info(f"[agent] Loading tools from {settings.MCP_SERVER_URL}")
     return await load_mcp_tools(build_mcp_client())
+
+
+async def create_agent_graph(pool: CheckpointPool) -> AgentGraph:
+    """Build the agent every process of the application runs.
+
+    The worker and the HTTP API both call this at startup, so a question gets
+    the same model, tools and memory wherever it was asked.
+
+    Args:
+        pool: Open pool from open_checkpoint_pool. The caller closes it.
+
+    Returns:
+        The compiled graph, which saves every dialog to Postgres.
+    """
+    return build_agent_graph(
+        get_chat_model("agent"),
+        await load_agent_tools(),
+        await create_checkpointer(pool),
+    )
 
 
 def init_agent_metrics() -> None:

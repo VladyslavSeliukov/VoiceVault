@@ -6,13 +6,10 @@ from core.config import settings
 from core.logger import logger
 from core.metrics.server import start_metrics_server
 from modules.agent.runtime import (
-    create_checkpointer,
+    create_agent_graph,
     init_agent_metrics,
-    load_agent_tools,
     open_checkpoint_pool,
 )
-from modules.ai.agent.graph import build_agent_graph
-from modules.ai.providers import get_chat_model
 from modules.vector.qdrant import init_qdrant
 
 scheduler = TaskiqScheduler(
@@ -37,12 +34,9 @@ async def startup_event(state: TaskiqState) -> None:
     logger.info("[worker] Running startup tasks: Initializing Qdrant...")
     await init_qdrant(settings.QDRANT_COLLECTION_NAME)
 
-    logger.info("[worker] Preparing the agent checkpointer...")
+    logger.info("[worker] Preparing the agent...")
     state.checkpoint_pool = await open_checkpoint_pool()
-    checkpointer = await create_checkpointer(state.checkpoint_pool)
-    state.agent_graph = build_agent_graph(
-        get_chat_model("agent"), await load_agent_tools(), checkpointer
-    )
+    state.agent_graph = await create_agent_graph(state.checkpoint_pool)
 
 
 @broker.on_event(TaskiqEvents.WORKER_SHUTDOWN)
