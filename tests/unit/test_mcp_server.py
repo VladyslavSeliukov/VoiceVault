@@ -21,6 +21,7 @@ from core.exceptions import DatabaseError, VectorStorageError
 from mcp_server.server import main, mcp
 from modules.ai.tools import texts
 from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
+from modules.ai.tools.schemas import FoundNotes
 from modules.vector.schemas import NoteHit
 from tests.helpers import run_with_env
 
@@ -103,7 +104,8 @@ async def _call(client: Client[Any], tool: str, **args: Any) -> tuple[str, bool]
     result = await client.call_tool(tool, args, raise_on_error=False)
     [content] = result.content
     assert isinstance(content, TextContent)
-    assert result.structured_content is None, "the text is sent twice"
+    if tool != "search_notes":
+        assert result.structured_content is None, "the text is sent twice"
     return content.text, result.is_error
 
 
@@ -171,6 +173,20 @@ async def test_search_notes_passes_arguments_and_formats_hits(
     )
     mock_search.assert_awaited_once_with(
         "gym", ["health"], date(2026, 11, 1), date(2026, 11, 30), 3
+    )
+
+
+@pytest.mark.parametrize("found", [[], [NoteHit(filepath="Gym plan.md", score=0.81)]])
+async def test_search_notes_sends_the_hits_as_data_too(
+    client: Client[Any], mock_search: AsyncMock, found: list[NoteHit]
+) -> None:
+    """Verifies a program can read the filenames without parsing the text."""
+    mock_search.return_value = found
+
+    result = await client.call_tool("search_notes", {"query": "gym"})
+
+    assert FoundNotes.model_validate(result.structured_content) == FoundNotes(
+        hits=found
     )
 
 
