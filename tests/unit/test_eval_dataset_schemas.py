@@ -62,6 +62,7 @@ def test_case_kinds(changes: dict[str, Any], kind: str) -> None:
             "only search_notes",
         ),
         ({"expected_filters": {}}, "expected_filters is empty"),
+        ({"multi_note": True}, "at least two expected notes"),
         (
             {"expected_filters": {"date_from": "2026-06-01", "date_to": "2026-05-01"}},
             "is later than",

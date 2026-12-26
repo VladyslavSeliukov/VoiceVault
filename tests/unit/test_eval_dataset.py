@@ -107,6 +107,7 @@ def _check_facts(names: list[str], facts: list[str]) -> None:
                 "list_tags": 3,
             },
         ),
+        ("third", {"multi_note": 15}),
     ],
 )
 def test_dataset_has_every_kind_of_question(
