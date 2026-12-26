@@ -106,7 +106,26 @@ def test_mcp_over_stdio_needs_no_token() -> None:
     assert Settings(MCP_TRANSPORT="stdio", MCP_AUTH_TOKEN=None).MCP_AUTH_TOKEN is None
 
 
-def test_short_mcp_token_is_rejected() -> None:
-    """Verifies a token that is easy to guess fails at startup."""
+@pytest.mark.parametrize("field", ["MCP_AUTH_TOKEN", "API_KEY"])
+def test_short_shared_secret_is_rejected(field: str) -> None:
+    """Verifies a secret that is easy to guess fails at startup.
+
+    Args:
+        field: Name of the setting under test.
+    """
+    overrides: dict[str, Any] = {field: SecretStr("secret")}
+
     with pytest.raises(ValidationError, match="at least 32"):
-        Settings(MCP_AUTH_TOKEN=SecretStr("secret"))
+        Settings(**overrides)
+
+
+def test_services_other_than_the_api_start_without_its_key() -> None:
+    """Verifies the bot and the worker do not need a key they never use."""
+    assert Settings(API_KEY=None).API_KEY is None
+
+
+def test_api_key_does_not_show_up_in_printed_settings() -> None:
+    """Verifies a log line with the settings would not give the key away."""
+    key = "k" * 32
+
+    assert key not in repr(Settings(API_KEY=SecretStr(key)))
