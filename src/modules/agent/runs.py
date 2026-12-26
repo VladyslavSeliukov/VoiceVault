@@ -72,6 +72,21 @@ def run_config(thread_id: str) -> RunnableConfig:
     }
 
 
+def is_unfinished(snapshot: StateSnapshot) -> bool:
+    """Tell whether a run was cut off before its end.
+
+    Not by snapshot.next: it is also empty for a moment after a node has finished
+    and before LangGraph has saved the step, so a run cut off there looks complete.
+
+    Args:
+        snapshot: State of the conversation.
+
+    Returns:
+        True if the graph still had something to do.
+    """
+    return bool(snapshot.tasks)
+
+
 async def skip_broken_run(
     graph: AgentGraph, config: RunnableConfig, snapshot: StateSnapshot
 ) -> RunnableConfig:
@@ -90,12 +105,12 @@ async def skip_broken_run(
         Config to start the new question from; the given one if the last run
         finished.
     """
-    if not snapshot.next:
+    if not is_unfinished(snapshot):
         return config
 
     logger.warning(f"[agent] Skipping a broken run: {config['configurable']}")
     async for earlier in graph.aget_state_history(config):
-        if not earlier.next:
+        if not is_unfinished(earlier):
             return {**config, "configurable": earlier.config["configurable"]}
 
     # The broken run was the first one, so there is no history worth keeping.

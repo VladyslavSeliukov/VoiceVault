@@ -10,7 +10,13 @@ from core.exceptions import AgentBusyError, AgentLoopError
 from core.logger import logger
 from core.metrics.definitions import AgentMetrics
 from core.redis import RedisKeys, redis_client
-from modules.agent.runs import error_type, run_config, skip_broken_run, thread_lock
+from modules.agent.runs import (
+    error_type,
+    is_unfinished,
+    run_config,
+    skip_broken_run,
+    thread_lock,
+)
 from modules.agent.schemas import AgentAnswerEvent, AgentErrorEvent, AgentErrorType
 from modules.agent.sources import collect_sources
 from modules.ai.agent.errors import agent_errors
@@ -98,7 +104,7 @@ async def _answer(
     messages: list[AnyMessage] = snapshot.values.get("messages", [])
     is_ours = _last_question_id(messages) == question_id
 
-    if is_ours and snapshot.next:
+    if is_ours and is_unfinished(snapshot):
         logger.info(f"[agent] Resuming the cut-off run of {question_id}")
         return await _run_graph(graph, None, config)
     if is_ours:
