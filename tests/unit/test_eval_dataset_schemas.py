@@ -3,7 +3,7 @@ from typing import Any, get_args
 import pytest
 from pydantic import ValidationError
 
-from eval.dataset.schemas import EvalCase, EvalDataset, ExpectedTool
+from eval.dataset.schemas import EvalCase, EvalDataset, EvalDialog, ExpectedTool
 from modules.agent.runtime import AGENT_TOOLS
 from tests.helpers import eval_case
 
@@ -72,3 +72,29 @@ def test_case_rejects_mistakes(changes: dict[str, Any], message: str) -> None:
     """Verifies each kind of dataset mistake is reported, not ignored."""
     with pytest.raises(ValidationError, match=message):
         EvalCase.model_validate(eval_case(**changes))
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"turns": ["Only one?"]},
+        {"kind": "unanswerable"},
+        {"reference_facts": []},
+        {"expected_notes": []},
+        {"expected_notes": [], "reference_facts": []},
+    ],
+)
+def test_dialog_rejects_mistakes(changes: dict[str, Any]) -> None:
+    """Verifies a dialog needs a follow-up, and facts exactly when it has an answer."""
+    dialog = {
+        "id": "brakes",
+        "kind": "reference",
+        "turns": ["How much were the brakes?", "Who did it?"],
+        "standalone": "Who did the brakes?",
+        "expected_notes": ["Brakes.md"],
+        "reference_facts": ["Ron"],
+    }
+    assert EvalDialog.model_validate(dialog).question == "Who did the brakes?"
+
+    with pytest.raises(ValidationError):
+        EvalDialog.model_validate(dialog | changes)
