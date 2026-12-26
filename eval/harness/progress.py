@@ -1,7 +1,22 @@
 from pathlib import Path
 
 from core.logger import logger
+from eval.harness.environment import PROGRESS
+from eval.harness.report import named
 from eval.harness.schemas import Report
+
+
+def progress_file(name: str, label: str = "") -> Path:
+    """Name the file an unfinished run is kept in.
+
+    Args:
+        name: What is measured.
+        label: What is special about this run.
+
+    Returns:
+        Path of the file; runs with different labels get different ones.
+    """
+    return PROGRESS / f"{named(name, label)}.json"
 
 
 def resume[R: Report](path: Path, fresh: R) -> R:

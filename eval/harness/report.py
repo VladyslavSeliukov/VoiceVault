@@ -40,6 +40,19 @@ def current_commit(repo: Path) -> str:
     return f"{commit}-dirty" if changes else commit
 
 
+def named(name: str, label: str) -> str:
+    """Add the label of a run to the name of its file.
+
+    Args:
+        name: What is measured.
+        label: What is special about this run, may be empty.
+
+    Returns:
+        For example 'answers' or 'answers-haiku'.
+    """
+    return f"{name}-{label}" if label else name
+
+
 def save_report(report: Report, folder: Path, name: str, label: str = "") -> Path:
     """Write a report as JSON, replacing one of the same day, name and label.
 
@@ -53,8 +66,7 @@ def save_report(report: Report, folder: Path, name: str, label: str = "") -> Pat
         Path of the written file.
     """
     folder.mkdir(parents=True, exist_ok=True)
-    full_name = f"{name}-{label}" if label else name
-    path = folder / f"{report.created_at:%Y-%m-%d}_{full_name}.json"
+    path = folder / f"{report.created_at:%Y-%m-%d}_{named(name, label)}.json"
     path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return path
 

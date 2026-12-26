@@ -4,8 +4,8 @@ import pytest
 
 from core.config import ChatProvider, settings
 from eval.dataset.loader import load_dataset
-from eval.harness.environment import DATASET, EVAL_DIR, PROGRESS, RESULTS, VAULT
-from eval.harness.progress import resume
+from eval.harness.environment import DATASET, EVAL_DIR, RESULTS, VAULT
+from eval.harness.progress import progress_file, resume
 from eval.harness.report import current_commit, save_report
 from eval.tools.choices import choose_tools, format_tools, measure_tools
 from eval.tools.schemas import ToolsReport
@@ -29,7 +29,7 @@ async def test_tools(
         "ollama": settings.LLM_MODEL,
         "anthropic": settings.ANTHROPIC_MODEL,
     }
-    progress = PROGRESS / "tools.json"
+    progress = progress_file("tools", label)
     report = resume(
         progress,
         ToolsReport(

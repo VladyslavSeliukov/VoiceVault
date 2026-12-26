@@ -33,7 +33,7 @@ def asked(tmp_path: Path, mocker: MockerFixture) -> list[str]:
     Returns:
         Ids of the asked questions, filled during the test.
     """
-    mocker.patch.object(module, "PROGRESS", tmp_path / "progress")
+    mocker.patch("eval.harness.progress.PROGRESS", tmp_path / "progress")
     mocker.patch.object(module, "RESULTS", tmp_path / "results")
     mocker.patch.object(module, "current_commit", return_value="abc1234")
     mocker.patch.object(module, "get_chat_model")
@@ -101,3 +101,22 @@ async def test_saved_answers_are_only_judged(
 
     assert asked == []
     assert report.answers_file == answers.name
+
+
+async def test_runs_with_different_labels_do_not_mix(
+    asked: list[str], tmp_path: Path, mocker: MockerFixture
+) -> None:
+    """A run started while another one is unfinished leaves its files alone."""
+    judge = mocker.patch(
+        "eval.answers.scores._judge_answer", side_effect=KeyboardInterrupt
+    )
+    with pytest.raises(KeyboardInterrupt):
+        await evaluate(CASES, _systems(asked), label="qwen")
+    unfinished = tmp_path / "progress" / "answers-qwen.json"
+    before = unfinished.read_text()
+
+    judge.side_effect = [SCORE] * 4
+    await evaluate(CASES, _systems(asked), label="haiku")
+
+    assert unfinished.read_text() == before
+    assert len(asked) == 8
