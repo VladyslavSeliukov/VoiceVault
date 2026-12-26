@@ -1,6 +1,46 @@
 from datetime import date
+from typing import Annotated
 
 from pydantic import BaseModel, Field
+
+# Arguments of the note tools with the descriptions the model reads. They are
+# separate types because LangChain takes a model class and FastMCP a function
+# signature: this way descriptions and limits are written once for both.
+SearchQuery = Annotated[
+    str,
+    Field(description="What to look for, in the user's words, e.g. 'gym workout'."),
+]
+TagFilter = Annotated[
+    list[str] | None,
+    Field(
+        description=(
+            "Only notes with at least one of these tags. "
+            "Omit unless the user names a topic."
+        )
+    ),
+]
+FirstDay = Annotated[
+    date | None, Field(description="First day to include, YYYY-MM-DD.")
+]
+LastDay = Annotated[
+    date | None, Field(description="Last day to include, YYYY-MM-DD (inclusive).")
+]
+HitLimit = Annotated[
+    int, Field(ge=1, le=20, description="Maximum number of notes to return.")
+]
+NoteFilename = Annotated[
+    str,
+    Field(description="Exact filename from search_notes results, e.g. 'Gym plan.md'."),
+]
+IncludeRaw = Annotated[
+    bool,
+    Field(
+        description=(
+            "Also return the full transcript of what the user said. Set it to true "
+            "when the note does not have the detail the question asks for."
+        )
+    ),
+]
 
 
 class SearchNotesArgs(BaseModel):
@@ -17,25 +57,11 @@ class SearchNotesArgs(BaseModel):
         limit: Maximum number of notes to return.
     """
 
-    query: str = Field(
-        description="What to look for, in the user's words, e.g. 'gym workout'."
-    )
-    tags: list[str] | None = Field(
-        default=None,
-        description=(
-            "Only notes with at least one of these tags. "
-            "Omit unless the user names a topic."
-        ),
-    )
-    date_from: date | None = Field(
-        default=None, description="First day to include, YYYY-MM-DD."
-    )
-    date_to: date | None = Field(
-        default=None, description="Last day to include, YYYY-MM-DD (inclusive)."
-    )
-    limit: int = Field(
-        default=5, ge=1, le=20, description="Maximum number of notes to return."
-    )
+    query: SearchQuery
+    tags: TagFilter = None
+    date_from: FirstDay = None
+    date_to: LastDay = None
+    limit: HitLimit = 5
 
 
 class GetNoteArgs(BaseModel):
@@ -46,16 +72,8 @@ class GetNoteArgs(BaseModel):
         include_raw: Whether to add the raw transcript the note was made from.
     """
 
-    filename: str = Field(
-        description="Exact filename from search_notes results, e.g. 'Gym plan.md'."
-    )
-    include_raw: bool = Field(
-        default=False,
-        description=(
-            "Also return the full transcript of what the user said. Set it to true "
-            "when the note does not have the detail the question asks for."
-        ),
-    )
+    filename: NoteFilename
+    include_raw: IncludeRaw = False
 
 
 class CreateNoteArgs(BaseModel):
