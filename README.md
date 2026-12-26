@@ -122,9 +122,11 @@ one of them, look up the tags, or answer. That makes follow-up questions, date a
 filters, and a second search after a miss possible, at the cost of several model calls
 instead of one. `/new` starts a new dialog.
 
-It is measured against `/rag` on 100 questions and 25 dialogs ([results](eval/README.md)).
-On single questions `/rag` states more facts, 93% against 80%, and takes half the time.
-On follow-ups plain `/rag` fails, 24% against 78%, because it has no memory.
+It is measured against `/rag` on 115 questions and 25 dialogs, on the local model and on
+Claude Haiku ([results](eval/README.md#models)). The approach needs a model that decides
+well: on single questions the agent states 80% of the facts on Qwen 9B and 98% on Haiku,
+while `/rag` stays at 92-93% on both. The agent pays off most when an answer is spread over
+several notes, 96% against 79% on Haiku.
 
 ```mermaid
 graph TD;
