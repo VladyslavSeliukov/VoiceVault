@@ -76,17 +76,19 @@ async def evaluate[Q: Question](
     """
     commit = current_commit(EVAL_DIR.parent)
     if answers_file is None:
+        on_claude = settings.AGENT_PROVIDER == "anthropic"
         collected = PROGRESS / f"{prefix}answers.json"
         report = resume(
             collected,
             AnswersReport(
                 created_at=datetime.now().astimezone(),
                 commit=commit,
-                llm_model=settings.LLM_MODEL,
+                llm_model=settings.ANTHROPIC_MODEL if on_claude else settings.LLM_MODEL,
                 embedding_model=settings.EMBEDDING_MODEL,
                 num_ctx=settings.LLM_NUM_CTX,
                 small_to_big=settings.RAG_SMALL_TO_BIG,
                 score_threshold=settings.QDRANT_SCORE_THRESHOLD,
+                cases=[case.id for case in cases],
                 answers=[],
             ),
         )

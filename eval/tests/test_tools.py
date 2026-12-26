@@ -24,7 +24,7 @@ async def test_tools(
     Only the first step of the agent runs, so no tool is executed. Low metrics do
     not fail the test: this is a measurement.
     """
-    dataset = load_dataset(DATASET, VAULT)
+    dataset = load_dataset(DATASET, VAULT).without_group("third")
     models: dict[ChatProvider, str] = {
         "ollama": settings.LLM_MODEL,
         "anthropic": settings.ANTHROPIC_MODEL,

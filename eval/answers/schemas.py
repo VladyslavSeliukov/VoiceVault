@@ -75,12 +75,13 @@ class AnswersReport(Report):
     """Saved answers of both systems and the settings they were given with.
 
     Attributes:
-        llm_model: Model that wrote the answers.
+        llm_model: Model that wrote the answers, of the agent and of /rag.
         embedding_model: Model that made the vectors.
         num_ctx: Context window of the model, None in reports older than this field.
         small_to_big: Whether /rag got the raw transcripts of the notes it found.
         score_threshold: Lowest similarity of a note for /rag, None in reports older
             than this field.
+        cases: Ids of the questions, empty in reports older than this field.
         answers: Every answer of every run.
     """
 
@@ -91,6 +92,7 @@ class AnswersReport(Report):
     num_ctx: int | None = None
     small_to_big: bool = False
     score_threshold: float | None = None
+    cases: list[str] = Field(default_factory=list)
     answers: list[SystemAnswer]
 
 

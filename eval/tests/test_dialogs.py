@@ -3,6 +3,7 @@ from functools import partial
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
+from eval.answers.collect import rag_model
 from eval.answers.evaluate import evaluate
 from eval.answers.scores import format_scores
 from eval.dataset.loader import load_dialogs
@@ -30,8 +31,8 @@ async def test_dialogs(
     report, path = await evaluate(
         load_dialogs(DIALOGS, VAULT).dialogs,
         {
-            "rag": ask_last_turn,
-            "rag_rewrite": partial(ask_with_rewriting, model),
+            "rag": partial(ask_last_turn, rag_model()),
+            "rag_rewrite": partial(ask_with_rewriting, model, rag_model()),
             "agent": partial(ask_agent_in_dialog, graph),
         },
         prefix="dialog-",

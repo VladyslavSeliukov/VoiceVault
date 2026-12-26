@@ -15,16 +15,19 @@ from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
 
 
-async def ask_last_turn(dialog: EvalDialog) -> Reply:
+async def ask_last_turn(
+    answer_model: BaseChatModel | None, dialog: EvalDialog
+) -> Reply:
     """Send only the last turn to /rag, which has no memory of the others.
 
     Args:
+        answer_model: Model that writes the answers, see rag_model.
         dialog: The dialog.
 
     Returns:
         The answer to the last turn.
     """
-    return await ask_rag(dialog.turns[-1])
+    return await ask_rag(dialog.turns[-1], answer_model)
 
 
 async def rewrite_question(
@@ -48,11 +51,14 @@ async def rewrite_question(
     return response.text.strip().strip('"') or question
 
 
-async def ask_with_rewriting(model: BaseChatModel, dialog: EvalDialog) -> Reply:
+async def ask_with_rewriting(
+    model: BaseChatModel, answer_model: BaseChatModel | None, dialog: EvalDialog
+) -> Reply:
     """Go through a dialog with /rag, rewriting every turn after the first.
 
     Args:
         model: Model that rewrites the turns.
+        answer_model: Model that writes the answers, see rag_model.
         dialog: The dialog.
 
     Returns:
@@ -61,12 +67,12 @@ async def ask_with_rewriting(model: BaseChatModel, dialog: EvalDialog) -> Reply:
     log: list[str] = []
     for turn in dialog.turns[:-1]:
         question = await rewrite_question(model, log, turn) if log else turn
-        reply = await ask_rag(question)
+        reply = await ask_rag(question, answer_model)
         log += [f"User: {turn}", f"Assistant: {reply.text}"]
 
     start = time.perf_counter()
     question = await rewrite_question(model, log, dialog.turns[-1])
-    reply = await ask_rag(question)
+    reply = await ask_rag(question, answer_model)
     seconds = time.perf_counter() - start
     log += [f"User: {dialog.turns[-1]}", f"Rewritten: {question}"]
     return reply.model_copy(update={"seconds": seconds, "dialog": log})

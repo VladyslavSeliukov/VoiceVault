@@ -1,6 +1,6 @@
 import pytest
 
-from eval.answers.collect import ask_agent, ask_rag
+from eval.answers.collect import ask_agent, ask_rag, rag_model
 from eval.answers.evaluate import evaluate
 from eval.answers.scores import format_scores
 from eval.dataset.loader import load_dataset
@@ -20,13 +20,19 @@ async def test_answers(
     Collecting the answers takes hours, judging them minutes. With `--answers`
     saved answers are judged again, for example after a change of the judge's
     prompt. Low metrics do not fail the test: this is a measurement.
+
+    The third group is left out unless asked for with `--group third`: it is hard on
+    purpose and would distort the averages.
     """
     graph = build_agent_graph(get_chat_model("agent"), AGENT_TOOLS)
+    answer_model = rag_model()
+    groups = request.config.getoption("--group") or ["first", "second"]
+    cases = load_dataset(DATASET, VAULT).cases
 
     report, path = await evaluate(
-        load_dataset(DATASET, VAULT).cases,
+        [case for case in cases if case.group in groups],
         {
-            "rag": lambda case: ask_rag(case.question),
+            "rag": lambda case: ask_rag(case.question, answer_model),
             "agent": lambda case: ask_agent(graph, case.question),
         },
         label=label,
