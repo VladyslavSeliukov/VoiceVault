@@ -26,17 +26,22 @@ async def test_answers(
     """
     graph = build_agent_graph(get_chat_model("agent"), AGENT_TOOLS)
     answer_model = rag_model()
-    groups = request.config.getoption("--group") or ["first", "second"]
-    cases = load_dataset(DATASET, VAULT).cases
+    dataset = load_dataset(DATASET, VAULT)
+    answers_file = request.config.getoption("--answers")
+    if groups := request.config.getoption("--group"):
+        cases = [case for case in dataset.cases if case.group in groups]
+    else:
+        # Saved answers may be to any question.
+        cases = (dataset if answers_file else dataset.without_group("third")).cases
 
     report, path = await evaluate(
-        [case for case in cases if case.group in groups],
+        cases,
         {
             "rag": lambda case: ask_rag(case.question, answer_model),
             "agent": lambda case: ask_agent(graph, case.question),
         },
         label=label,
-        answers_file=request.config.getoption("--answers"),
+        answers_file=answers_file,
     )
 
     with capsys.disabled():

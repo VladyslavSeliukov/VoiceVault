@@ -117,6 +117,14 @@ def test_dataset_has_every_kind_of_question(
     assert Counter(case.kind for case in CASES if case.group == group) == expected
 
 
+def test_a_group_can_be_left_out() -> None:
+    """Verifies the hard questions do not get into the usual averages."""
+    usual = load_dataset(DATASET, VAULT).without_group("third").cases
+
+    assert len(usual) == 100
+    assert {case.group for case in usual} == {"first", "second"}
+
+
 def test_there_are_dialogs_of_every_kind() -> None:
     """Verifies the planned mix, and that no id is shared with a single question."""
     assert Counter(dialog.kind for dialog in DIALOG_CASES) == {
