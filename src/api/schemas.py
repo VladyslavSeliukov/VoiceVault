@@ -24,7 +24,9 @@ class HealthReport(BaseModel):
     Attributes:
         postgres: Whether the database with dialogs and tags answers.
         qdrant: Whether the vector database with the notes answers.
+        redis: Whether the storage of the dialog locks answers.
     """
 
     postgres: ServiceStatus
     qdrant: ServiceStatus
+    redis: ServiceStatus

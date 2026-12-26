@@ -7,6 +7,7 @@ from psycopg import AsyncConnection
 from api.schemas import HealthReport, ServiceStatus
 from core.config import settings
 from core.logger import logger
+from core.redis import redis_client
 from modules.vector.qdrant import qdrant_client
 
 # Shorter than the timeout of the Docker health check, so a frozen service is
@@ -29,6 +30,11 @@ async def _ping_postgres() -> None:
 async def _ping_qdrant() -> None:
     """Ask Qdrant for its version."""
     await qdrant_client.info()
+
+
+async def _ping_redis() -> None:
+    """Send Redis its own command for this."""
+    await redis_client.ping()
 
 
 async def _check(name: str, ping: Callable[[], Awaitable[None]]) -> ServiceStatus:
@@ -74,9 +80,11 @@ async def health(response: Response) -> HealthReport:
     Returns:
         The state of each service, with status 503 if one of them is down.
     """
-    postgres, qdrant = await asyncio.gather(
-        _check("Postgres", _ping_postgres), _check("Qdrant", _ping_qdrant)
+    postgres, qdrant, redis = await asyncio.gather(
+        _check("Postgres", _ping_postgres),
+        _check("Qdrant", _ping_qdrant),
+        _check("Redis", _ping_redis),
     )
-    if "down" in {postgres, qdrant}:
+    if "down" in {postgres, qdrant, redis}:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    return HealthReport(postgres=postgres, qdrant=qdrant)
+    return HealthReport(postgres=postgres, qdrant=qdrant, redis=redis)

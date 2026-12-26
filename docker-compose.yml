@@ -131,6 +131,8 @@ services:
     volumes:
       - obsidian_vault:${OBSIDIAN_DIR}:ro
     depends_on:
+      redis:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       qdrant:
