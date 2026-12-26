@@ -3,6 +3,8 @@ import subprocess
 import sys
 from typing import Any
 
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
 from prometheus_client import REGISTRY
 
 
@@ -20,6 +22,20 @@ def metric_value(name: str, **labels: str) -> float:
         The current value, or 0 if the series does not exist yet.
     """
     return REGISTRY.get_sample_value(name, labels) or 0.0
+
+
+def api_client(app: FastAPI) -> AsyncClient:
+    """Create a client that calls the application directly, without a network.
+
+    The lifespan does not run, so the application has no agent.
+
+    Args:
+        app: The application under test.
+
+    Returns:
+        A client to use in "async with".
+    """
+    return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
 
 def eval_case(**changes: Any) -> dict[str, Any]:

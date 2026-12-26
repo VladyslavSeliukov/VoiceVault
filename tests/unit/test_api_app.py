@@ -3,13 +3,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import Depends, FastAPI
-from httpx import ASGITransport, AsyncClient
 
 from api import main
 from api.dependencies import get_agent_graph
 from core.config import settings
 from core.exceptions import ApiConfigurationError
-from tests.helpers import run_with_env
+from tests.helpers import api_client, run_with_env
 
 
 @pytest.fixture
@@ -63,9 +62,7 @@ async def test_requests_get_the_graph_from_startup() -> None:
     async def probe(graph: Annotated[Any, Depends(get_agent_graph)]) -> str:
         return str(graph)
 
-    async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://test"
-    ) as client:
+    async with api_client(app) as client:
         response = await client.get("/probe")
 
     assert response.json() == "the graph"

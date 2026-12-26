@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from api import health
 from core.config import settings
 from core.exceptions import ApiConfigurationError
 from core.logger import logger
@@ -48,8 +49,10 @@ def create_app() -> FastAPI:
     if settings.API_KEY is None:
         raise ApiConfigurationError("API_KEY is not set, the HTTP API needs one.")
 
-    return FastAPI(
+    app = FastAPI(
         title="VoiceVault API",
         summary="Ask an agent about your voice notes.",
         lifespan=lifespan,
     )
+    app.include_router(health.router)
+    return app
