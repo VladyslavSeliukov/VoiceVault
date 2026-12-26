@@ -75,6 +75,14 @@ async def test_requests_get_the_graph_from_startup() -> None:
 
     @app.get("/probe")
     async def probe(graph: Annotated[Any, Depends(get_agent_graph)]) -> str:
+        """Show the graph the request got.
+
+        Args:
+            graph: The graph.
+
+        Returns:
+            Its text form.
+        """
         return str(graph)
 
     async with api_client(app) as client:

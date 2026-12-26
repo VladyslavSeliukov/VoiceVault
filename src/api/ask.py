@@ -9,7 +9,7 @@ from api.schemas import AskRequest
 from core.exceptions import AgentBusyError
 from modules.agent.runs import thread_lock
 from modules.agent.schemas import StreamEvent
-from modules.agent.stream import answer_in_background
+from modules.agent.stream import stream_answer
 from modules.ai.agent.graph import AgentGraph
 
 router = APIRouter(
@@ -50,7 +50,7 @@ def _thread_id(session_id: str) -> str:
 
 
 async def open_answer(
-    request: AskRequest, graph: Annotated[AgentGraph, Depends(get_agent_graph)]
+    body: AskRequest, graph: Annotated[AgentGraph, Depends(get_agent_graph)]
 ) -> AsyncGenerator[AsyncIterator[StreamEvent], None]:
     """Lock the dialog, give the route its events and clean up after the response.
 
@@ -61,7 +61,7 @@ async def open_answer(
     the lock released, in this order.
 
     Args:
-        request: The body of the request.
+        body: The body of the request.
         graph: The agent graph.
 
     Yields:
@@ -70,11 +70,11 @@ async def open_answer(
     Raises:
         HTTPException: If the previous question of the dialog is still running.
     """
-    thread_id = _thread_id(request.session_id)
+    thread_id = _thread_id(body.session_id)
     try:
         async with (
             thread_lock(thread_id, wait_seconds=LOCK_WAIT_SECONDS),
-            answer_in_background(graph, thread_id, request.question) as events,
+            stream_answer(graph, thread_id, body.question) as events,
         ):
             yield events
     except AgentBusyError as e:

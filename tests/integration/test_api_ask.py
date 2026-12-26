@@ -134,6 +134,11 @@ async def test_next_question_right_after_the_last_event_is_accepted(
     release = Lock.release
 
     async def slow_release(lock: Any) -> None:
+        """Release the lock after a pause.
+
+        Args:
+            lock: The lock.
+        """
         await asyncio.sleep(0.2)
         await release(lock)
 

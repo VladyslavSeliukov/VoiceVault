@@ -1,9 +1,9 @@
 import asyncio
 import json
 from collections.abc import AsyncIterator
-from contextlib import aclosing
 from typing import Any
 
+import anyio
 import httpx
 import pytest
 from langchain_core.messages import AIMessage, AIMessageChunk, BaseMessage
@@ -46,6 +46,17 @@ class StreamingChatModel(ScriptedChatModel):
         run_manager: Any = None,
         **kwargs: Any,
     ) -> AsyncIterator[ChatGenerationChunk]:
+        """Record the prompt and send the next prepared reply in pieces.
+
+        Args:
+            messages: Prompt sent by a node of the graph.
+            stop: Ignored.
+            run_manager: Ignored.
+            **kwargs: Ignored.
+
+        Yields:
+            The words of the reply, then its tool calls.
+        """
         self.seen.append(list(messages))
         reply = self.replies.pop(0)
         for i, word in enumerate(reply.text.split()):
@@ -111,7 +122,8 @@ async def _ask(graph: AgentGraph, question: str = "q") -> list[StreamEvent]:
     Returns:
         All events, in order.
     """
-    return [event async for event in stream_answer(graph, THREAD, question)]
+    async with stream_answer(graph, THREAD, question) as events:
+        return [event async for event in events]
 
 
 async def test_tool_then_tokens_then_done() -> None:
@@ -219,43 +231,57 @@ async def test_endless_loop_is_reported(monkeypatch: pytest.MonkeyPatch) -> None
     assert (await _ask(graph))[-1] == StreamError(error_type="loop")
 
 
-async def test_closing_the_stream_stops_the_model() -> None:
+async def test_leaving_the_block_stops_the_model() -> None:
     """Verifies nothing keeps running once nobody reads, not even for a moment."""
-    graph, _ = _graph(AIMessage("one two three"), hang_after=2)
+    graph, model = _graph(AIMessage("one two three"), hang_after=1)
     tasks_before = asyncio.all_tasks()
 
-    async with aclosing(stream_answer(graph, THREAD, "q")) as events:
+    async with stream_answer(graph, THREAD, "q") as events:
         assert await anext(events) == StreamToken(text="one ")
 
+    assert model.stopped
     assert asyncio.all_tasks() == tasks_before
 
 
-async def test_cancelled_reader_gets_no_error_event() -> None:
-    """Verifies a client that left is not mistaken for a failure of the agent."""
-    graph, model = _graph(AIMessage("one two three"), hang_after=2)
-    got: list[StreamEvent] = []
+async def test_client_that_leaves_is_not_a_failure_of_the_agent() -> None:
+    """Verifies the reader is cancelled at once and no error is counted.
 
-    async def read() -> None:
-        async for event in stream_answer(graph, THREAD, "q"):
-            got.append(event)
+    The reader is cancelled the way FastAPI does it, with an anyio scope.
+    """
+    graph, model = _graph(AIMessage("one two three"), hang_after=1)
+    before = metric_value("agent_errors_total", error_type="critical")
 
-    reader = asyncio.create_task(read())
-    async with asyncio.timeout(5):
-        while len(got) < 2:
-            await asyncio.sleep(0.01)
-    reader.cancel()
-    with pytest.raises(asyncio.CancelledError):
-        await reader
+    async with stream_answer(graph, THREAD, "q") as events:
+        with anyio.move_on_after(0.2) as scope:
+            async for _ in events:
+                pass
 
+    assert scope.cancelled_caught
     assert model.stopped
-    assert [event.name for event in got] == ["token", "token"]
+    assert metric_value("agent_errors_total", error_type="critical") == before
 
 
 async def test_question_after_an_abandoned_one_starts_clean() -> None:
     """Verifies a tool call without a result never reaches the model."""
-    graph, model = _graph(AIMessage("a1"), _search("lost"), AIMessage("a3"))
+
+    @tool("search_notes")
+    async def endless(query: str) -> str:
+        """Search for so long that the client leaves.
+
+        Args:
+            query: Ignored.
+
+        Returns:
+            Never.
+        """
+        await asyncio.Event().wait()
+        return query
+
+    graph, model = _graph(
+        AIMessage("a1"), _search("lost"), AIMessage("a3"), tools=[endless]
+    )
     await _ask(graph, "q1")
-    async with aclosing(stream_answer(graph, THREAD, "q2")) as events:
+    async with stream_answer(graph, THREAD, "q2") as events:
         assert (await anext(events)).name == "tool"
 
     events_after = await _ask(graph, "q3")

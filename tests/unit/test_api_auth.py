@@ -27,6 +27,11 @@ async def client(monkeypatch: pytest.MonkeyPatch) -> AsyncGenerator[AsyncClient,
 
     @router.get("/probe")
     async def probe() -> str:
+        """Stand for a route that shows the notes.
+
+        Returns:
+            Something only the owner of the key may see.
+        """
         return "secret note"
 
     app = create_app()
