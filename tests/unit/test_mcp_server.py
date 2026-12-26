@@ -10,6 +10,7 @@ from urllib.parse import quote
 import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
+from fastmcp.utilities.tests import ASGIServer, asgi_server
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from mcp.shared.exceptions import MCPError
@@ -17,12 +18,13 @@ from mcp.types import TextContent, TextResourceContents
 
 from core.config import settings
 from core.exceptions import DatabaseError, VectorStorageError
-from mcp_server.server import mcp
+from mcp_server.server import main, mcp
 from modules.ai.tools import texts
 from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
 from modules.vector.schemas import NoteHit
 from tests.helpers import run_with_env
 
+TOKEN = os.environ["MCP_AUTH_TOKEN"]
 AGENT_TOOLS: list[BaseTool] = [search_notes_tool, get_note_tool, list_tags_tool]
 
 
@@ -35,6 +37,17 @@ async def client() -> AsyncGenerator[Client[Any], None]:
     """
     async with Client(mcp) as connected:
         yield connected
+
+
+@pytest.fixture
+async def http_server() -> AsyncGenerator[ASGIServer, None]:
+    """Serve the real HTTP app, with its token check, without opening a port.
+
+    Yields:
+        The server and the clients that can reach it.
+    """
+    async with asgi_server(mcp) as server:
+        yield server
 
 
 @pytest.fixture
@@ -300,6 +313,53 @@ async def test_note_resource_cannot_leave_the_folder(
         await client.read_resource(f"note://{path}")
 
 
+@pytest.mark.parametrize(
+    "authorization",
+    [None, "Bearer wrong", "Bearer töken", f"Bearer {TOKEN[:-1]}", f"Basic {TOKEN}"],
+    ids=["none", "wrong", "not ascii", "cut", "other scheme"],
+)
+async def test_http_without_the_token_gets_401(
+    http_server: ASGIServer, authorization: str | None
+) -> None:
+    """Verifies nobody gets to the notes without the exact token."""
+    request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    headers = {b"Authorization": authorization.encode()} if authorization else None
+
+    async with http_server.http_client() as http:
+        response = await http.post(http_server.url, json=request, headers=headers)
+
+    assert response.status_code == 401
+    assert "bearer" in response.headers["www-authenticate"].lower()
+
+
+async def test_http_with_the_token_offers_the_tools(http_server: ASGIServer) -> None:
+    """Verifies a client with the token can list the tools and call one."""
+    async with http_server.client(auth=TOKEN) as client:
+        names = {tool.name for tool in await client.list_tools()}
+        reply = await _call(client, "get_note", filename="Nope.md")
+
+    assert names == {tool.name for tool in AGENT_TOOLS}
+    assert reply == (texts.note_not_found("Nope.md"), True)
+
+
+def test_transport_comes_from_settings(
+    mocker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies the server listens where the settings say, stdio by default."""
+    run = mocker.patch.object(mcp, "run")
+
+    main()
+    run.assert_called_once_with(transport="stdio", show_banner=False)
+
+    monkeypatch.setattr(settings, "MCP_TRANSPORT", "http")
+    monkeypatch.setattr(settings, "MCP_HOST", "0.0.0.0")
+    monkeypatch.setattr(settings, "MCP_PORT", 8123)
+    main()
+    run.assert_called_with(
+        transport="http", host="0.0.0.0", port=8123, show_banner=False
+    )
+
+
 def test_start_prints_nothing_to_stdout() -> None:
     """Verifies nothing gets into the protocol channel before the server starts."""
     assert run_with_env("import mcp_server.server").stdout == ""
@@ -308,14 +368,16 @@ def test_start_prints_nothing_to_stdout() -> None:
 async def test_server_answers_over_stdio(tmp_path: Path) -> None:
     """Verifies the server answers when a client starts it as a process.
 
-    This is how Claude Desktop runs it. The other tests talk to the server in
-    memory, so they would not notice a module that breaks the start.
+    This is how Claude Desktop runs it, without a token. The other tests talk to
+    the server in memory, so they would not notice a module that breaks the start.
     """
     log_file = tmp_path / "server.log"
+    env = {**os.environ, "PYTHONPATH": "src", "OBSIDIAN_DIR": str(tmp_path)}
+    del env["MCP_AUTH_TOKEN"]
     transport = StdioTransport(
         command=sys.executable,
         args=["-m", "mcp_server.server"],
-        env={**os.environ, "PYTHONPATH": "src", "OBSIDIAN_DIR": str(tmp_path)},
+        env=env,
         log_file=log_file,
     )
 

@@ -1,8 +1,10 @@
 from fastmcp import FastMCP
 from fastmcp.exceptions import ResourceError, ToolError
 
+from core.config import settings
 from core.db import AsyncSessionLocal
 from core.exceptions import DatabaseError, NoteNotFoundError, VectorStorageError
+from mcp_server.auth import SharedTokenVerifier
 from modules.ai.tools import core, texts
 from modules.ai.tools.schemas import (
     FirstDay,
@@ -26,6 +28,12 @@ mcp = FastMCP(
     # and ResourceError. Any other error may contain paths or connection details,
     # so the client only learns that the call failed.
     mask_error_details=True,
+    # Checked only over HTTP: a stdio client started this process itself.
+    auth=(
+        SharedTokenVerifier(settings.MCP_AUTH_TOKEN)
+        if settings.MCP_AUTH_TOKEN
+        else None
+    ),
 )
 
 
@@ -123,5 +131,18 @@ async def note(filename: str) -> str:
         raise ResourceError(texts.note_not_found(filename)) from e
 
 
+def main() -> None:
+    """Serve MCP clients over the transport from the settings."""
+    if settings.MCP_TRANSPORT == "stdio":
+        mcp.run(transport="stdio", show_banner=False)
+    else:
+        mcp.run(
+            transport="http",
+            host=settings.MCP_HOST,
+            port=settings.MCP_PORT,
+            show_banner=False,
+        )
+
+
 if __name__ == "__main__":
-    mcp.run(transport="stdio", show_banner=False)
+    main()
