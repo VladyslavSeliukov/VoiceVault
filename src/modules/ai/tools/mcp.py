@@ -33,9 +33,9 @@ def _filenames(
 def _like_local(tool: BaseTool) -> StructuredTool:
     """Make a remote tool answer in the same form as the local one.
 
-    The adapter returns the text as a list of blocks and drops the filenames
-    into its own structure. The rest of the agent expects plain text and a list
-    of filenames, and does not have to know where a tool runs.
+    The adapter returns the text as a list of blocks and has no field for
+    filenames. The rest of the agent expects plain text and a list of filenames,
+    and does not have to know where a tool runs.
 
     A failed call raises inside the adapter's coroutine and is reported to the
     model by the adapter, so only successful replies are converted.

@@ -130,7 +130,7 @@ def _call(name: str, **args: Any) -> AIMessage:
     return AIMessage("", tool_calls=[{"name": name, "args": args, "id": f"{name}-1"}])
 
 
-async def test_model_sees_the_same_tools(mcp_tools: list[BaseTool]) -> None:
+def test_model_sees_the_same_tools(mcp_tools: list[BaseTool]) -> None:
     """Verifies names, descriptions and arguments do not depend on the source.
 
     The only extra is additionalProperties, with which FastMCP says that it

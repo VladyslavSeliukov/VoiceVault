@@ -84,8 +84,8 @@ class FoundNotes(BaseModel):
     """What search_notes sends over MCP next to the text.
 
     The text is for the model. A program needs the filenames too, and must not
-    pick them out of the text. The hits are sent in full, because some clients
-    show the model this data instead of the text.
+    pick them out of the text. The hits are sent in full, in case a client shows
+    the model this data instead of the text.
 
     Attributes:
         hits: The found notes, best first.

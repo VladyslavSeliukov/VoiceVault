@@ -91,13 +91,13 @@ def test_rewrite_settings_reject_impossible_values(field: str, value: int) -> No
 
 def test_mcp_over_http_needs_a_token() -> None:
     """Verifies a server open to the whole network does not start."""
-    with pytest.raises(ValidationError, match="needs MCP_AUTH_TOKEN"):
+    with pytest.raises(ValidationError, match="need MCP_AUTH_TOKEN"):
         Settings(MCP_TRANSPORT="http", MCP_AUTH_TOKEN=None)
 
 
 def test_agent_tools_from_mcp_need_a_token() -> None:
     """Verifies the worker does not start only to be refused by the server."""
-    with pytest.raises(ValidationError, match="AGENT_TOOLS_SOURCE=mcp needs"):
+    with pytest.raises(ValidationError, match="need MCP_AUTH_TOKEN"):
         Settings(AGENT_TOOLS_SOURCE="mcp", MCP_AUTH_TOKEN=None)
 
 
