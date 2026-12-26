@@ -332,6 +332,12 @@ It is the same weakness as with single questions. An agent that always got the t
 - **It cannot filter.** For "Only the notes tagged car from May 2026" the agent sets the tag and the dates, while `/rag` searches by meaning only and misses the note in both runs.
 - **One dialog is ambiguous.** "What is the difference between them?" was meant about two prices, but all systems compare the contractors. It counts as a miss for all three and was not reworded after the run.
 
+## Models
+
+Is the agent weak as an approach, or is the 9B model too small for it? Both systems, `/rag` with rewriting and the agent, answer on `qwen3.5:9b` and on `claude-haiku-5-5`, both without reasoning.
+
+**Rule, set before the run.** The agent is worth keeping if on Haiku it states clearly more facts than `/rag` on Haiku, by more than the two runs differ, on the dialogs or on the questions that take several notes, and not clearly fewer on the 100 single questions.
+
 ## Tools
 
 Only the first step of the agent runs, and the tool is not executed. Two runs over all 100 questions, commit `c9fd21c` ([results](results/2026-12-26_tools.json)).
