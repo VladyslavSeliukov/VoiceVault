@@ -1,17 +1,16 @@
 import time
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from itertools import product
 from pathlib import Path
-from typing import get_args
 
-from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.messages import AnyMessage, HumanMessage, ToolMessage
 
 from core.config import settings
 from core.exceptions import AgentModelUnavailableError, VoiceVaultError
 from core.logger import logger
-from eval.answers.progress import save_progress
-from eval.answers.schemas import AnswersReport, Reply, System, SystemAnswer
-from eval.dataset.schemas import EvalCase, EvalDataset
+from eval.answers.schemas import AnswersReport, Question, Reply, System, SystemAnswer
 from eval.harness.environment import RUNS
+from eval.harness.progress import save_progress
 from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
@@ -19,7 +18,8 @@ from modules.ai.llm.client import generate_rag_response
 from modules.rag.service import find_context
 from modules.telegram.templates import UI
 
-SYSTEMS: tuple[System, ...] = get_args(System)
+# How to ask one system one question or one dialog.
+type Ask[Q] = Callable[[Q], Awaitable[Reply]]
 
 
 async def ask_rag(question: str) -> Reply:
@@ -38,6 +38,19 @@ async def ask_rag(question: str) -> Reply:
     return Reply(text=text, notes=context.text)
 
 
+def agent_reply(messages: Sequence[AnyMessage]) -> Reply:
+    """Take the last answer out of a conversation with the agent.
+
+    Args:
+        messages: The whole conversation.
+
+    Returns:
+        The answer and everything the agent's tools returned.
+    """
+    results = [message.text for message in messages if isinstance(message, ToolMessage)]
+    return Reply(text=messages[-1].text, notes="\n\n".join(results))
+
+
 async def ask_agent(graph: AgentGraph, question: str) -> Reply:
     """Answer a question the way the /ask command does, in a new dialog.
 
@@ -53,13 +66,11 @@ async def ask_agent(graph: AgentGraph, question: str) -> Reply:
             new_question(HumanMessage(question)),
             {"recursion_limit": settings.AGENT_RECURSION_LIMIT},
         )
-    messages = state["messages"]
-    results = [message.text for message in messages if isinstance(message, ToolMessage)]
-    return Reply(text=messages[-1].text, notes="\n\n".join(results))
+    return agent_reply(state["messages"])
 
 
-async def _record(
-    system: System, case: EvalCase, run: int, graph: AgentGraph
+async def _record[Q: Question](
+    system: System, ask: Ask[Q], case: Q, run: int
 ) -> SystemAnswer:
     """Ask one system one question and note how long it took or why it failed.
 
@@ -68,10 +79,10 @@ async def _record(
     system.
 
     Args:
-        system: Which system to ask.
-        case: The question.
+        system: Name of the system.
+        ask: How to ask it.
+        case: The question or the dialog.
         run: Number of the run, from 1.
-        graph: The agent graph, without a checkpointer.
 
     Returns:
         The answer, without text if the system failed.
@@ -80,36 +91,37 @@ async def _record(
         AgentModelUnavailableError: If the chat model cannot be used at all.
     """
     start = time.perf_counter()
-    text, notes, error = None, "", None
+    reply, error = None, None
     try:
-        reply = await (
-            ask_rag(case.question)
-            if system == "rag"
-            else ask_agent(graph, case.question)
-        )
-        text, notes = reply.text, reply.notes
+        reply = await ask(case)
     except AgentModelUnavailableError:
         raise
     except VoiceVaultError as e:
         logger.warning(f"[eval] {system} failed on {case.id}: {e}")
         error = f"{type(e).__name__}: {e}"
-    seconds = round(time.perf_counter() - start, 1)
-    logger.info(f"[eval] Run {run}, {system}, {case.id}: {seconds}s")
+    seconds = time.perf_counter() - start
+    if reply and reply.seconds is not None:
+        seconds = reply.seconds
+    logger.info(f"[eval] Run {run}, {system}, {case.id}: {seconds:.1f}s")
     return SystemAnswer(
         run=run,
         system=system,
         case_id=case.id,
-        seconds=seconds,
-        text=text,
-        notes=notes,
+        seconds=round(seconds, 1),
+        text=reply.text if reply else None,
+        notes=reply.notes if reply else "",
         error=error,
+        dialog=reply.dialog if reply else [],
     )
 
 
-async def collect_answers(
-    dataset: EvalDataset, graph: AgentGraph, report: AnswersReport, progress: Path
+async def collect_answers[Q: Question](
+    cases: Sequence[Q],
+    systems: Mapping[System, Ask[Q]],
+    report: AnswersReport,
+    progress: Path,
 ) -> None:
-    """Ask both systems every question and add the answers to the report.
+    """Ask every system every question and add the answers to the report.
 
     Questions the report already has answers to are skipped, and every new
     answer is saved at once, so a stopped run can be continued. The local model
@@ -117,14 +129,14 @@ async def collect_answers(
     measured times meaningless.
 
     Args:
-        dataset: The question set.
-        graph: The agent graph, without a checkpointer.
+        cases: The questions or the dialogs.
+        systems: Every system with the way to ask it.
         report: Report to fill.
         progress: File to keep the unfinished report in.
     """
     answered = {(a.run, a.case_id, a.system) for a in report.answers}
-    for run, case, system in product(range(1, RUNS + 1), dataset.cases, SYSTEMS):
+    for run, case, system in product(range(1, RUNS + 1), cases, systems):
         if (run, case.id, system) in answered:
             continue
-        report.answers.append(await _record(system, case, run, graph))
+        report.answers.append(await _record(system, systems[system], case, run))
         save_progress(progress, report)

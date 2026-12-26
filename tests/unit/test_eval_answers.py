@@ -14,24 +14,23 @@ from core.exceptions import (
     AgentModelUnavailableError,
     LLMProcessingError,
 )
-from eval.answers.collect import ask_agent, ask_rag, collect_answers
-from eval.answers.progress import resume
-from eval.answers.schemas import AnswersReport, Reply
-from eval.dataset.schemas import EvalDataset
+from eval.answers.collect import Ask, ask_agent, ask_rag, collect_answers
+from eval.answers.schemas import AnswersReport, Reply, System
+from eval.dataset.schemas import EvalCase
+from eval.harness.progress import resume
 from modules.rag.schemas import RagContext
 from modules.telegram.templates import UI
 from tests.helpers import eval_case
 
 
 @pytest.fixture
-def dataset() -> EvalDataset:
+def cases() -> list[EvalCase]:
     """Two questions.
 
     Returns:
-        The dataset.
+        The questions.
     """
-    cases = [eval_case(id="brakes"), eval_case(id="tires")]
-    return EvalDataset.model_validate({"cases": cases})
+    return [EvalCase.model_validate(eval_case(id=one)) for one in ("brakes", "tires")]
 
 
 @pytest.fixture
@@ -85,6 +84,14 @@ def _graph(**behaviour: Any) -> AsyncMock:
     return AsyncMock(ainvoke=AsyncMock(**behaviour))
 
 
+def _systems(graph: AsyncMock) -> dict[System, Ask[EvalCase]]:
+    """Return both systems, the way the eval asks them."""
+    return {
+        "rag": lambda case: ask_rag(case.question),
+        "agent": lambda case: ask_agent(graph, case.question),
+    }
+
+
 async def test_rag_answer(find: AsyncMock, generate: AsyncMock) -> None:
     """The judge will see the same notes the model got."""
     reply = await ask_rag("How much?")
@@ -130,12 +137,12 @@ async def test_looping_agent_is_a_known_failure() -> None:
 
 @pytest.mark.usefixtures("find", "generate")
 async def test_every_question_is_asked_in_every_run(
-    dataset: EvalDataset, report: AnswersReport, tmp_path: Path
+    cases: list[EvalCase], report: AnswersReport, tmp_path: Path
 ) -> None:
     """Both systems answer all questions twice."""
     graph = _graph(return_value={"messages": [AIMessage("$4,200")]})
 
-    await collect_answers(dataset, graph, report, tmp_path / "progress.json")
+    await collect_answers(cases, _systems(graph), report, tmp_path / "progress.json")
 
     assert [(a.run, a.case_id, a.system) for a in report.answers] == [
         (1, "brakes", "rag"),
@@ -154,13 +161,13 @@ async def test_every_question_is_asked_in_every_run(
 
 @pytest.mark.usefixtures("find")
 async def test_failure_is_recorded(
-    dataset: EvalDataset, report: AnswersReport, tmp_path: Path, generate: AsyncMock
+    cases: list[EvalCase], report: AnswersReport, tmp_path: Path, generate: AsyncMock
 ) -> None:
     """A failed answer stays in the results, and the run goes on."""
     generate.side_effect = [LLMProcessingError("too slow"), *["It's $4,200"] * 3]
     graph = _graph(return_value={"messages": [AIMessage("$4,200")]})
 
-    await collect_answers(dataset, graph, report, tmp_path / "progress.json")
+    await collect_answers(cases, _systems(graph), report, tmp_path / "progress.json")
 
     failed, answered = report.answers[0], report.answers[2]
     assert (failed.text, failed.error) == (None, "LLMProcessingError: too slow")
@@ -169,7 +176,7 @@ async def test_failure_is_recorded(
 
 @pytest.mark.usefixtures("find", "generate")
 async def test_stopped_run_is_continued(
-    dataset: EvalDataset, report: AnswersReport, tmp_path: Path
+    cases: list[EvalCase], report: AnswersReport, tmp_path: Path
 ) -> None:
     """Nothing answered before the stop is lost or asked again.
 
@@ -180,7 +187,9 @@ async def test_stopped_run_is_continued(
     state = {"messages": [AIMessage("$4,200")]}
     graph = _graph(side_effect=[state, AgentModelUnavailableError("no connection")])
     with pytest.raises(AgentModelUnavailableError):
-        await collect_answers(dataset, graph, report.model_copy(deep=True), progress)
+        await collect_answers(
+            cases, _systems(graph), report.model_copy(deep=True), progress
+        )
 
     continued = resume(progress, report)
     assert [(a.case_id, a.system) for a in continued.answers] == [
@@ -190,6 +199,21 @@ async def test_stopped_run_is_continued(
     ]
 
     graph = _graph(return_value=state)
-    await collect_answers(dataset, graph, continued, progress)
+    await collect_answers(cases, _systems(graph), continued, progress)
     assert len(continued.answers) == 8
     assert graph.ainvoke.await_count == 3
+
+
+async def test_dialog_is_timed_by_its_last_answer(
+    cases: list[EvalCase], report: AnswersReport, tmp_path: Path
+) -> None:
+    """The user waits for one answer at a time, not for the whole dialog."""
+    reply = Reply(text="Ron", notes="", seconds=12.34, dialog=["User: Who?"])
+
+    async def ask(case: EvalCase) -> Reply:
+        """Return a reply that has measured itself."""
+        return reply
+
+    await collect_answers(cases[:1], {"agent": ask}, report, tmp_path / "progress")
+
+    assert {(a.seconds, *a.dialog) for a in report.answers} == {(12.3, "User: Who?")}

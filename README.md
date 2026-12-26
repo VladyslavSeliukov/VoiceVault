@@ -108,9 +108,9 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Result**: On these 8 questions the share of stated facts rose from 0% to 100% in both
   runs. Nothing was lost on the other questions of the 40-question
   [eval set](eval/README.md#small-to-big), and the median answer time grew from 23 to 33
-  seconds.
+  seconds. On 10 such questions written later it is 90%.
 * **Trade-off**: `/rag` attaches transcripts itself, while the agent has to ask for them
-  and did so in only 5 of 16 runs, so for such details `/rag` is the better choice.
+  and did so in only 10 of 36 runs, so for such details `/rag` is the better choice.
 
 ---
 
@@ -121,6 +121,10 @@ LangGraph agent, where the model decides at every step whether to search the not
 one of them, look up the tags, or answer. That makes follow-up questions, date and tag
 filters, and a second search after a miss possible, at the cost of several model calls
 instead of one. `/new` starts a new dialog.
+
+It is measured against `/rag` on 100 questions and 25 dialogs ([results](eval/README.md)).
+On single questions `/rag` states more facts, 93% against 80%, and takes half the time.
+On follow-ups plain `/rag` fails, 24% against 78%, because it has no memory.
 
 ```mermaid
 graph TD;

@@ -3,13 +3,14 @@ from collections import Counter
 
 import pytest
 
-from eval.dataset.loader import load_dataset
-from eval.dataset.schemas import EvalCase
-from eval.harness.environment import DATASET, VAULT
+from eval.dataset.loader import load_dataset, load_dialogs
+from eval.dataset.schemas import CaseGroup, EvalCase, EvalDialog
+from eval.harness.environment import DATASET, DIALOGS, VAULT
 from modules.obsidian.frontmatter import parse_note, transcript_filename
 from modules.obsidian.schemas import ParsedNote
 
 CASES = load_dataset(DATASET, VAULT).cases
+DIALOG_CASES = load_dialogs(DIALOGS, VAULT).dialogs
 
 
 def _processed(name: str) -> ParsedNote:
@@ -67,17 +68,64 @@ def _is_raw_only(case: EvalCase) -> bool:
     )
 
 
-def test_dataset_has_every_kind_of_question() -> None:
-    """Verifies the planned mix, which the reported numbers depend on."""
-    kinds = Counter(case.kind for case in CASES)
+def _check_facts(names: list[str], facts: list[str]) -> None:
+    """Fail unless the notes state all the facts, and every note at least one.
 
-    assert kinds == {
-        "processed": 20,
-        "raw_only": 8,
-        "unanswerable": 6,
-        "get_note": 3,
-        "list_tags": 3,
+    Args:
+        names: Filenames of processed notes; their transcripts count too.
+        facts: Facts to look for.
+    """
+    found: set[str] = set()
+    for name in names:
+        text = _processed(name).body + _raw(name)
+        in_note = {fact for fact in facts if _contains(text, fact)}
+        assert in_note, f"{name} states none of the facts"
+        found |= in_note
+    assert found == set(facts)
+
+
+@pytest.mark.parametrize(
+    ("group", "expected"),
+    [
+        (
+            "first",
+            {
+                "processed": 20,
+                "raw_only": 8,
+                "unanswerable": 6,
+                "get_note": 3,
+                "list_tags": 3,
+            },
+        ),
+        (
+            "second",
+            {
+                "processed": 30,
+                "raw_only": 10,
+                "unanswerable": 14,
+                "get_note": 3,
+                "list_tags": 3,
+            },
+        ),
+    ],
+)
+def test_dataset_has_every_kind_of_question(
+    group: CaseGroup, expected: dict[str, int]
+) -> None:
+    """Verifies the planned mix, which the reported numbers depend on."""
+    assert Counter(case.kind for case in CASES if case.group == group) == expected
+
+
+def test_there_are_dialogs_of_every_kind() -> None:
+    """Verifies the planned mix, and that no id is shared with a single question."""
+    assert Counter(dialog.kind for dialog in DIALOG_CASES) == {
+        "reference": 8,
+        "swap": 6,
+        "narrow": 4,
+        "about_dialog": 4,
+        "unanswerable": 3,
     }
+    assert not {dialog.id for dialog in DIALOG_CASES} & {case.id for case in CASES}
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case.id)
@@ -98,13 +146,17 @@ def test_facts_are_stated_in_expected_notes(case: EvalCase) -> None:
         assert set(case.reference_facts) <= used
         return
 
-    found: set[str] = set()
-    for name in case.expected_notes:
-        text = _processed(name).body + _raw(name)
-        in_note = {fact for fact in case.reference_facts if _contains(text, fact)}
-        assert in_note, f"{name} states none of the facts"
-        found |= in_note
-    assert found == set(case.reference_facts)
+    _check_facts(case.expected_notes, case.reference_facts)
+
+
+@pytest.mark.parametrize(
+    "dialog",
+    [dialog for dialog in DIALOG_CASES if dialog.kind != "about_dialog"],
+    ids=lambda dialog: dialog.id,
+)
+def test_facts_of_dialogs_are_stated_in_expected_notes(dialog: EvalDialog) -> None:
+    """Verifies the same for dialogs, except conclusions, which no note states."""
+    _check_facts(dialog.expected_notes, dialog.reference_facts)
 
 
 @pytest.mark.parametrize(

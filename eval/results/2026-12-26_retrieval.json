@@ -1,0 +1,3187 @@
+{
+  "created_at": "2026-12-26T04:42:11.529408+01:00",
+  "commit": "c0bf47a",
+  "embedding_model": "qwen3-embedding:0.6b",
+  "limit": 5,
+  "variants": [
+    {
+      "name": "all, no threshold",
+      "score_threshold": null,
+      "metrics": {
+        "questions": 68,
+        "hit_at_1": 0.7647058823529411,
+        "hit_at_3": 0.9705882352941176,
+        "hit_at_5": 1.0,
+        "mrr": 0.8718137254901961
+      },
+      "unanswerable": 20,
+      "unanswerable_empty": 0
+    },
+    {
+      "name": "all, threshold 0.3",
+      "score_threshold": 0.3,
+      "metrics": {
+        "questions": 68,
+        "hit_at_1": 0.7647058823529411,
+        "hit_at_3": 0.9705882352941176,
+        "hit_at_5": 1.0,
+        "mrr": 0.8718137254901961
+      },
+      "unanswerable": 20,
+      "unanswerable_empty": 4
+    },
+    {
+      "name": "all, threshold 0.5",
+      "score_threshold": 0.5,
+      "metrics": {
+        "questions": 68,
+        "hit_at_1": 0.6911764705882353,
+        "hit_at_3": 0.8235294117647058,
+        "hit_at_5": 0.8235294117647058,
+        "mrr": 0.7573529411764706
+      },
+      "unanswerable": 20,
+      "unanswerable_empty": 14
+    },
+    {
+      "name": "all, threshold 0.7",
+      "score_threshold": 0.7,
+      "metrics": {
+        "questions": 68,
+        "hit_at_1": 0.14705882352941177,
+        "hit_at_3": 0.14705882352941177,
+        "hit_at_5": 0.14705882352941177,
+        "mrr": 0.14705882352941177
+      },
+      "unanswerable": 20,
+      "unanswerable_empty": 20
+    },
+    {
+      "name": "filterable, no filters",
+      "score_threshold": null,
+      "metrics": {
+        "questions": 15,
+        "hit_at_1": 0.5333333333333333,
+        "hit_at_3": 0.8666666666666667,
+        "hit_at_5": 1.0,
+        "mrr": 0.73
+      },
+      "unanswerable": 0,
+      "unanswerable_empty": 0
+    },
+    {
+      "name": "filterable, with filters",
+      "score_threshold": null,
+      "metrics": {
+        "questions": 15,
+        "hit_at_1": 1.0,
+        "hit_at_3": 1.0,
+        "hit_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "unanswerable": 0,
+      "unanswerable_empty": 0
+    },
+    {
+      "name": "new, 3 notes, 0.3",
+      "score_threshold": 0.3,
+      "metrics": {
+        "questions": 40,
+        "hit_at_1": 0.825,
+        "hit_at_3": 0.975,
+        "hit_at_5": 0.975,
+        "mrr": 0.8958333333333334
+      },
+      "unanswerable": 14,
+      "unanswerable_empty": 3
+    },
+    {
+      "name": "new, 3 notes, 0.4",
+      "score_threshold": 0.4,
+      "metrics": {
+        "questions": 40,
+        "hit_at_1": 0.825,
+        "hit_at_3": 0.975,
+        "hit_at_5": 0.975,
+        "mrr": 0.8958333333333334
+      },
+      "unanswerable": 14,
+      "unanswerable_empty": 5
+    }
+  ],
+  "results": [
+    {
+      "case_id": "brakes-cost",
+      "expected_notes": [
+        "Brake replacement on the 911.md"
+      ],
+      "found": [
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.7239126
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.69657725
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.64380693
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.6269319
+        },
+        {
+          "filepath": "Track day at High Plains Raceway.md",
+          "score": 0.5657368
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "car-service-september",
+      "expected_notes": [
+        "Porsche 911 service in September.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.51199245
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.49343634
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.48718497
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.46100456
+        },
+        {
+          "filepath": "Track day at High Plains Raceway.md",
+          "score": 0.45497057
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "car-service-april",
+      "expected_notes": [
+        "Porsche 911 annual service in April.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.472541
+        },
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.47137994
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.44984657
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.43341905
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.42537466
+        }
+      ],
+      "places": [
+        5
+      ]
+    },
+    {
+      "case_id": "car-services-compared",
+      "expected_notes": [
+        "Porsche 911 annual service in April.md",
+        "Porsche 911 service in September.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.59773123
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.57537115
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.47378403
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.43467122
+        },
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.4197581
+        }
+      ],
+      "places": [
+        2,
+        1
+      ]
+    },
+    {
+      "case_id": "series-c-final-terms",
+      "expected_notes": [
+        "Series C closed.md"
+      ],
+      "found": [
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.52816576
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.43345162
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.42993093
+        },
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.41161448
+        },
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.38560486
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "series-c-first-offer",
+      "expected_notes": [
+        "First Series C offer.md"
+      ],
+      "found": [
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.5441189
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.4118976
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.38662
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.36520416
+        },
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.34629428
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "series-c-goal-vs-result",
+      "expected_notes": [
+        "Series C target and timeline.md",
+        "Series C closed.md"
+      ],
+      "found": [
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.48921147
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.4810105
+        },
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.42769435
+        },
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.38294208
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.36915976
+        }
+      ],
+      "places": [
+        2,
+        1
+      ]
+    },
+    {
+      "case_id": "migration-deadline-moved",
+      "expected_notes": [
+        "Migration status and new deadline.md",
+        "Q1 platform migration kickoff.md"
+      ],
+      "found": [
+        {
+          "filepath": "Q1 platform migration kickoff.md",
+          "score": 0.71757466
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.48329276
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.43644786
+        },
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.41103637
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.4040469
+        }
+      ],
+      "places": [
+        3,
+        1
+      ]
+    },
+    {
+      "case_id": "migration-savings",
+      "expected_notes": [
+        "Platform migration finished.md"
+      ],
+      "found": [
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.62236047
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.53473675
+        },
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.44939005
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.44517267
+        },
+        {
+          "filepath": "Podcast notes on pricing.md",
+          "score": 0.43910435
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "outage-july",
+      "expected_notes": [
+        "Outage postmortem for the July incident.md"
+      ],
+      "found": [
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.56220496
+        },
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.52175444
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.48745912
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.39187124
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.3683511
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "outage-april",
+      "expected_notes": [
+        "Outage postmortem for the April incident.md"
+      ],
+      "found": [
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.50576437
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.4702006
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.4441385
+        },
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.44026256
+        },
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.4298821
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "priya-latest-goal",
+      "expected_notes": [
+        "One on one with Priya in September.md"
+      ],
+      "found": [
+        {
+          "filepath": "One on one with Priya in September.md",
+          "score": 0.57542455
+        },
+        {
+          "filepath": "One on one with Priya in May.md",
+          "score": 0.5277978
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.3866902
+        },
+        {
+          "filepath": "Hiring a head of infrastructure.md",
+          "score": 0.3650618
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.3628745
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "priya-goal-in-may",
+      "expected_notes": [
+        "One on one with Priya in May.md"
+      ],
+      "found": [
+        {
+          "filepath": "One on one with Priya in September.md",
+          "score": 0.5514457
+        },
+        {
+          "filepath": "One on one with Priya in May.md",
+          "score": 0.5233337
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.46507642
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.41705966
+        },
+        {
+          "filepath": "Hiring a head of infrastructure.md",
+          "score": 0.37512958
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "race-result",
+      "expected_notes": [
+        "Half marathon race recap.md"
+      ],
+      "found": [
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.6202061
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.5486472
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.47694683
+        },
+        {
+          "filepath": "Track day at High Plains Raceway.md",
+          "score": 0.47273004
+        },
+        {
+          "filepath": "Half marathon training plan.md",
+          "score": 0.45416662
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "long-run-june",
+      "expected_notes": [
+        "Long run progress in June.md"
+      ],
+      "found": [
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.6037301
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.5959892
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.55407447
+        },
+        {
+          "filepath": "Half marathon training plan.md",
+          "score": 0.54410344
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.4875996
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "knee-cause",
+      "expected_notes": [
+        "Physio exercises for the knee.md"
+      ],
+      "found": [
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.5957101
+        },
+        {
+          "filepath": "Physio exercises for the knee.md",
+          "score": 0.5794368
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.4561298
+        },
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.3849895
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.3548187
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "dad-operation-date",
+      "expected_notes": [
+        "Dad knee surgery logistics.md"
+      ],
+      "found": [
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.50311613
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.3926282
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.38203916
+        },
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.3721246
+        },
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.36635858
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "miles-diagnosis",
+      "expected_notes": [
+        "Reading screening results for Miles.md"
+      ],
+      "found": [
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.61795855
+        },
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.566729
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.3863439
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.37455106
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.35798252
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "mortgage-rate",
+      "expected_notes": [
+        "Refinancing the house.md"
+      ],
+      "found": [
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.55124044
+        },
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.40613312
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.40399784
+        },
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.3929863
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.39029226
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "kitchen-start",
+      "expected_notes": [
+        "Kitchen remodel delay.md"
+      ],
+      "found": [
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.5479223
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.44900692
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.32228315
+        },
+        {
+          "filepath": "Q1 platform migration kickoff.md",
+          "score": 0.2930593
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.29167405
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-brakes-mechanic",
+      "expected_notes": [
+        "Brake replacement on the 911.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.56900173
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.5632101
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.50926304
+        },
+        {
+          "filepath": "Track day at High Plains Raceway.md",
+          "score": 0.50660795
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.460101
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "raw-exclusivity-length",
+      "expected_notes": [
+        "Series C term sheet from Harbor Peak.md"
+      ],
+      "found": [
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.60052264
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.4016385
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.36319327
+        },
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.3631193
+        },
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.36178124
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-summer-tires-storage",
+      "expected_notes": [
+        "Winter tires for the 911.md"
+      ],
+      "found": [
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.54742074
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.47296074
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.45097494
+        },
+        {
+          "filepath": "Halloween costumes.md",
+          "score": 0.42412603
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.42259222
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "raw-maine-cabin-price",
+      "expected_notes": [
+        "Summer trip to Maine.md"
+      ],
+      "found": [
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.43885952
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.34556293
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.3316543
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.31636545
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.31554222
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-july-outage-first",
+      "expected_notes": [
+        "Outage postmortem for the July incident.md"
+      ],
+      "found": [
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.42784107
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.38630188
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.38122517
+        },
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.38097793
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.36819935
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-dad-surgeon",
+      "expected_notes": [
+        "Dad knee surgery logistics.md"
+      ],
+      "found": [
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.47515994
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.35947832
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.33833387
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.31024703
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.3085072
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-refinance-savings",
+      "expected_notes": [
+        "Refinancing the house.md"
+      ],
+      "found": [
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.5949103
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.42803565
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.40340346
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.40286794
+        },
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.39747933
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-reporting-codename",
+      "expected_notes": [
+        "Roadmap priorities for next year.md"
+      ],
+      "found": [
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.4410642
+        },
+        {
+          "filepath": "Roadmap priorities for next year.md",
+          "score": 0.42685592
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.41887528
+        },
+        {
+          "filepath": "Due diligence requests for the round.md",
+          "score": 0.40447205
+        },
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.39095894
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "none-car-insurance",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.3799313
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.35370687
+        },
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.34729633
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.32968143
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.32533407
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-dog",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.2283269
+        },
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.19591421
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.1873579
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.18458024
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.18215948
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-ski-resort",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.374411
+        },
+        {
+          "filepath": "Strength training plan for winter.md",
+          "score": 0.3534555
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.35307175
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.34044206
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.32241878
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-bitcoin",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.35119268
+        },
+        {
+          "filepath": "Podcast notes on pricing.md",
+          "score": 0.35029206
+        },
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.33937594
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.3306312
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.33025935
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-claire-birthday",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.6645131
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.46041483
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.39222085
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.36985773
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.3624159
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-maine-tickets",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.40898797
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.3109599
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.30940115
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.28132775
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.2803442
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "cholesterol-level",
+      "expected_notes": [
+        "Annual checkup results.md"
+      ],
+      "found": [
+        {
+          "filepath": "Annual checkup results.md",
+          "score": 0.63834774
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.4224397
+        },
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.4027957
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.3892045
+        },
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.38351732
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "school-start",
+      "expected_notes": [
+        "Back to school for the twins.md"
+      ],
+      "found": [
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.5592886
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.50140387
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.48576963
+        },
+        {
+          "filepath": "Halloween costumes.md",
+          "score": 0.41479248
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.38747913
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "college-savings",
+      "expected_notes": [
+        "College fund for the twins.md"
+      ],
+      "found": [
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.6577593
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.5149968
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.4828425
+        },
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.4253115
+        },
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.38673258
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "diligence-deadline",
+      "expected_notes": [
+        "Due diligence requests for the round.md"
+      ],
+      "found": [
+        {
+          "filepath": "Due diligence requests for the round.md",
+          "score": 0.69973934
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.48835617
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.47249025
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.40773928
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.40772277
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "series-c-goal-valuation",
+      "expected_notes": [
+        "Series C target and timeline.md"
+      ],
+      "found": [
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.6086651
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.50271547
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.4713688
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.43492675
+        },
+        {
+          "filepath": "Hiring a head of infrastructure.md",
+          "score": 0.34135076
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "harbor-peak-terms",
+      "expected_notes": [
+        "Series C term sheet from Harbor Peak.md"
+      ],
+      "found": [
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.7218257
+        },
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.43569142
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.40577024
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.3953048
+        },
+        {
+          "filepath": "Halloween costumes.md",
+          "score": 0.35447943
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "race-goal",
+      "expected_notes": [
+        "Half marathon training plan.md",
+        "Half marathon race recap.md"
+      ],
+      "found": [
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.6748257
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.65045285
+        },
+        {
+          "filepath": "Half marathon training plan.md",
+          "score": 0.6482582
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.5936355
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.42830908
+        }
+      ],
+      "places": [
+        3,
+        2
+      ]
+    },
+    {
+      "case_id": "halloween-costumes",
+      "expected_notes": [
+        "Halloween costumes.md"
+      ],
+      "found": [
+        {
+          "filepath": "Halloween costumes.md",
+          "score": 0.5059045
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.42139673
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.32223603
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.28979215
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.25030273
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "infra-salary",
+      "expected_notes": [
+        "Hiring a head of infrastructure.md"
+      ],
+      "found": [
+        {
+          "filepath": "Hiring a head of infrastructure.md",
+          "score": 0.71898234
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.44768518
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.4178899
+        },
+        {
+          "filepath": "One on one with Priya in September.md",
+          "score": 0.404064
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.38688025
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "packing-app",
+      "expected_notes": [
+        "Idea for a smarter packing list.md"
+      ],
+      "found": [
+        {
+          "filepath": "Idea for a smarter packing list.md",
+          "score": 0.5864787
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.38633466
+        },
+        {
+          "filepath": "Roadmap priorities for next year.md",
+          "score": 0.3862252
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.3308367
+        },
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.30807665
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "kitchen-quotes",
+      "expected_notes": [
+        "Kitchen remodel quotes.md"
+      ],
+      "found": [
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.6579398
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.39486903
+        },
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.35731155
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.34847015
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.3463851
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "knee-side",
+      "expected_notes": [
+        "Knee pain after the long run.md"
+      ],
+      "found": [
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.71564263
+        },
+        {
+          "filepath": "Physio exercises for the knee.md",
+          "score": 0.56578517
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.55386585
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.5144032
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.46033385
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "long-run-august",
+      "expected_notes": [
+        "Long run progress in August.md"
+      ],
+      "found": [
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.6244752
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.6146565
+        },
+        {
+          "filepath": "Half marathon training plan.md",
+          "score": 0.51949275
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.5058148
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.4986698
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "pace-change",
+      "expected_notes": [
+        "Long run progress in June.md",
+        "Long run progress in August.md"
+      ],
+      "found": [
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.6777899
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.63405675
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.5909352
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.56426454
+        },
+        {
+          "filepath": "Half marathon training plan.md",
+          "score": 0.5422554
+        }
+      ],
+      "places": [
+        2,
+        1
+      ]
+    },
+    {
+      "case_id": "brakes-or-tires",
+      "expected_notes": [
+        "Brake replacement on the 911.md",
+        "Winter tires for the 911.md"
+      ],
+      "found": [
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.5982816
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.58220756
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.5731414
+        },
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.5550549
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.45624557
+        }
+      ],
+      "places": [
+        1,
+        2
+      ]
+    },
+    {
+      "case_id": "mothers-day-gift",
+      "expected_notes": [
+        "Mothers Day brunch and gift for Claire.md"
+      ],
+      "found": [
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.71617234
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.45402613
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.37979418
+        },
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.3735884
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.3577512
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "certificate-outage-length",
+      "expected_notes": [
+        "Outage postmortem for the April incident.md"
+      ],
+      "found": [
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.7988085
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.55914384
+        },
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.5548949
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.43556404
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.41767493
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "owen-injury",
+      "expected_notes": [
+        "Owen broke his wrist.md"
+      ],
+      "found": [
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.76495904
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.40999496
+        },
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.40013707
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.36345133
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.3530649
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "hip-exercises",
+      "expected_notes": [
+        "Physio exercises for the knee.md"
+      ],
+      "found": [
+        {
+          "filepath": "Physio exercises for the knee.md",
+          "score": 0.6249279
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.56537163
+        },
+        {
+          "filepath": "Strength training plan for winter.md",
+          "score": 0.4463275
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.4376479
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.40071154
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "migration-finished",
+      "expected_notes": [
+        "Platform migration finished.md"
+      ],
+      "found": [
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.69634575
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.61219954
+        },
+        {
+          "filepath": "Q1 platform migration kickoff.md",
+          "score": 0.5762596
+        },
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.4835931
+        },
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.45512503
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "usage-pricing-fear",
+      "expected_notes": [
+        "Podcast notes on pricing.md"
+      ],
+      "found": [
+        {
+          "filepath": "Podcast notes on pricing.md",
+          "score": 0.7072859
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.43666053
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.39639932
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.39105588
+        },
+        {
+          "filepath": "Roadmap priorities for next year.md",
+          "score": 0.3623513
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "reading-specialist",
+      "expected_notes": [
+        "Reading screening results for Miles.md"
+      ],
+      "found": [
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.6986048
+        },
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.6862745
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.50377303
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.4876579
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.42872554
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "screening-date",
+      "expected_notes": [
+        "Reading trouble with Miles.md"
+      ],
+      "found": [
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.664195
+        },
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.61563456
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.4260567
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.36367145
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.3498281
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "old-mortgage-rate",
+      "expected_notes": [
+        "Refinancing the house.md"
+      ],
+      "found": [
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.60044193
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.4122557
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.39459866
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.36488026
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.36212736
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "roadmap-first",
+      "expected_notes": [
+        "Roadmap priorities for next year.md"
+      ],
+      "found": [
+        {
+          "filepath": "Roadmap priorities for next year.md",
+          "score": 0.4836422
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.3810069
+        },
+        {
+          "filepath": "Idea for a smarter packing list.md",
+          "score": 0.37502366
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.36836553
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.35820228
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "sleep-without-coffee",
+      "expected_notes": [
+        "Sleep and coffee experiment.md"
+      ],
+      "found": [
+        {
+          "filepath": "Sleep and coffee experiment.md",
+          "score": 0.734263
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.39353037
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.38252705
+        },
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.36144117
+        },
+        {
+          "filepath": "Annual checkup results.md",
+          "score": 0.34969193
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "tax-bill",
+      "expected_notes": [
+        "Taxes and estimated payments.md"
+      ],
+      "found": [
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.5849169
+        },
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.4539446
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.42269856
+        },
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.4202811
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.40366665
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "summer-tires-cost",
+      "expected_notes": [
+        "Summer tires back on the 911.md"
+      ],
+      "found": [
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.61854947
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.5244539
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.5155883
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.48809713
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.46933812
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "offsite-decisions",
+      "expected_notes": [
+        "What we learned at the offsite.md"
+      ],
+      "found": [
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.5909878
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.49517614
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.46695995
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.46430838
+        },
+        {
+          "filepath": "Halloween costumes.md",
+          "score": 0.43341953
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "pagerduty-savings",
+      "expected_notes": [
+        "Switching the on-call tool.md"
+      ],
+      "found": [
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.6913371
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.53193307
+        },
+        {
+          "filepath": "Podcast notes on pricing.md",
+          "score": 0.47663662
+        },
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.44431514
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.4243616
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-kestrel-board-seats",
+      "expected_notes": [
+        "First Series C offer.md"
+      ],
+      "found": [
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.6138405
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.4693251
+        },
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.44205898
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.42000464
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.33111858
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-fund-count",
+      "expected_notes": [
+        "Series C target and timeline.md"
+      ],
+      "found": [
+        {
+          "filepath": "Series C target and timeline.md",
+          "score": 0.577366
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.5689704
+        },
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.52299297
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.48594642
+        },
+        {
+          "filepath": "Due diligence requests for the round.md",
+          "score": 0.3034715
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-cloud-bill",
+      "expected_notes": [
+        "Q1 platform migration kickoff.md"
+      ],
+      "found": [
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.6396196
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.53379583
+        },
+        {
+          "filepath": "Q1 platform migration kickoff.md",
+          "score": 0.47321588
+        },
+        {
+          "filepath": "Podcast notes on pricing.md",
+          "score": 0.47242308
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.44291884
+        }
+      ],
+      "places": [
+        3
+      ]
+    },
+    {
+      "case_id": "raw-physio-price",
+      "expected_notes": [
+        "Knee pain after the long run.md"
+      ],
+      "found": [
+        {
+          "filepath": "Physio exercises for the knee.md",
+          "score": 0.43581665
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.42641327
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.40061814
+        },
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.39066142
+        },
+        {
+          "filepath": "Annual checkup results.md",
+          "score": 0.3903711
+        }
+      ],
+      "places": [
+        2
+      ]
+    },
+    {
+      "case_id": "raw-reading-session-price",
+      "expected_notes": [
+        "Reading screening results for Miles.md"
+      ],
+      "found": [
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.51688105
+        },
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.4572815
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.39269942
+        },
+        {
+          "filepath": "Podcast notes on pricing.md",
+          "score": 0.36125645
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.35949227
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-mileage-september",
+      "expected_notes": [
+        "Porsche 911 service in September.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.6169399
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.48936746
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.4887318
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.4763945
+        },
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.46261087
+        }
+      ],
+      "places": [
+        4
+      ]
+    },
+    {
+      "case_id": "raw-party-guests",
+      "expected_notes": [
+        "Twins birthday party plan.md"
+      ],
+      "found": [
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.6091499
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.46668285
+        },
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.4271621
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.4266886
+        },
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.41285738
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-oncall-switch-date",
+      "expected_notes": [
+        "Switching the on-call tool.md"
+      ],
+      "found": [
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.61677706
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.55224895
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.50213444
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.49088162
+        },
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.43498224
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-trainer-name",
+      "expected_notes": [
+        "Strength training plan for winter.md"
+      ],
+      "found": [
+        {
+          "filepath": "Strength training plan for winter.md",
+          "score": 0.5074817
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.39461446
+        },
+        {
+          "filepath": "Physio exercises for the knee.md",
+          "score": 0.37592387
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.3578564
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.34218457
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-owen-teacher",
+      "expected_notes": [
+        "Back to school for the twins.md"
+      ],
+      "found": [
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.50429404
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.46702784
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.3784632
+        },
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.31388596
+        },
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.29520118
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "none-blood-type",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.32231164
+        },
+        {
+          "filepath": "Annual checkup results.md",
+          "score": 0.3186589
+        },
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.30276084
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.28540277
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.28172848
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-wifi-password",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.29598433
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.28682956
+        },
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.28576773
+        },
+        {
+          "filepath": "Sleep and coffee experiment.md",
+          "score": 0.26861006
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.2567497
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-anniversary",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.48494563
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.42836675
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.4071717
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.3682859
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.3342436
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-cabinet-color",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.4609122
+        },
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.45564616
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.32141292
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.301027
+        },
+        {
+          "filepath": "Switching the on-call tool.md",
+          "score": 0.29754883
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-race-fee",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.5799924
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.5367172
+        },
+        {
+          "filepath": "Half marathon training plan.md",
+          "score": 0.51222754
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.50737584
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.36672267
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-dentist",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.29104778
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.2785499
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.26917884
+        },
+        {
+          "filepath": "Reading trouble with Miles.md",
+          "score": 0.26664606
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.2560945
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-priya-raise",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "One on one with Priya in September.md",
+          "score": 0.51537615
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.4681277
+        },
+        {
+          "filepath": "One on one with Priya in May.md",
+          "score": 0.4645929
+        },
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.42925858
+        },
+        {
+          "filepath": "Hiring a head of infrastructure.md",
+          "score": 0.42817533
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-office-lease",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.37825295
+        },
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.37131172
+        },
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.37090853
+        },
+        {
+          "filepath": "Migration status and new deadline.md",
+          "score": 0.3609771
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.33623695
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-dad-hospital",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Dad knee surgery logistics.md",
+          "score": 0.589845
+        },
+        {
+          "filepath": "Physio exercises for the knee.md",
+          "score": 0.46856374
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.45147747
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.43744498
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.39444387
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-bumper-insurance",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.662192
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.52335346
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.511678
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.5114284
+        },
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.4212204
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-track-day-fee",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.43323302
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.4332105
+        },
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.4147812
+        },
+        {
+          "filepath": "Track day at High Plains Raceway.md",
+          "score": 0.41290835
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.41109985
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-trainer-price",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Strength training plan for winter.md",
+          "score": 0.5152478
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.38235474
+        },
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.3747962
+        },
+        {
+          "filepath": "Podcast notes on pricing.md",
+          "score": 0.37058717
+        },
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.3450361
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-paris",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.2846291
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.2758895
+        },
+        {
+          "filepath": "Idea for a smarter packing list.md",
+          "score": 0.2698694
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.25807506
+        },
+        {
+          "filepath": "Track day at High Plains Raceway.md",
+          "score": 0.24092391
+        }
+      ],
+      "places": []
+    },
+    {
+      "case_id": "none-claire-car",
+      "expected_notes": [],
+      "found": [
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.42957497
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.37241596
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.36116344
+        },
+        {
+          "filepath": "Track day at High Plains Raceway.md",
+          "score": 0.35857737
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.34417427
+        }
+      ],
+      "places": []
+    }
+  ],
+  "filtered_results": [
+    {
+      "case_id": "car-service-september",
+      "expected_notes": [
+        "Porsche 911 service in September.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.51199245
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.32804358
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.28169167
+        },
+        {
+          "filepath": "One on one with Priya in September.md",
+          "score": 0.21103577
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.20871633
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "car-service-april",
+      "expected_notes": [
+        "Porsche 911 annual service in April.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.42537466
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.3150543
+        },
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.30222955
+        },
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.30190462
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.27930233
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "car-services-compared",
+      "expected_notes": [
+        "Porsche 911 annual service in April.md",
+        "Porsche 911 service in September.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.59773123
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.57537115
+        },
+        {
+          "filepath": "Scratch on the 911 rear bumper.md",
+          "score": 0.47378403
+        },
+        {
+          "filepath": "Brake replacement on the 911.md",
+          "score": 0.43467122
+        },
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.4197581
+        }
+      ],
+      "places": [
+        2,
+        1
+      ]
+    },
+    {
+      "case_id": "outage-july",
+      "expected_notes": [
+        "Outage postmortem for the July incident.md"
+      ],
+      "found": [
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.52175444
+        },
+        {
+          "filepath": "Annual checkup results.md",
+          "score": 0.23092207
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.22269034
+        },
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.17746189
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "outage-april",
+      "expected_notes": [
+        "Outage postmortem for the April incident.md"
+      ],
+      "found": [
+        {
+          "filepath": "Outage postmortem for the April incident.md",
+          "score": 0.50576437
+        },
+        {
+          "filepath": "Twins birthday party plan.md",
+          "score": 0.37992314
+        },
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.31444103
+        },
+        {
+          "filepath": "Knee pain after the long run.md",
+          "score": 0.3043919
+        },
+        {
+          "filepath": "Porsche 911 annual service in April.md",
+          "score": 0.26110157
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "priya-goal-in-may",
+      "expected_notes": [
+        "One on one with Priya in May.md"
+      ],
+      "found": [
+        {
+          "filepath": "One on one with Priya in May.md",
+          "score": 0.5233337
+        },
+        {
+          "filepath": "Mothers Day brunch and gift for Claire.md",
+          "score": 0.346551
+        },
+        {
+          "filepath": "First Series C offer.md",
+          "score": 0.23579179
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.21827275
+        },
+        {
+          "filepath": "Physio exercises for the knee.md",
+          "score": 0.20264392
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "long-run-june",
+      "expected_notes": [
+        "Long run progress in June.md"
+      ],
+      "found": [
+        {
+          "filepath": "Long run progress in June.md",
+          "score": 0.5959892
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "mortgage-rate",
+      "expected_notes": [
+        "Refinancing the house.md"
+      ],
+      "found": [
+        {
+          "filepath": "Refinancing the house.md",
+          "score": 0.55124044
+        },
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.40613312
+        },
+        {
+          "filepath": "Kitchen remodel quotes.md",
+          "score": 0.40399784
+        },
+        {
+          "filepath": "College fund for the twins.md",
+          "score": 0.3929863
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-july-outage-first",
+      "expected_notes": [
+        "Outage postmortem for the July incident.md"
+      ],
+      "found": [
+        {
+          "filepath": "Outage postmortem for the July incident.md",
+          "score": 0.42784107
+        },
+        {
+          "filepath": "Annual checkup results.md",
+          "score": 0.24108313
+        },
+        {
+          "filepath": "Series C term sheet from Harbor Peak.md",
+          "score": 0.23674348
+        },
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.22447911
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "cholesterol-level",
+      "expected_notes": [
+        "Annual checkup results.md"
+      ],
+      "found": [
+        {
+          "filepath": "Annual checkup results.md",
+          "score": 0.63834774
+        },
+        {
+          "filepath": "Reading screening results for Miles.md",
+          "score": 0.38351732
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "long-run-august",
+      "expected_notes": [
+        "Long run progress in August.md"
+      ],
+      "found": [
+        {
+          "filepath": "Long run progress in August.md",
+          "score": 0.6146565
+        },
+        {
+          "filepath": "Platform migration finished.md",
+          "score": 0.3584218
+        },
+        {
+          "filepath": "Kitchen remodel delay.md",
+          "score": 0.2750125
+        },
+        {
+          "filepath": "Summer trip to Maine.md",
+          "score": 0.2702582
+        },
+        {
+          "filepath": "Back to school for the twins.md",
+          "score": 0.25545496
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "tax-bill",
+      "expected_notes": [
+        "Taxes and estimated payments.md"
+      ],
+      "found": [
+        {
+          "filepath": "Taxes and estimated payments.md",
+          "score": 0.5849169
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "summer-tires-cost",
+      "expected_notes": [
+        "Summer tires back on the 911.md"
+      ],
+      "found": [
+        {
+          "filepath": "Summer tires back on the 911.md",
+          "score": 0.61854947
+        },
+        {
+          "filepath": "Twins soccer season sign up.md",
+          "score": 0.48809713
+        },
+        {
+          "filepath": "Half marathon training plan.md",
+          "score": 0.39928848
+        },
+        {
+          "filepath": "Hiring a head of infrastructure.md",
+          "score": 0.32991916
+        },
+        {
+          "filepath": "Q1 platform migration kickoff.md",
+          "score": 0.27852184
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "offsite-decisions",
+      "expected_notes": [
+        "What we learned at the offsite.md"
+      ],
+      "found": [
+        {
+          "filepath": "What we learned at the offsite.md",
+          "score": 0.49517614
+        },
+        {
+          "filepath": "Halloween costumes.md",
+          "score": 0.43341953
+        },
+        {
+          "filepath": "Owen broke his wrist.md",
+          "score": 0.334625
+        },
+        {
+          "filepath": "Sleep and coffee experiment.md",
+          "score": 0.2970366
+        },
+        {
+          "filepath": "Winter tires for the 911.md",
+          "score": 0.2637985
+        }
+      ],
+      "places": [
+        1
+      ]
+    },
+    {
+      "case_id": "raw-mileage-september",
+      "expected_notes": [
+        "Porsche 911 service in September.md"
+      ],
+      "found": [
+        {
+          "filepath": "Porsche 911 service in September.md",
+          "score": 0.4763945
+        },
+        {
+          "filepath": "Half marathon race recap.md",
+          "score": 0.34760767
+        },
+        {
+          "filepath": "Team offsite plan in Moab.md",
+          "score": 0.29979342
+        },
+        {
+          "filepath": "Series C closed.md",
+          "score": 0.23891068
+        },
+        {
+          "filepath": "One on one with Priya in September.md",
+          "score": 0.18769848
+        }
+      ],
+      "places": [
+        1
+      ]
+    }
+  ]
+}

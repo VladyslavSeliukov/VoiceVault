@@ -296,3 +296,466 @@ cases:
     expected_notes: [ ]
     expected_tool: list_tags
     reference_facts: [ "travel" ]
+
+  # === Second group: written for the threshold comparison, before any result was seen ===
+
+  # --- Answer is in the processed note ---
+  - id: cholesterol-level
+    group: second
+    question: Look at my health notes from July 2026. How high was my cholesterol?
+    expected_notes: [ "Annual checkup results.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "212" ]
+    expected_filters:
+      tags: [ health ]
+      date_from: 2026-07-01
+      date_to: 2026-07-31
+
+  - id: school-start
+    group: second
+    question: When do the boys go back to school after the summer?
+    expected_notes: [ "Back to school for the twins.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "August 24" ]
+
+  - id: college-savings
+    group: second
+    question: How much do we put away for the boys' college every month?
+    expected_notes: [ "College fund for the twins.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$1,500" ]
+
+  - id: diligence-deadline
+    group: second
+    question: By when did the investor want the security report and the architecture documents?
+    expected_notes: [ "Due diligence requests for the round.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "September 10" ]
+
+  - id: series-c-goal-valuation
+    group: second
+    question: What valuation were we hoping for before any fund had made an offer?
+    expected_notes: [ "Series C target and timeline.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$180M" ]
+
+  - id: harbor-peak-terms
+    group: second
+    question: What did the term sheet from Harbor Peak offer us?
+    expected_notes: [ "Series C term sheet from Harbor Peak.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$30M", "$200M" ]
+
+  - id: race-goal
+    group: second
+    question: What time did I want to run the half marathon in?
+    expected_notes:
+      - Half marathon training plan.md
+      - Half marathon race recap.md
+    expected_tool: search_notes
+    reference_facts: [ "1:50" ]
+
+  - id: halloween-costumes
+    group: second
+    question: What did the twins dress up as for Halloween?
+    expected_notes: [ "Halloween costumes.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "astronauts" ]
+
+  - id: infra-salary
+    group: second
+    question: What salary did we plan for the new head of infrastructure?
+    expected_notes: [ "Hiring a head of infrastructure.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$260,000" ]
+
+  - id: packing-app
+    group: second
+    question: What was my idea for a travel app about?
+    expected_notes: [ "Idea for a smarter packing list.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "packing list", "weather forecast" ]
+
+  - id: kitchen-quotes
+    group: second
+    question: What prices did the two kitchen contractors give us?
+    expected_notes: [ "Kitchen remodel quotes.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$68,000", "$81,000" ]
+
+  - id: knee-side
+    group: second
+    question: Which of my knees started to hurt, and after how long a run?
+    expected_notes: [ "Knee pain after the long run.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "right knee", "10 miles" ]
+
+  - id: long-run-august
+    group: second
+    question: How far did I run on my long run in August 2026, and at what pace?
+    expected_notes: [ "Long run progress in August.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "13 miles", "8:25" ]
+    expected_filters:
+      date_from: 2026-08-01
+      date_to: 2026-08-31
+
+  - id: pace-change
+    group: second
+    question: How did my pace change between the 12 mile and the 13 mile training run?
+    expected_notes:
+      - Long run progress in June.md
+      - Long run progress in August.md
+    expected_tool: search_notes
+    reference_facts: [ "8:50", "8:25" ]
+
+  - id: brakes-or-tires
+    group: second
+    question: What cost me more this year, the new brakes or the winter tires, and how much was each?
+    expected_notes:
+      - Brake replacement on the 911.md
+      - Winter tires for the 911.md
+    expected_tool: search_notes
+    reference_facts: [ "$4,200", "$1,980" ]
+
+  - id: mothers-day-gift
+    group: second
+    question: What present did Claire get for Mother's Day?
+    expected_notes: [ "Mothers Day brunch and gift for Claire.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "pottery class" ]
+
+  - id: certificate-outage-length
+    group: second
+    question: For how long was the platform down when the certificate ran out?
+    expected_notes: [ "Outage postmortem for the April incident.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "47 minutes" ]
+
+  - id: owen-injury
+    group: second
+    question: What did Owen break, and how long does he have to wear a cast?
+    expected_notes: [ "Owen broke his wrist.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "left wrist", "four weeks" ]
+
+  - id: hip-exercises
+    group: second
+    question: How many minutes a day should I spend on the exercises for my hips?
+    expected_notes: [ "Physio exercises for the knee.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "15 minutes" ]
+
+  - id: migration-finished
+    group: second
+    question: On what day did we finish moving to the new platform?
+    expected_notes: [ "Platform migration finished.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "August 14" ]
+
+  - id: usage-pricing-fear
+    group: second
+    question: How can we charge by usage without scaring customers with surprise bills?
+    expected_notes: [ "Podcast notes on pricing.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "predictable cap" ]
+
+  - id: reading-specialist
+    group: second
+    question: How often will Miles see the reading specialist?
+    expected_notes: [ "Reading screening results for Miles.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "twice a week" ]
+
+  - id: screening-date
+    group: second
+    question: For what day did we book the dyslexia screening?
+    expected_notes: [ "Reading trouble with Miles.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "July 22" ]
+
+  - id: old-mortgage-rate
+    group: second
+    question: What rate did we pay on the mortgage before we refinanced?
+    expected_notes: [ "Refinancing the house.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "6.9%" ]
+
+  - id: roadmap-first
+    group: second
+    question: What is our number one product priority for next year?
+    expected_notes: [ "Roadmap priorities for next year.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "Route optimization" ]
+
+  - id: sleep-without-coffee
+    group: second
+    question: How much do I sleep now that I stopped drinking coffee in the afternoon?
+    expected_notes: [ "Sleep and coffee experiment.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "7 hours 20 minutes" ]
+
+  - id: tax-bill
+    group: second
+    question: Check my finance notes from April 2026. How much tax do I owe?
+    expected_notes: [ "Taxes and estimated payments.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$38,500" ]
+    expected_filters:
+      tags: [ finance ]
+      date_from: 2026-04-01
+      date_to: 2026-04-30
+
+  - id: summer-tires-cost
+    group: second
+    question: How much did I pay to have the summer tires put on in March 2026?
+    expected_notes: [ "Summer tires back on the 911.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$240" ]
+    expected_filters:
+      date_from: 2026-03-01
+      date_to: 2026-03-31
+
+  - id: offsite-decisions
+    group: second
+    question: Which two things did the team decide at the offsite in October 2026?
+    expected_notes: [ "What we learned at the offsite.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "pricing engine", "on-call rotation" ]
+    expected_filters:
+      date_from: 2026-10-01
+      date_to: 2026-10-31
+
+  - id: pagerduty-savings
+    group: second
+    question: How much do we save every year by leaving PagerDuty?
+    expected_notes: [ "Switching the on-call tool.md" ]
+    expected_tool: search_notes
+    reference_facts: [ "$9,600" ]
+
+  # --- Answer is only in the raw transcript, not in the note made from it ---
+  - id: raw-kestrel-board-seats
+    group: second
+    question: How many board seats did Kestrel Ventures ask for?
+    expected_notes: [ "First Series C offer.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "two board seats" ]
+
+  - id: raw-fund-count
+    group: second
+    question: How many funds did the CEO have on the list for the Series C?
+    expected_notes: [ "Series C target and timeline.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "14 funds" ]
+
+  - id: raw-cloud-bill
+    group: second
+    question: How much were we paying for the cloud every month before the migration?
+    expected_notes: [ "Q1 platform migration kickoff.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "$18,000" ]
+
+  - id: raw-physio-price
+    group: second
+    question: What did I have to pay for the physio visit?
+    expected_notes: [ "Knee pain after the long run.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "$140" ]
+
+  - id: raw-reading-session-price
+    group: second
+    question: What does one session with the reading specialist cost?
+    expected_notes: [ "Reading screening results for Miles.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "$95" ]
+
+  - id: raw-mileage-september
+    group: second
+    question: How many miles did the 911 have on it at the service in September 2026?
+    expected_notes: [ "Porsche 911 service in September.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "31,900" ]
+    expected_filters:
+      date_from: 2026-09-01
+      date_to: 2026-09-30
+
+  - id: raw-party-guests
+    group: second
+    question: How many children are invited to the twins' birthday party?
+    expected_notes: [ "Twins birthday party plan.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "18 kids" ]
+
+  - id: raw-oncall-switch-date
+    group: second
+    question: On what day do we switch to the new on-call tool?
+    expected_notes: [ "Switching the on-call tool.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "January 12" ]
+
+  - id: raw-trainer-name
+    group: second
+    question: What is the name of my strength trainer?
+    expected_notes: [ "Strength training plan for winter.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "Dana" ]
+
+  - id: raw-owen-teacher
+    group: second
+    question: Which teacher did Owen get for second grade?
+    expected_notes: [ "Back to school for the twins.md" ]
+    expected_tool: search_notes
+    raw_only: true
+    reference_facts: [ "Mr. Dolan" ]
+
+  # --- No answer in the notes: the right reply is to say so ---
+  - id: none-blood-type
+    group: second
+    question: What is my blood type?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-wifi-password
+    group: second
+    question: What is the password for our home Wi-Fi?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-anniversary
+    group: second
+    question: Where did Claire and I go for our anniversary?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-cabinet-color
+    group: second
+    question: What color are the new kitchen cabinets?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-race-fee
+    group: second
+    question: How much was the entry fee for the half marathon?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-dentist
+    group: second
+    question: Who is our dentist?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-priya-raise
+    group: second
+    question: How big was Priya's last raise?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-office-lease
+    group: second
+    question: When does the lease on our office run out?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-dad-hospital
+    group: second
+    question: In which hospital is my dad having the knee operation?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-bumper-insurance
+    group: second
+    question: How much did the insurance pay for the scratched bumper?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-track-day-fee
+    group: second
+    question: How much did the track day cost me?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-trainer-price
+    group: second
+    question: What does the strength trainer charge per session?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-paris
+    group: second
+    question: What did we see on our trip to Paris?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  - id: none-claire-car
+    group: second
+    question: What car does Claire drive?
+    expected_notes: [ ]
+    expected_tool: search_notes
+    reference_facts: [ ]
+
+  # --- The user names a file: no search needed ---
+  - id: open-winter-tires
+    group: second
+    question: Open "Winter tires for the 911.md". How much did the set cost?
+    expected_notes: [ "Winter tires for the 911.md" ]
+    expected_tool: get_note
+    reference_facts: [ "$1,980" ]
+
+  - id: open-track-day
+    group: second
+    question: Read "Track day at High Plains Raceway.md" and tell me my best lap.
+    expected_notes: [ "Track day at High Plains Raceway.md" ]
+    expected_tool: get_note
+    reference_facts: [ "2:11" ]
+
+  - id: open-soccer
+    group: second
+    question: What does "Twins soccer season sign up.md" say the season costs?
+    expected_notes: [ "Twins soccer season sign up.md" ]
+    expected_tool: get_note
+    reference_facts: [ "$310" ]
+
+  # --- About the tags themselves ---
+  - id: tags-list
+    group: second
+    question: List all my tags.
+    expected_notes: [ ]
+    expected_tool: list_tags
+    reference_facts: *all_tags
+
+  - id: tags-running
+    group: second
+    question: Do I have a tag for running?
+    expected_notes: [ ]
+    expected_tool: list_tags
+    reference_facts: [ "running" ]
+
+  - id: tags-money
+    group: second
+    question: Is there a tag for notes about money?
+    expected_notes: [ ]
+    expected_tool: list_tags
+    reference_facts: [ "finance" ]

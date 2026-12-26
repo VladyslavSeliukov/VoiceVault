@@ -27,7 +27,8 @@ async def test_retrieval(label: str, capsys: pytest.CaptureFixture[str]) -> None
     assert measure(results).hit_at_5 > 0
     assert measure(filtered_results).hit_at_5 > 0
 
-    report = build_report(results, filtered_results)
+    second_group = {case.id for case in dataset.cases if case.group == "second"}
+    report = build_report(results, filtered_results, second_group)
     path = save_report(report, RESULTS, "retrieval", label)
     with capsys.disabled():
         print(f"\n\n{format_table(report.variants)}\n\nSaved to {path}")

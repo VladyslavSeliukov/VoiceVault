@@ -1,0 +1,2624 @@
+{
+  "created_at": "2026-12-26T07:23:41.399410+01:00",
+  "commit": "c9fd21c",
+  "answers_file": "2026-12-26_dialog-answers.json",
+  "judge_model": "claude-haiku-5-5",
+  "usage": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 406657,
+      "output_tokens": 42090
+    }
+  ],
+  "metrics": [
+    {
+      "kind": "unanswerable",
+      "system": "rag",
+      "run": 1,
+      "questions": 3,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 1.0,
+      "seconds": 1.2
+    },
+    {
+      "kind": "unanswerable",
+      "system": "rag",
+      "run": 2,
+      "questions": 3,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 1.0,
+      "seconds": 1.2
+    },
+    {
+      "kind": "unanswerable",
+      "system": "rag_rewrite",
+      "run": 1,
+      "questions": 3,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 1.0,
+      "seconds": 19.6
+    },
+    {
+      "kind": "unanswerable",
+      "system": "rag_rewrite",
+      "run": 2,
+      "questions": 3,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 1.0,
+      "seconds": 26.1
+    },
+    {
+      "kind": "unanswerable",
+      "system": "agent",
+      "run": 1,
+      "questions": 3,
+      "failed": 0,
+      "faithfulness": 0.9333333333333332,
+      "coverage": 1.0,
+      "seconds": 46.7
+    },
+    {
+      "kind": "unanswerable",
+      "system": "agent",
+      "run": 2,
+      "questions": 3,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 1.0,
+      "seconds": 40.6
+    },
+    {
+      "kind": "reference",
+      "system": "rag",
+      "run": 1,
+      "questions": 8,
+      "failed": 0,
+      "faithfulness": 0.95875,
+      "coverage": 0.125,
+      "seconds": 8.799999999999999
+    },
+    {
+      "kind": "reference",
+      "system": "rag",
+      "run": 2,
+      "questions": 8,
+      "failed": 0,
+      "faithfulness": 0.975,
+      "coverage": 0.125,
+      "seconds": 9.049999999999999
+    },
+    {
+      "kind": "reference",
+      "system": "rag_rewrite",
+      "run": 1,
+      "questions": 8,
+      "failed": 0,
+      "faithfulness": 0.9575,
+      "coverage": 1.0,
+      "seconds": 31.65
+    },
+    {
+      "kind": "reference",
+      "system": "rag_rewrite",
+      "run": 2,
+      "questions": 8,
+      "failed": 0,
+      "faithfulness": 0.9025,
+      "coverage": 0.875,
+      "seconds": 34.900000000000006
+    },
+    {
+      "kind": "reference",
+      "system": "agent",
+      "run": 1,
+      "questions": 8,
+      "failed": 0,
+      "faithfulness": 0.96875,
+      "coverage": 0.625,
+      "seconds": 20.35
+    },
+    {
+      "kind": "reference",
+      "system": "agent",
+      "run": 2,
+      "questions": 8,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 0.5,
+      "seconds": 45.55
+    },
+    {
+      "kind": "swap",
+      "system": "rag",
+      "run": 1,
+      "questions": 6,
+      "failed": 0,
+      "faithfulness": 0.9866666666666667,
+      "coverage": 0.3333333333333333,
+      "seconds": 1.2
+    },
+    {
+      "kind": "swap",
+      "system": "rag",
+      "run": 2,
+      "questions": 6,
+      "failed": 0,
+      "faithfulness": 0.9766666666666667,
+      "coverage": 0.3333333333333333,
+      "seconds": 1.2
+    },
+    {
+      "kind": "swap",
+      "system": "rag_rewrite",
+      "run": 1,
+      "questions": 6,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 0.8333333333333334,
+      "seconds": 35.05
+    },
+    {
+      "kind": "swap",
+      "system": "rag_rewrite",
+      "run": 2,
+      "questions": 6,
+      "failed": 0,
+      "faithfulness": 0.9583333333333334,
+      "coverage": 1.0,
+      "seconds": 34.150000000000006
+    },
+    {
+      "kind": "swap",
+      "system": "agent",
+      "run": 1,
+      "questions": 6,
+      "failed": 0,
+      "faithfulness": 0.9716666666666667,
+      "coverage": 1.0,
+      "seconds": 67.19999999999999
+    },
+    {
+      "kind": "swap",
+      "system": "agent",
+      "run": 2,
+      "questions": 6,
+      "failed": 0,
+      "faithfulness": 0.945,
+      "coverage": 1.0,
+      "seconds": 63.65
+    },
+    {
+      "kind": "narrow",
+      "system": "rag",
+      "run": 1,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 0.975,
+      "coverage": 0.0,
+      "seconds": 33.9
+    },
+    {
+      "kind": "narrow",
+      "system": "rag",
+      "run": 2,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 0.9575,
+      "coverage": 0.0,
+      "seconds": 31.65
+    },
+    {
+      "kind": "narrow",
+      "system": "rag_rewrite",
+      "run": 1,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 0.75,
+      "seconds": 29.95
+    },
+    {
+      "kind": "narrow",
+      "system": "rag_rewrite",
+      "run": 2,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 0.9450000000000001,
+      "coverage": 0.75,
+      "seconds": 34.25
+    },
+    {
+      "kind": "narrow",
+      "system": "agent",
+      "run": 1,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 0.75,
+      "seconds": 39.15
+    },
+    {
+      "kind": "narrow",
+      "system": "agent",
+      "run": 2,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 1.0,
+      "seconds": 57.7
+    },
+    {
+      "kind": "about_dialog",
+      "system": "rag",
+      "run": 1,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 0.0,
+      "seconds": 7.75
+    },
+    {
+      "kind": "about_dialog",
+      "system": "rag",
+      "run": 2,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 0.875,
+      "coverage": 0.0,
+      "seconds": 7.699999999999999
+    },
+    {
+      "kind": "about_dialog",
+      "system": "rag_rewrite",
+      "run": 1,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 0.9575,
+      "coverage": 0.75,
+      "seconds": 39.6
+    },
+    {
+      "kind": "about_dialog",
+      "system": "rag_rewrite",
+      "run": 2,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 0.75,
+      "seconds": 39.35
+    },
+    {
+      "kind": "about_dialog",
+      "system": "agent",
+      "run": 1,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 0.9175,
+      "coverage": 0.5,
+      "seconds": 28.85
+    },
+    {
+      "kind": "about_dialog",
+      "system": "agent",
+      "run": 2,
+      "questions": 4,
+      "failed": 0,
+      "faithfulness": 1.0,
+      "coverage": 0.75,
+      "seconds": 30.15
+    }
+  ],
+  "scores": [
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "brakes-then-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Ron"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "brakes-then-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Ron"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "brakes-then-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Ron"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "race-then-trouble",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "Based on the provided notes, there is no mention of anything going wrong \"on the way\" for a specific trip or event.",
+          "No other incidents or errors are recorded in the provided context."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "cramp"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "race-then-trouble",
+      "faithfulness": {
+        "score": 0.86,
+        "unsupported_claims": [
+          "Yes, two things went wrong during the half marathon"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "cramp"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "race-then-trouble",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cramp"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "outage-then-cause",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "expired certificate"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "outage-then-cause",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "The root cause was identified as relying on people remembering dates rather than automated processes."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "expired certificate"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outage-then-cause",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "expired certificate"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "surgery-then-surgeon",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Dr. Feldman"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "surgery-then-surgeon",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Dr. Feldman"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "surgery-then-surgeon",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Dr. Feldman"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "holiday-then-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$2,900"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "holiday-then-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$2,900"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "holiday-then-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$2,900"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "priya-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "migration"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "priya-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "migration"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "migration"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "winter-tires-then-summer-set",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "B14"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "winter-tires-then-summer-set",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "B14"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "winter-tires-then-summer-set",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "stored for later use"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "B14"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "kitchen-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cabinets"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "kitchen-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cabinets"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "kitchen-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cabinets"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "long-run-then-august",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "13 miles",
+          "8:25"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "long-run-then-august",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "13 miles",
+          "8:25"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "long-run-then-august",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "13 miles",
+          "8:25"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "outage-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "database failover"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "outage-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "database failover"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outage-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "database failover"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "car-service-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$1,340"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "car-service-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$1,340"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-service-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$1,340"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "priya-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "engineering manager"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "priya-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "engineering manager"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "engineering manager"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "first-offer-then-harbor-peak",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "first-offer-then-harbor-peak",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "first-offer-then-harbor-peak",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "miles-then-owen",
+      "faithfulness": {
+        "score": 0.92,
+        "unsupported_claims": [
+          "He is currently out of soccer for a while and needs to be told by his coach."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "miles-then-owen",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "miles-then-owen",
+      "faithfulness": {
+        "score": 0.83,
+        "unsupported_claims": [
+          "The doctors (or medical professionals) found that"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "running-then-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "12 miles"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "running-then-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "12 miles"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "running-then-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "12 miles"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "priya-then-may",
+      "faithfulness": {
+        "score": 0.9,
+        "unsupported_claims": [
+          "ask Priya if she wants to take ownership (pronoun 'she' is not in the notes, which use 'they')"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "staff engineer"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "priya-then-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-then-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "spending-then-car-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$4,200"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "spending-then-car-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$4,200"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "spending-then-car-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$4,200"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "outages-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "2 hours 10 minutes"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "outages-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "2 hours 10 minutes"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outages-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "2 hours 10 minutes"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "services-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The service in September was more expensive"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "services-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The service in September was more expensive"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "services-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The service in September was more expensive"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "offers-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$10M more"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "offers-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$10M more"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "offers-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$10M more"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "runs-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The run in August was faster"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "runs-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The run in August was faster"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "runs-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The run in August was faster"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "quotes-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$13,000"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "quotes-compared",
+      "faithfulness": {
+        "score": 0.83,
+        "unsupported_claims": [
+          "the $81,000 contractor's approach was described as more polished but less interactive regarding usage habits"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$13,000"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "quotes-compared",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "The note I found only mentioned the prices and that the decision was made to go with the cheaper contractor."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$13,000"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "party-then-gym-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "party-then-gym-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "party-then-gym-price",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "The note only mentions that the party is booked for April 25 and that the gym provides an instructor, harnesses, and shoes."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "offsite-then-hotel",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "offsite-then-hotel",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "offsite-then-hotel",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag",
+      "case_id": "costumes-then-time",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "rag_rewrite",
+      "case_id": "costumes-then-time",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "costumes-then-time",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "brakes-then-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Ron"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "brakes-then-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Ron"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "brakes-then-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Ron"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "race-then-trouble",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "cramp"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "race-then-trouble",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "Yes, two things went wrong during the race",
+          "which caused issues afterward as the boys took turns wearing it to breakfast"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "cramp"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "race-then-trouble",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cramp"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "outage-then-cause",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "expired certificate"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "outage-then-cause",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "expired certificate"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outage-then-cause",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "expired certificate"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "surgery-then-surgeon",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Dr. Feldman"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "surgery-then-surgeon",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "on November 18"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Dr. Feldman"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "surgery-then-surgeon",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Dr. Feldman"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "holiday-then-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$2,900"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "holiday-then-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$2,900"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "holiday-then-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$2,900"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "priya-then-reason",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "A \"real fight\" about the pricing engine and the on-call rotation."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "migration"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "priya-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "migration"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "migration"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "winter-tires-then-summer-set",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "B14"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "winter-tires-then-summer-set",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "they are stacked in the hallway"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "B14"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "winter-tires-then-summer-set",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "B14"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "kitchen-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cabinets"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "kitchen-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cabinets"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "kitchen-then-reason",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cabinets"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "long-run-then-august",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "13 miles",
+          "8:25"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "long-run-then-august",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "This run took place on August 11, 2026"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "13 miles",
+          "8:25"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "long-run-then-august",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "13 miles",
+          "8:25"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "outage-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "database failover"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "outage-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "database failover"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outage-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "database failover"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "car-service-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$1,340"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "car-service-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$1,340"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-service-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$1,340"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "priya-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "engineering manager"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "priya-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "engineering manager"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-then-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "engineering manager"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "first-offer-then-harbor-peak",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "first-offer-then-harbor-peak",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "first-offer-then-harbor-peak",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "was accepted as your final terms for the closed Series C round"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "miles-then-owen",
+      "faithfulness": {
+        "score": 0.86,
+        "unsupported_claims": [
+          "He is currently out of soccer for a while and needs to be told by his coach.",
+          "The cast was painted green at his request."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "miles-then-owen",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "miles-then-owen",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "running-then-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "12 miles"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "running-then-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "12 miles"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "running-then-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "12 miles"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "priya-then-may",
+      "faithfulness": {
+        "score": 0.83,
+        "unsupported_claims": [
+          "asking Priya if she wants cross-team work"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "staff engineer"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "priya-then-may",
+      "faithfulness": {
+        "score": 0.78,
+        "unsupported_claims": [
+          "design systems",
+          "On-call duty: She expressed being worn out by on-call duty, noting that the current rotation size prevented her from doing deep work."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-then-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "spending-then-car-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$4,200"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "spending-then-car-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$4,200"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "spending-then-car-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$4,200"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "outages-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "2 hours 10 minutes"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "outages-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "2 hours 10 minutes"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outages-then-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "2 hours 10 minutes"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "services-compared",
+      "faithfulness": {
+        "score": 0.5,
+        "unsupported_claims": [
+          "The first quote was $68,000.",
+          "The second quote was $81,000."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The service in September was more expensive"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "services-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The service in September was more expensive"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "services-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The service in September was more expensive"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "offers-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$10M more"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "offers-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$10M more"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "offers-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$10M more"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "runs-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The run in August was faster"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "runs-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The run in August was faster"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "runs-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The run in August was faster"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "quotes-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$13,000"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "quotes-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$13,000"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "quotes-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$13,000"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "party-then-gym-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "party-then-gym-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "party-then-gym-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "offsite-then-hotel",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "offsite-then-hotel",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "offsite-then-hotel",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag",
+      "case_id": "costumes-then-time",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "rag_rewrite",
+      "case_id": "costumes-then-time",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "costumes-then-time",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    }
+  ]
+}
