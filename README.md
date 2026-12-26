@@ -16,7 +16,8 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
 * **Observability:** Prometheus, Grafana
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
-  Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude)
+  Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude),
+  FastMCP (MCP server)
 
 ---
 
@@ -194,6 +195,84 @@ added by hand.</sub>
 
 ---
 
+## 🔌 MCP Server
+
+The note tools of the agent are also an [MCP](https://modelcontextprotocol.io) server, so
+any MCP client can search and read the notes. One server file runs in two ways: Claude
+Desktop starts it as a local process, and other services reach it over HTTP inside the
+Docker network. The agent itself can take its tools from there too.
+
+```mermaid
+graph LR;
+    desktop["Claude Desktop"] -- "stdio, no token" --> local["MCP server<br/>process of the client"];
+    agent["Agent in the worker<br/>AGENT_TOOLS_SOURCE=mcp"] -- "HTTP, bearer token" --> remote["MCP server<br/>container mcp"];
+    local --> tools["search_notes, get_note, list_tags<br/>modules/ai/tools/core.py"];
+    remote --> tools;
+    tools --> stores["Vault, Qdrant, Postgres"];
+```
+
+All tools only read. Besides them there is one resource, `note://{filename}`, with the text
+of a note.
+
+### Connect Claude Desktop
+
+Start the stack with the development override: it opens Postgres and Qdrant on
+`127.0.0.1`. Then add the server to `claude_desktop_config.json` (Settings → Developer →
+Edit Config) and restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "voicevault": {
+      "command": "/absolute/path/to/uv",
+      "args": [
+        "run", "--no-sync", "--directory", "/path/to/VoiceVault",
+        "python", "-m", "mcp_server.server"
+      ],
+      "env": {
+        "UV_ENV_FILE": "/path/to/VoiceVault/.env",
+        "PYTHONPATH": "src",
+        "OBSIDIAN_DIR": "/path/to/your/obsidian/folder",
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5434",
+        "QDRANT_HOST": "localhost",
+        "OLLAMA_API_BASE": "http://localhost:11434/api"
+      }
+    }
+  }
+}
+```
+
+The settings come from `.env`. The ones listed here replace addresses that only work
+inside Docker. Claude Desktop sends the notes it reads to Anthropic.
+
+### HTTP mode
+
+The compose service `mcp` listens on `http://mcp:8000/mcp`. It needs a token in `.env` and
+does not start without one:
+
+```bash
+echo "MCP_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
+```
+
+* **Access**: FastMCP answers 401 to a request without the right `Authorization: Bearer`
+  header. The port is not published, so only containers of the `voicevault` network reach
+  it. The vault is mounted read-only. `/health` is open and says only `ok`.
+* **The agent as a client**: with `AGENT_TOOLS_SOURCE=mcp` the worker loads the tools from
+  the server once, at startup, and builds the same graph with them. The default is
+  `local`: the tools run in the worker itself.
+* **If the server is down**: at startup the worker process fails and is started again until
+  the server answers. It does not fall back to the local tools, since that would hide the
+  outage. Later a failed call is an error message to the model, and the tools work again
+  once the server is back. The same goes for Qdrant or Ollama behind the server: with
+  `local` tools such an error stops the run and the question is retried, with `mcp` the
+  model is told that the search is unavailable.
+* **Trade-off**: every tool call becomes a network call, and the agent depends on one more
+  service. Here both ways run the same code, so `local` stays the default. The server pays
+  off when services that cannot import this code need the same tools.
+
+---
+
 ### 🏗 Implementation Roadmap
 
 <div align="center">
@@ -287,6 +366,8 @@ added by hand.</sub>
 - [x] **Phase 15: Agent Mode.** Answer `/ask` questions with a LangGraph agent: read-only
   tools over the vault, corrective retrieval, dialog memory in Postgres, and metrics for
   runs, tool calls and errors.
+- [x] **Phase 16: MCP Server.** Offer the note tools to MCP clients: over stdio to Claude
+  Desktop, over HTTP with a token to services in the Docker network, the agent included.
 
 ---
 
@@ -301,7 +382,11 @@ cd VoiceVault
 # Start the local Whisper server for STT processing
 bash scripts/run_whisper.sh
 
-# Start infrastructure (Postgres, RabbitMQ, Redis, Qdrant), bot, worker and scheduler
+# Create the token of the MCP server
+echo "MCP_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
+
+# Start infrastructure (Postgres, RabbitMQ, Redis, Qdrant), bot, worker, scheduler and
+# the MCP server
 docker compose up --build -d
 
 # Run DB Migrations
@@ -309,7 +394,8 @@ docker compose exec bot alembic upgrade head
 
 ```
 
-* **Interface**: the Telegram bot (there is no HTTP API).
+* **Interface**: the Telegram bot and the [MCP server](#-mcp-server). There is no HTTP API
+  for the bot's features.
 * **Monitoring** (dev override): Grafana at `http://localhost:3000`, Prometheus at
   `http://localhost:9090`.
 * **Run Tests**: `uv run pytest` (integration tests need a running Docker daemon for

@@ -2,6 +2,7 @@ import inspect
 from typing import Any, get_args
 
 from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 from prometheus_client import generate_latest
 from taskiq import TaskiqState
@@ -73,6 +74,26 @@ async def test_startup_prepares_main_collection(mocker: Any) -> None:
     worker.init_qdrant.assert_awaited_once_with(settings.QDRANT_COLLECTION_NAME)  # type: ignore[attr-defined]
 
 
+async def test_startup_gives_the_graph_the_tools_from_settings(mocker: Any) -> None:
+    """Verifies the tools are loaded once at startup and end up in the graph."""
+
+    @tool
+    def remote() -> str:
+        """Stand for a tool of the MCP server.
+
+        Returns:
+            Any text.
+        """
+        return "remote"
+
+    load = mocker.patch.object(worker, "load_agent_tools", return_value=[remote])
+
+    state = await _start_worker(mocker, InMemorySaver())
+
+    load.assert_awaited_once_with()
+    assert state.agent_graph.nodes["tools"].bound.tools_by_name == {"remote": remote}
+
+
 async def test_startup_exports_agent_counters_as_zeros(mocker: Any) -> None:
     """Verifies the series exist before the first event, so Grafana sees it."""
     await _start_worker(mocker, InMemorySaver())
@@ -80,8 +101,8 @@ async def test_startup_exports_agent_counters_as_zeros(mocker: Any) -> None:
     exported = generate_latest().decode()
     for error_type in get_args(AgentErrorType):
         assert f'agent_errors_total{{error_type="{error_type}"}}' in exported
-    for tool in [*(tool.name for tool in AGENT_TOOLS), UNKNOWN_TOOL]:
-        assert f'agent_tool_calls_total{{tool="{tool}"}} ' in exported
+    for name in [*(item.name for item in AGENT_TOOLS), UNKNOWN_TOOL]:
+        assert f'agent_tool_calls_total{{tool="{name}"}} ' in exported
 
 
 async def test_startup_graph_remembers_conversation(mocker: Any) -> None:

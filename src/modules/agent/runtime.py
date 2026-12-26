@@ -7,10 +7,12 @@ from psycopg.rows import DictRow, dict_row
 from psycopg_pool import AsyncConnectionPool
 
 from core.config import settings
+from core.logger import logger
 from core.metrics.definitions import AgentMetrics
 from modules.agent.schemas import AgentErrorType
 from modules.ai.agent.graph import UNKNOWN_TOOL
 from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
+from modules.ai.tools.mcp import build_mcp_client, load_mcp_tools
 
 CheckpointPool = AsyncConnectionPool[AsyncConnection[DictRow]]
 
@@ -65,6 +67,22 @@ async def create_checkpointer(pool: CheckpointPool) -> AsyncPostgresSaver:
     checkpointer = AsyncPostgresSaver(pool)
     await checkpointer.setup()
     return checkpointer
+
+
+async def load_agent_tools() -> list[BaseTool]:
+    """Get the agent's tools from the place the settings name.
+
+    Called once at worker startup. If the MCP server does not answer, the error
+    stops the start: falling back to the local tools would hide that the server
+    is down. Taskiq starts the worker process again until the server is up.
+
+    Returns:
+        The tools to build the agent graph with.
+    """
+    if settings.AGENT_TOOLS_SOURCE == "local":
+        return AGENT_TOOLS
+    logger.info(f"[agent] Loading tools from {settings.MCP_SERVER_URL}")
+    return await load_mcp_tools(build_mcp_client())
 
 
 def init_agent_metrics() -> None:

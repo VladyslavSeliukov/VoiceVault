@@ -1,6 +1,7 @@
 from functools import partial
 
 import pytest
+from langchain_core.tools import BaseTool
 from langgraph.checkpoint.memory import InMemorySaver
 
 from eval.answers.collect import rag_model
@@ -9,7 +10,6 @@ from eval.answers.scores import format_scores
 from eval.dataset.loader import load_dialogs
 from eval.dialogs.systems import ask_agent_in_dialog, ask_last_turn, ask_with_rewriting
 from eval.harness.environment import DIALOGS, VAULT
-from modules.agent.runtime import AGENT_TOOLS
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.providers import get_chat_model
 
@@ -17,7 +17,10 @@ pytestmark = pytest.mark.eval
 
 
 async def test_dialogs(
-    request: pytest.FixtureRequest, label: str, capsys: pytest.CaptureFixture[str]
+    request: pytest.FixtureRequest,
+    agent_tools: list[BaseTool],
+    label: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Judges the last answers of the dialogs, prints the metrics and saves them.
 
@@ -26,7 +29,7 @@ async def test_dialogs(
     With `--answers` saved answers are judged again.
     """
     model = get_chat_model("agent")
-    graph = build_agent_graph(model, AGENT_TOOLS, InMemorySaver())
+    graph = build_agent_graph(model, agent_tools, InMemorySaver())
 
     report, path = await evaluate(
         load_dialogs(DIALOGS, VAULT).dialogs,

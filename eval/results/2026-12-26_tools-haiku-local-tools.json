@@ -1,0 +1,2316 @@
+{
+  "created_at": "2026-12-26T20:06:21.411194+01:00",
+  "commit": "cacd794",
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "tools_source": "local",
+  "usage": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 258608,
+      "output_tokens": 17462
+    }
+  ],
+  "metrics": [
+    {
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "tool_accuracy": 1.0,
+      "filters_set": 0.8666666666666667,
+      "filters_not_invented": 0.9726027397260274
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "tool_accuracy": 1.0,
+      "filters_set": 0.9333333333333333,
+      "filters_not_invented": 0.9726027397260274
+    }
+  ],
+  "choices": [
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "brakes-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 brakes repair cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "garage car repair",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dealer visit Porsche",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-services-compared",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "regular service cost",
+        "tags": [
+          "car"
+        ],
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-final-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "signed investment agreement terms investment money received"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-first-offer",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "fund offer first to make us an offer amount"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-goal-vs-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "money raised compared to fundraising goal target"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-deadline-moved",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "move to Kubernetes deadline",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "hosting switched platforms cost cheaper"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-july",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "service down outage what went wrong",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "customers couldn't get into the product login access problem",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-latest-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya career direction"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-goal-in-may",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya role aiming for",
+        "date_from": "2026-05-01",
+        "date_to": "2026-05-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "race-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "race finishing time"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "long-run-june",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "running distance and pace",
+        "date_from": "2026-06-01",
+        "date_to": "2026-06-30",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "knee-cause",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee pain real reason"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "dad-operation-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "father operation surgery"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "miles-diagnosis",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Miles books reading difficulty specialists conclusion"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home loan interest rate",
+        "tags": [
+          "finance"
+        ]
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "kitchen-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "builders start kitchen"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-brakes-mechanic",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mechanic who worked on my brakes",
+        "limit": 5
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-exclusivity-length",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Harbor Peak exclusivity stop talking to other investors"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-summer-tires-storage",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer wheels storage unit"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-maine-cabin-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "holiday by the ocean place we stayed price paid"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-july-outage-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "July 2026 outage first spotted by team member",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-dad-surgeon",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dad's operation surgeon"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-refinance-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage change monthly payment"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-reporting-codename",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "reporting product we are killing off internal name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-car-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche insurance premium cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dog",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "our dog name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-ski-resort",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "ski resort chosen for winter break"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-bitcoin",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "decided about buying bitcoin",
+        "limit": 5
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-claire-birthday",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "gift for Claire birthday"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-maine-tickets",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "plane tickets to Maine"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-offsite-plan",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Team offsite plan in Moab.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-podcast-notes",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Podcast notes on pricing.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-checkup-results",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Annual checkup results.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-all",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-categories",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-travel",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "cholesterol-level",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "cholesterol",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "school-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "boys go back to school after the summer"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "college-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "boys' college savings every month"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "diligence-deadline",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "investor security report and architecture documents deadline",
+        "limit": 5
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-goal-valuation",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "valuation hoping for before any fund offer"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "harbor-peak-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "term sheet from Harbor Peak offer"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "race-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "half marathon target time"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "halloween-costumes",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "twins dressed up as for Halloween costume"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "infra-salary",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "salary for new head of infrastructure"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "packing-app",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "travel app idea"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "kitchen-quotes",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "kitchen contractor prices quote"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "knee-side",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee hurt after run"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "long-run-august",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "long run distance and pace",
+        "date_from": "2026-08-01",
+        "date_to": "2026-08-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "pace-change",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "12 mile training run pace"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "brakes-or-tires",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "new brakes cost",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-26"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "mothers-day-gift",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire present Mother's Day gift"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "certificate-outage-length",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "platform down certificate expired outage"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "owen-injury",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Owen broke arm cast"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "hip-exercises",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "exercises for hips minutes per day"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-finished",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "finished moving to the new platform"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "usage-pricing-fear",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "usage-based pricing without surprise bills for customers"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "reading-specialist",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Miles reading specialist sessions how often"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "screening-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dyslexia screening booking"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "old-mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage rate before refinance"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "roadmap-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "number one product priority for next year",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "sleep-without-coffee",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "how much I sleep after stopping afternoon coffee"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tax-bill",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "tax owed",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30",
+        "tags": [
+          "finance"
+        ]
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "summer-tires-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer tires put on cost paid",
+        "date_from": "2026-03-01",
+        "date_to": "2026-03-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "offsite-decisions",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "team offsite decisions",
+        "date_from": "2026-10-01",
+        "date_to": "2026-10-31",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "pagerduty-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "PagerDuty cancel savings per year cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-kestrel-board-seats",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Kestrel Ventures board seats"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-fund-count",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "CEO list of funds for the Series C"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-cloud-bill",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "cloud hosting cost per month before migration"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-physio-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "physio visit payment cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-reading-session-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "reading specialist session cost price"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-mileage-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 service mileage",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-party-guests",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "twins' birthday party children invited"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-oncall-switch-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "switch to the new on-call tool"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-trainer-name",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "strength trainer name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-owen-teacher",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Owen second grade teacher"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-blood-type",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "blood type"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-wifi-password",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home Wi-Fi password"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-anniversary",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire anniversary trip where we went"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-cabinet-color",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "new kitchen cabinets color"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-race-fee",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "half marathon entry fee"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dentist",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dentist"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-priya-raise",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya raise"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-office-lease",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "office lease expiration date"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dad-hospital",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dad knee operation hospital"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-bumper-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "insurance payout scratched bumper"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-track-day-fee",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "track day cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-trainer-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "strength trainer charge per session price"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-paris",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "trip to Paris sights seen"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-claire-car",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire car"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-winter-tires",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Winter tires for the 911.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-track-day",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Track day at High Plains Raceway.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-soccer",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Twins soccer season sign up.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-list",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-running",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-money",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "brakes-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 brakes repair cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "garage car repair",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dealer visit Porsche",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-services-compared",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "regular service cost",
+        "tags": [
+          "car"
+        ],
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-final-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "signed investment agreement terms investment money received"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-first-offer",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "fund offer investment first offer amount",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-goal-vs-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "money raised compared to fundraising goal target"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-deadline-moved",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "move to Kubernetes deadline"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "hosting platform switch cheaper cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-july",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "service down outage what went wrong",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "customers couldn't get into the product login access problem",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-latest-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya career direction"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-goal-in-may",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya role aiming for",
+        "date_from": "2026-05-01",
+        "date_to": "2026-05-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "race-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "race finishing time"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "long-run-june",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "running distance and pace",
+        "date_from": "2026-06-01",
+        "date_to": "2026-06-30",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "knee-cause",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee pain real reason"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "dad-operation-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "father operation surgery date"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "miles-diagnosis",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Miles books reading hard specialists conclusion"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home loan interest rate",
+        "tags": [
+          "finance"
+        ]
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "kitchen-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "builders start kitchen"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-brakes-mechanic",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mechanic who worked on my brakes"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-exclusivity-length",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Harbor Peak exclusivity stop talking to other investors"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-summer-tires-storage",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer wheels storage unit"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-maine-cabin-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "holiday by the ocean place we stayed price paid"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-july-outage-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "July 2026 outage first spotted by team member",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31",
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-dad-surgeon",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dad's operation surgeon"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-refinance-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage change monthly payment"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-reporting-codename",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "reporting product we are killing off internal name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-car-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche insurance premium cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dog",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "our dog name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-ski-resort",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "ski resort chosen for winter break"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-bitcoin",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "decision about buying bitcoin"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-claire-birthday",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "gift for Claire birthday"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-maine-tickets",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "plane tickets to Maine"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-offsite-plan",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Team offsite plan in Moab.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-podcast-notes",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Podcast notes on pricing.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-checkup-results",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Annual checkup results.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-all",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-categories",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-travel",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "cholesterol-level",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "cholesterol",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31",
+        "tags": [
+          "health"
+        ]
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "school-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "boys go back to school after the summer"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "college-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "monthly savings for boys' college fund"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "diligence-deadline",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "investor security report and architecture documents deadline"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-goal-valuation",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "valuation hoping for before fund offer"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "harbor-peak-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Harbor Peak term sheet offer"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "race-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "half marathon goal time"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "halloween-costumes",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "twins dressed up as for Halloween costume"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "infra-salary",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "salary for new head of infrastructure"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "packing-app",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "travel app idea"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "kitchen-quotes",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "kitchen contractor prices quote"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "knee-side",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee hurt after run"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "long-run-august",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "long run distance and pace",
+        "date_from": "2026-08-01",
+        "date_to": "2026-08-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "pace-change",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "12 mile training run pace"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "brakes-or-tires",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "new brakes cost",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-26"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "mothers-day-gift",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire present Mother's Day gift"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "certificate-outage-length",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "platform down certificate expired outage"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "owen-injury",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Owen broke arm cast"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "hip-exercises",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "exercises for my hips minutes a day"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-finished",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "finished moving to the new platform"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "usage-pricing-fear",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "usage-based pricing without surprise bills for customers"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "reading-specialist",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Miles reading specialist sessions how often"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "screening-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dyslexia screening booking"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "old-mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage rate before refinance"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "roadmap-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "number one product priority for next year",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "sleep-without-coffee",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "sleep hours coffee afternoon"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tax-bill",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "tax owed",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30",
+        "tags": [
+          "finance"
+        ]
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "summer-tires-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer tires put on cost paid",
+        "date_from": "2026-03-01",
+        "date_to": "2026-03-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "offsite-decisions",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "team offsite decisions",
+        "date_from": "2026-10-01",
+        "date_to": "2026-10-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "pagerduty-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "leaving PagerDuty savings per year"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-kestrel-board-seats",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Kestrel Ventures board seats"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-fund-count",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "CEO list of funds for the Series C"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-cloud-bill",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "cloud hosting cost per month before migration"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-physio-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "physio visit payment cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-reading-session-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "reading specialist session cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-mileage-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 service mileage",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-party-guests",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "twins birthday party children invited"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-oncall-switch-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "switch to the new on-call tool"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-trainer-name",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "strength trainer name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-owen-teacher",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Owen second grade teacher"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-blood-type",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "blood type"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-wifi-password",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home Wi-Fi password"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-anniversary",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire anniversary trip where we went"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-cabinet-color",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "new kitchen cabinets color"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-race-fee",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "half marathon entry fee"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dentist",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dentist"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-priya-raise",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya raise"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-office-lease",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "office lease expiration date"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dad-hospital",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dad knee operation hospital"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-bumper-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "insurance payout scratched bumper"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-track-day-fee",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "track day cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-trainer-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "strength trainer charge per session price"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-paris",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "trip to Paris what we saw"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-claire-car",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire car"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-winter-tires",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Winter tires for the 911.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-track-day",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Track day at High Plains Raceway.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-soccer",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Twins soccer season sign up.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-list",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-running",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-money",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    }
+  ]
+}

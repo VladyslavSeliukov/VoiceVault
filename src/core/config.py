@@ -5,6 +5,8 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings
 
 ChatProvider = Literal["ollama", "anthropic"]
+McpTransport = Literal["stdio", "http"]
+ToolsSource = Literal["local", "mcp"]
 
 # Graph steps one rewrite adds: rewrite_query, agent, tools, grade_documents.
 AGENT_STEPS_PER_REWRITE = 4
@@ -66,6 +68,7 @@ class Settings(BaseSettings):
         REDIS_URL: The connection string for the Redis instance used for buffer state.
         FLUSH_TIMEOUT_MINUTES: The inactivity duration in minutes before triggering an
             auto-flush.
+        AGENT_TOOLS_SOURCE: Where the agent's tools run: in the worker or behind MCP.
         AGENT_LOCK_TTL_SECONDS: How long a conversation lock lives if its task dies
             without releasing it; must exceed the longest agent run.
         AGENT_LOCK_WAIT_SECONDS: How long a question waits for the previous question
@@ -124,6 +127,14 @@ class Settings(BaseSettings):
         VECTOR_SYNC_CRON: The cron schedule of the task that syncs vault notes to
             Qdrant.
 
+        MCP_TRANSPORT: "stdio" for a client that starts the server, "http" for others.
+        MCP_HOST: The network interface the MCP server listens on over HTTP.
+        MCP_PORT: The port the MCP server listens on over HTTP.
+        MCP_AUTH_TOKEN: The secret every HTTP client has to send; required for the
+            "http" transport and for AGENT_TOOLS_SOURCE "mcp", not used by "stdio".
+        MCP_SERVER_URL: The address at which the worker finds the MCP server.
+        MCP_TIMEOUT: The timeout in seconds for one MCP request, embedding included.
+
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
         RABBITMQ_URL: Dynamically constructs the AMQP connection string for RabbitMQ.
@@ -173,6 +184,7 @@ class Settings(BaseSettings):
     FLUSH_TIMEOUT_MINUTES: int = 60
     IDEMPOTENCY_TTL_SECONDS: int = 86400
 
+    AGENT_TOOLS_SOURCE: ToolsSource = "local"
     AGENT_LOCK_TTL_SECONDS: int = 1800
     AGENT_LOCK_WAIT_SECONDS: int = 300
     AGENT_RECURSION_LIMIT: int = 20
@@ -206,6 +218,13 @@ class Settings(BaseSettings):
     NOTE_SNIPPET_MAX_CHARS: int = Field(default=200, ge=1)
     VECTOR_SYNC_CRON: str = "* * * * *"
 
+    MCP_TRANSPORT: McpTransport = "stdio"
+    MCP_HOST: str = "127.0.0.1"
+    MCP_PORT: int = 8000
+    MCP_AUTH_TOKEN: SecretStr | None = Field(default=None, min_length=32)
+    MCP_SERVER_URL: str = "http://mcp:8000/mcp"
+    MCP_TIMEOUT: float = 60.0
+
     @model_validator(mode="after")
     def _check_agent_recursion_limit(self) -> Self:
         """Fail at startup if the agent cannot finish its rewrites within the limit.
@@ -226,6 +245,23 @@ class Settings(BaseSettings):
                 f"AGENT_RECURSION_LIMIT={self.AGENT_RECURSION_LIMIT} is too low for "
                 f"AGENT_MAX_REWRITES={self.AGENT_MAX_REWRITES}: set it to at least "
                 f"{needed}."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _check_mcp_auth_token(self) -> Self:
+        """Fail at startup if the server or the agent uses HTTP without a token.
+
+        Returns:
+            The settings unchanged.
+
+        Raises:
+            ValueError: If the token is needed and not set.
+        """
+        over_http = self.MCP_TRANSPORT == "http" or self.AGENT_TOOLS_SOURCE == "mcp"
+        if over_http and self.MCP_AUTH_TOKEN is None:
+            raise ValueError(
+                "MCP_TRANSPORT=http and AGENT_TOOLS_SOURCE=mcp need MCP_AUTH_TOKEN."
             )
         return self
 

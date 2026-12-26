@@ -2,6 +2,7 @@ from typing import Any, ClassVar
 
 from pydantic import BaseModel, Field
 
+from core.config import ToolsSource
 from eval.harness.schemas import Report, TokenUsage
 
 
@@ -52,6 +53,7 @@ class ToolsReport(Report):
 
     Attributes:
         models: Models that are compared, empty in reports older than this field.
+        tools_source: Where the agent got the tools from.
         usage: Tokens each model used.
         metrics: Averages to compare.
         choices: Every call.
@@ -60,6 +62,7 @@ class ToolsReport(Report):
     RESULT_FIELDS: ClassVar[frozenset[str]] = frozenset({"usage", "metrics", "choices"})
 
     models: list[str] = Field(default_factory=list)
+    tools_source: ToolsSource = "local"
 
     usage: list[TokenUsage]
     metrics: list[ToolMetrics]

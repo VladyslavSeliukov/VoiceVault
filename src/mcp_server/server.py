@@ -1,11 +1,17 @@
 from fastmcp import FastMCP
 from fastmcp.exceptions import ResourceError, ToolError
+from fastmcp.tools import ToolResult
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
 
+from core.config import settings
 from core.db import AsyncSessionLocal
 from core.exceptions import DatabaseError, NoteNotFoundError, VectorStorageError
+from mcp_server.auth import SharedTokenVerifier
 from modules.ai.tools import core, texts
 from modules.ai.tools.schemas import (
     FirstDay,
+    FoundNotes,
     HitLimit,
     IncludeRaw,
     LastDay,
@@ -26,11 +32,17 @@ mcp = FastMCP(
     # and ResourceError. Any other error may contain paths or connection details,
     # so the client only learns that the call failed.
     mask_error_details=True,
+    # Checked only over HTTP: a stdio client started this process itself.
+    auth=(
+        SharedTokenVerifier(settings.MCP_AUTH_TOKEN)
+        if settings.MCP_AUTH_TOKEN
+        else None
+    ),
 )
 
 
-# Every tool returns ready text. Without output_schema=None FastMCP would send
-# the same text a second time as structured content.
+# The tools answer with ready text. Without output_schema=None FastMCP would send
+# the same text a second time as structured content. Only search_notes adds data.
 @mcp.tool(description=texts.SEARCH_NOTES, annotations=READ_ONLY, output_schema=None)
 async def search_notes(
     query: SearchQuery,
@@ -38,7 +50,7 @@ async def search_notes(
     date_from: FirstDay = None,
     date_to: LastDay = None,
     limit: HitLimit = 5,
-) -> str:
+) -> ToolResult:
     """Run the note search for an MCP client.
 
     Args:
@@ -49,7 +61,8 @@ async def search_notes(
         limit: Maximum number of notes to return.
 
     Returns:
-        The found notes as text, or a short notice when nothing matched.
+        The found notes as text, or a short notice when nothing matched, and the
+        same notes as data.
 
     Raises:
         ToolError: If the embedding model or Qdrant is unavailable.
@@ -58,7 +71,9 @@ async def search_notes(
         hits = await core.search_notes(query, tags, date_from, date_to, limit)
     except VectorStorageError as e:
         raise ToolError(texts.SEARCH_UNAVAILABLE) from e
-    return texts.format_hits(hits)
+    return ToolResult(
+        content=texts.format_hits(hits), structured_content=FoundNotes(hits=hits)
+    )
 
 
 @mcp.tool(description=texts.GET_NOTE, annotations=READ_ONLY, output_schema=None)
@@ -123,5 +138,33 @@ async def note(filename: str) -> str:
         raise ResourceError(texts.note_not_found(filename)) from e
 
 
+@mcp.custom_route("/health", methods=["GET"])
+async def health(_request: Request) -> PlainTextResponse:
+    """Tell Docker that the server accepts requests.
+
+    The route is open without the token, so it says nothing else.
+
+    Args:
+        _request: The HTTP request; FastMCP passes it to every route.
+
+    Returns:
+        The text "ok".
+    """
+    return PlainTextResponse("ok")
+
+
+def main() -> None:
+    """Serve MCP clients over the transport from the settings."""
+    if settings.MCP_TRANSPORT == "stdio":
+        mcp.run(transport="stdio", show_banner=False)
+    else:
+        mcp.run(
+            transport="http",
+            host=settings.MCP_HOST,
+            port=settings.MCP_PORT,
+            show_banner=False,
+        )
+
+
 if __name__ == "__main__":
-    mcp.run(transport="stdio", show_banner=False)
+    main()

@@ -3,6 +3,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from modules.vector.schemas import NoteHit
+
 # Arguments of the note tools with the descriptions the model reads. They are
 # separate types because LangChain takes a model class and FastMCP a function
 # signature: this way descriptions and limits are written once for both.
@@ -76,6 +78,20 @@ class GetNoteArgs(BaseModel):
 
     filename: NoteFilename
     include_raw: IncludeRaw = False
+
+
+class FoundNotes(BaseModel):
+    """What search_notes sends over MCP next to the text.
+
+    The text is for the model. A program needs the filenames too, and must not
+    pick them out of the text. The hits are sent in full, in case a client shows
+    the model this data instead of the text.
+
+    Attributes:
+        hits: The found notes, best first.
+    """
+
+    hits: list[NoteHit]
 
 
 class CreateNoteArgs(BaseModel):
