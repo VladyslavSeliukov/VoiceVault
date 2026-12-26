@@ -32,8 +32,7 @@ async def thread_lock(
 
     Args:
         thread_id: Conversation to lock.
-        wait_seconds: How long to wait for the previous question; 0 to give up
-            at once.
+        wait_seconds: How long to wait for the previous question.
 
     Yields:
         Nothing; run the graph inside the block.

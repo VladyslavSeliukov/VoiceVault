@@ -1,11 +1,16 @@
+import asyncio
 import os
 import subprocess
 import sys
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from typing import Any
 
+import uvicorn
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from prometheus_client import REGISTRY
+from starlette.types import ASGIApp
 
 
 def metric_value(name: str, **labels: str) -> float:
@@ -36,6 +41,29 @@ def api_client(app: FastAPI) -> AsyncClient:
         A client to use in "async with".
     """
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
+
+
+@asynccontextmanager
+async def serve(app: ASGIApp, port: int) -> AsyncGenerator[None, None]:
+    """Run an application on a real port and stop it the way Docker does.
+
+    Args:
+        app: The application.
+        port: Port to listen on.
+
+    Yields:
+        Nothing, once the server accepts connections.
+    """
+    server = uvicorn.Server(uvicorn.Config(app, port=port, log_level="error"))
+    serving = asyncio.create_task(server.serve())
+    async with asyncio.timeout(5):
+        while not server.started:
+            await asyncio.sleep(0.01)
+    try:
+        yield
+    finally:
+        server.should_exit = True
+        await serving
 
 
 def eval_case(**changes: Any) -> dict[str, Any]:

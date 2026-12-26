@@ -1,5 +1,6 @@
-from collections.abc import AsyncGenerator, Iterator
-from contextlib import aclosing
+import asyncio
+from collections.abc import AsyncGenerator, AsyncIterator, Iterator
+from contextlib import aclosing, asynccontextmanager
 from typing import Any, cast
 from uuid import uuid4
 
@@ -91,8 +92,7 @@ async def stream_answer(
     """Answer a question and tell what is happening on the way.
 
     The last event is always StreamDone or StreamError. A failure becomes an event,
-    because by then the client has a part of the answer. Hold thread_lock while
-    reading, and close the generator to stop the agent early.
+    because by then the client has a part of the answer.
 
     CancelledError and GeneratorExit are not caught: they mean that nobody is
     listening any more.
@@ -115,3 +115,53 @@ async def stream_answer(
         logger.exception(f"[agent] {type(error).__name__} while streaming")
         AgentMetrics.ERRORS.labels(error_type=reason).inc()
         yield StreamError(error_type=reason)
+
+
+@asynccontextmanager
+async def answer_in_background(
+    graph: AgentGraph, thread_id: str, question: str
+) -> AsyncGenerator[AsyncIterator[StreamEvent], None]:
+    """Run the agent in a task of its own and stop it when the block ends.
+
+    When a client leaves, FastAPI cancels the reader in a way that makes every
+    further await in it fail. If the graph ran inside the reader, its clean-up would
+    be cut off half-way and the model would go on writing for nobody. A separate
+    task is not touched by that: it is cancelled here, once, and has time to finish.
+
+    The queue has no size limit, so a slow client does not slow the agent down. It
+    never holds more than one answer. Hold thread_lock around the block.
+
+    Args:
+        graph: The agent graph.
+        thread_id: Conversation the question belongs to.
+        question: The user's question.
+
+    Yields:
+        The events of stream_answer, to be read once.
+    """
+    queue: asyncio.Queue[StreamEvent | None] = asyncio.Queue()
+
+    async def run() -> None:
+        """Move the events to the queue; None after the last one ends the reading."""
+        try:
+            async with aclosing(stream_answer(graph, thread_id, question)) as events:
+                async for event in events:
+                    queue.put_nowait(event)
+        finally:
+            queue.put_nowait(None)
+
+    async def read() -> AsyncIterator[StreamEvent]:
+        """Give out the events until the run ends.
+
+        Yields:
+            The events, in order.
+        """
+        while (event := await queue.get()) is not None:
+            yield event
+
+    running = asyncio.create_task(run())
+    try:
+        yield read()
+    finally:
+        running.cancel()
+        await asyncio.wait({running})

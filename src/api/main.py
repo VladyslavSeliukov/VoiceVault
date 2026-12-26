@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from api import health
+from api import ask, health
 from core.config import settings
 from core.exceptions import ApiConfigurationError
 from core.logger import logger
@@ -55,4 +55,5 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.include_router(health.router)
+    app.include_router(ask.router)
     return app
