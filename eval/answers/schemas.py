@@ -1,11 +1,33 @@
-from typing import Literal, Self
+from collections.abc import Sequence
+from typing import ClassVar, Literal, Protocol, Self
 
 from pydantic import BaseModel, Field, model_validator
 
-from eval.dataset.schemas import CaseKind
+from eval.dataset.schemas import CaseKind, DialogKind
 from eval.harness.schemas import Report, TokenUsage
 
-System = Literal["rag", "agent"]
+# rag_rewrite is /rag that first rewrites a follow-up so that it makes sense alone.
+System = Literal["rag", "rag_rewrite", "agent"]
+
+
+class Question(Protocol):
+    """What the judge needs to know about a question or a dialog."""
+
+    @property
+    def id(self) -> str:
+        """Stable name, used in reports."""
+
+    @property
+    def kind(self) -> CaseKind | DialogKind:
+        """Group the results are averaged over."""
+
+    @property
+    def question(self) -> str:
+        """What the answer has to answer."""
+
+    @property
+    def reference_facts(self) -> Sequence[str]:
+        """Facts a correct answer must contain, empty if there is no answer."""
 
 
 class Reply(BaseModel):
@@ -14,10 +36,15 @@ class Reply(BaseModel):
     Attributes:
         text: The answer, before it is formatted for Telegram.
         notes: Everything the model could see when it wrote the answer.
+        seconds: How long the last answer of a dialog took, None for a single
+            question.
+        dialog: What was asked and answered in a dialog, turn by turn.
     """
 
     text: str
     notes: str
+    seconds: float | None = None
+    dialog: list[str] = Field(default_factory=list)
 
 
 class SystemAnswer(BaseModel):
@@ -31,6 +58,7 @@ class SystemAnswer(BaseModel):
         text: The answer, None if the system failed.
         notes: Everything the model could see when it wrote the answer.
         error: Why there is no answer, None if there is one.
+        dialog: What was asked and answered in a dialog, turn by turn.
     """
 
     run: int
@@ -40,6 +68,7 @@ class SystemAnswer(BaseModel):
     text: str | None
     notes: str
     error: str | None
+    dialog: list[str] = Field(default_factory=list)
 
 
 class AnswersReport(Report):
@@ -50,13 +79,18 @@ class AnswersReport(Report):
         embedding_model: Model that made the vectors.
         num_ctx: Context window of the model, None in reports older than this field.
         small_to_big: Whether /rag got the raw transcripts of the notes it found.
+        score_threshold: Lowest similarity of a note for /rag, None in reports older
+            than this field.
         answers: Every answer of every run.
     """
+
+    RESULT_FIELDS: ClassVar[frozenset[str]] = frozenset({"answers"})
 
     llm_model: str
     embedding_model: str
     num_ctx: int | None = None
     small_to_big: bool = False
+    score_threshold: float | None = None
     answers: list[SystemAnswer]
 
 
@@ -142,7 +176,7 @@ class AnswerMetrics(BaseModel):
         seconds: Median time to an answer or a failure.
     """
 
-    kind: CaseKind
+    kind: CaseKind | DialogKind
     system: System
     run: int
     questions: int
@@ -157,12 +191,16 @@ class ScoresReport(Report):
 
     Attributes:
         answers_file: File with the answers that were judged.
-        usage: Which model judged them and how many tokens it used.
+        judge_model: Model that judged them, None in reports older than this field.
+        usage: How many tokens the judge used.
         metrics: Averages to compare.
         scores: Verdict on every answer.
     """
 
+    RESULT_FIELDS: ClassVar[frozenset[str]] = frozenset({"usage", "metrics", "scores"})
+
     answers_file: str
+    judge_model: str | None = None
     usage: list[TokenUsage]
     metrics: list[AnswerMetrics]
     scores: list[AnswerScore]

@@ -1,5 +1,5 @@
 import subprocess
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from statistics import fmean
 
@@ -59,23 +59,29 @@ def save_report(report: Report, folder: Path, name: str, label: str = "") -> Pat
     return path
 
 
-def total_usage(usage: dict[str, UsageMetadata]) -> list[TokenUsage]:
-    """Take the token counts out of LangChain's usage callback.
+def add_usage(
+    spent: Sequence[TokenUsage], usage: dict[str, UsageMetadata]
+) -> list[TokenUsage]:
+    """Add the token counts of LangChain's usage callback to earlier ones.
 
     Args:
-        usage: Counts by model name.
+        spent: What the run used before it was stopped, empty for a new one.
+        usage: Counts since then, by model name.
 
     Returns:
         One entry per model.
     """
-    return [
-        TokenUsage(
+    total = {one.model: one for one in spent}
+    for model, counts in usage.items():
+        before = total.get(model)
+        total[model] = TokenUsage(
             model=model,
-            input_tokens=counts["input_tokens"],
-            output_tokens=counts["output_tokens"],
+            input_tokens=counts["input_tokens"]
+            + (before.input_tokens if before else 0),
+            output_tokens=counts["output_tokens"]
+            + (before.output_tokens if before else 0),
         )
-        for model, counts in usage.items()
-    ]
+    return list(total.values())
 
 
 def share_of_runs(values: Iterable[float | None]) -> str:

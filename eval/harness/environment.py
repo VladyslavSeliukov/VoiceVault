@@ -7,8 +7,9 @@ from testcontainers.community.postgres import PostgresContainer
 EVAL_DIR = Path(__file__).parent.parent
 VAULT = EVAL_DIR / "dataset" / "vault"
 DATASET = EVAL_DIR / "dataset" / "dataset.yaml"
+DIALOGS = EVAL_DIR / "dataset" / "dialogs.yaml"
 RESULTS = EVAL_DIR / "results"
-PROGRESS = EVAL_DIR / ".progress" / "answers.json"
+PROGRESS = EVAL_DIR / ".progress"
 NOTES_COUNT = 50
 # One run is noise: conclusions about models are drawn from the average.
 RUNS = 2
