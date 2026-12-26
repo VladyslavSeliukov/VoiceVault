@@ -202,3 +202,18 @@ async def test_stopped_run_is_continued(
     await collect_answers(cases, _systems(graph), continued, progress)
     assert len(continued.answers) == 8
     assert graph.ainvoke.await_count == 3
+
+
+async def test_dialog_is_timed_by_its_last_answer(
+    cases: list[EvalCase], report: AnswersReport, tmp_path: Path
+) -> None:
+    """The user waits for one answer at a time, not for the whole dialog."""
+    reply = Reply(text="Ron", notes="", seconds=12.34, dialog=["User: Who?"])
+
+    async def ask(case: EvalCase) -> Reply:
+        """Return a reply that has measured itself."""
+        return reply
+
+    await collect_answers(cases[:1], {"agent": ask}, report, tmp_path / "progress")
+
+    assert {(a.seconds, *a.dialog) for a in report.answers} == {(12.3, "User: Who?")}
