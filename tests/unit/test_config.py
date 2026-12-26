@@ -95,6 +95,12 @@ def test_mcp_over_http_needs_a_token() -> None:
         Settings(MCP_TRANSPORT="http", MCP_AUTH_TOKEN=None)
 
 
+def test_agent_tools_from_mcp_need_a_token() -> None:
+    """Verifies the worker does not start only to be refused by the server."""
+    with pytest.raises(ValidationError, match="AGENT_TOOLS_SOURCE=mcp needs"):
+        Settings(AGENT_TOOLS_SOURCE="mcp", MCP_AUTH_TOKEN=None)
+
+
 def test_mcp_over_stdio_needs_no_token() -> None:
     """Verifies Claude Desktop does not have to know a token."""
     assert Settings(MCP_TRANSPORT="stdio", MCP_AUTH_TOKEN=None).MCP_AUTH_TOKEN is None
