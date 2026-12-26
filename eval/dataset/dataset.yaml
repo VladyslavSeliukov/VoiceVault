@@ -759,3 +759,178 @@ cases:
     expected_notes: [ ]
     expected_tool: list_tags
     reference_facts: [ "finance" ]
+
+  # === Third group: the answer takes several notes, often more than one search ===
+
+  - id: car-expenses
+    group: third
+    question: List everything I paid for the 911 this year, with the amounts.
+    expected_notes:
+      - Summer tires back on the 911.md
+      - Porsche 911 annual service in April.md
+      - Brake replacement on the 911.md
+      - Porsche 911 service in September.md
+      - Winter tires for the 911.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "$240", "$980", "$4,200", "$1,340", "$1,980" ]
+
+  - id: outages-listed
+    group: third
+    question: For each outage we had, tell me how long it lasted and what caused it.
+    expected_notes:
+      - Outage postmortem for the April incident.md
+      - Outage postmortem for the July incident.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "47 minutes", "expired certificate", "2 hours 10 minutes", "database failover" ]
+
+  - id: series-c-amounts
+    group: third
+    question: How did the amount of the Series C change from our target to the first offer, the term sheet and the final deal?
+    expected_notes:
+      - Series C target and timeline.md
+      - First Series C offer.md
+      - Series C term sheet from Harbor Peak.md
+      - Series C closed.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "$25M", "$20M", "$30M" ]
+
+  - id: running-year
+    group: third
+    question: List my long runs and the race in order, with the distance of each run and my time in the race.
+    expected_notes:
+      - Knee pain after the long run.md
+      - Long run progress in June.md
+      - Long run progress in August.md
+      - Half marathon race recap.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "10 miles", "12 miles", "13 miles", "1:48:36" ]
+
+  - id: family-health
+    group: third
+    question: Which health problems did each of us in the family have this year?
+    expected_notes:
+      - Annual checkup results.md
+      - Knee pain after the long run.md
+      - Owen broke his wrist.md
+      - Reading screening results for Miles.md
+      - Dad knee surgery logistics.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "cholesterol", "right knee", "left wrist", "mild dyslexia", "knee replacement" ]
+
+  - id: twins-costs
+    group: third
+    question: What do the soccer season, the college savings and the reading sessions of the twins cost us?
+    expected_notes:
+      - Twins soccer season sign up.md
+      - College fund for the twins.md
+      - Reading screening results for Miles.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "$310", "$1,500", "$95" ]
+
+  - id: migration-dates
+    group: third
+    question: What was the first deadline of the platform migration, what was the new one, and when did we really finish?
+    expected_notes:
+      - Q1 platform migration kickoff.md
+      - Migration status and new deadline.md
+      - Platform migration finished.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "June 30", "August 15", "August 14" ]
+
+  - id: priya-year
+    group: third
+    question: Which roles did Priya want over the year, and which part of the migration did they do so well?
+    expected_notes:
+      - One on one with Priya in May.md
+      - One on one with Priya in September.md
+      - Platform migration finished.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "staff engineer", "engineering manager", "hardest part" ]
+
+  - id: house-decisions
+    group: third
+    question: Which kitchen quote did we take, when does the work start, and what is our new mortgage rate?
+    expected_notes:
+      - Kitchen remodel quotes.md
+      - Kitchen remodel delay.md
+      - Refinancing the house.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "$68,000", "September 8", "5.6%" ]
+
+  - id: tire-sets
+    group: third
+    question: Which tires did I put on the 911 in spring and which in autumn, and what did I pay each time?
+    expected_notes:
+      - Summer tires back on the 911.md
+      - Winter tires for the 911.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "Michelin Pilot Sport 4S", "$240", "Michelin Pilot Alpin 5", "$1,980" ]
+
+  - id: offsite-plan-and-result
+    group: third
+    question: What was the budget of the offsite, and which two decisions came out of it?
+    expected_notes:
+      - Team offsite plan in Moab.md
+      - What we learned at the offsite.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "$42,000", "pricing engine", "on-call rotation" ]
+
+  - id: on-call-history
+    group: third
+    question: What was wrong with our on-call duty, what did we decide about it, and which tool are we leaving?
+    expected_notes:
+      - One on one with Priya in May.md
+      - What we learned at the offsite.md
+      - Switching the on-call tool.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "rotation is too small", "on-call rotation", "PagerDuty" ]
+
+  - id: knee-story
+    group: third
+    question: After which run did my knee start to hurt, what was the cause, and how was the knee on the long run in June?
+    expected_notes:
+      - Knee pain after the long run.md
+      - Physio exercises for the knee.md
+      - Long run progress in June.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "10 miles", "weak hips", "no knee pain" ]
+
+  - id: diligence-result
+    group: third
+    question: Which report did the investor ask for, by when, and did the check change the terms of the deal?
+    expected_notes:
+      - Due diligence requests for the round.md
+      - Series C closed.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "SOC 2", "September 10", "unchanged after diligence" ]
+
+  - id: october-notes
+    group: third
+    question: What did I write about in October 2026? Go through all the notes.
+    expected_notes:
+      - Owen broke his wrist.md
+      - Podcast notes on pricing.md
+      - Sleep and coffee experiment.md
+      - What we learned at the offsite.md
+      - Halloween costumes.md
+      - Winter tires for the 911.md
+    expected_tool: search_notes
+    multi_note: true
+    reference_facts: [ "left wrist", "usage-based pricing", "7 hours 20 minutes", "pricing engine", "astronauts", "Michelin Pilot Alpin 5" ]
+    expected_filters:
+      date_from: 2026-10-01
+      date_to: 2026-10-31

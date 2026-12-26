@@ -6,8 +6,8 @@ from core.config import settings
 from eval.answers.collect import Ask, collect_answers
 from eval.answers.schemas import AnswersReport, Question, ScoresReport, System
 from eval.answers.scores import judge_answers, measure_answers
-from eval.harness.environment import EVAL_DIR, PROGRESS, RESULTS
-from eval.harness.progress import resume
+from eval.harness.environment import EVAL_DIR, RESULTS
+from eval.harness.progress import progress_file, resume
 from eval.harness.report import current_commit, save_report
 from modules.ai.providers import get_chat_model
 
@@ -29,7 +29,7 @@ async def _judge[Q: Question](
     """
     saved = answers_file.read_text(encoding="utf-8")
     answers = AnswersReport.model_validate_json(saved).answers
-    judged = PROGRESS / f"{prefix}scores.json"
+    judged = progress_file(f"{prefix}scores", label)
     by_claude = settings.JUDGE_PROVIDER == "anthropic"
     report = resume(
         judged,
@@ -62,7 +62,8 @@ async def evaluate[Q: Question](
 
     Everything is saved after each step, and a stopped run continues from there.
     The unfinished answers are kept until they are judged: otherwise a run
-    stopped during the judging would collect them again.
+    stopped during the judging would collect them again. Runs with different
+    labels do not touch each other's files, so they can go at the same time.
 
     Args:
         cases: The questions or the dialogs.
@@ -76,17 +77,19 @@ async def evaluate[Q: Question](
     """
     commit = current_commit(EVAL_DIR.parent)
     if answers_file is None:
-        collected = PROGRESS / f"{prefix}answers.json"
+        on_claude = settings.AGENT_PROVIDER == "anthropic"
+        collected = progress_file(f"{prefix}answers", label)
         report = resume(
             collected,
             AnswersReport(
                 created_at=datetime.now().astimezone(),
                 commit=commit,
-                llm_model=settings.LLM_MODEL,
+                llm_model=settings.ANTHROPIC_MODEL if on_claude else settings.LLM_MODEL,
                 embedding_model=settings.EMBEDDING_MODEL,
                 num_ctx=settings.LLM_NUM_CTX,
                 small_to_big=settings.RAG_SMALL_TO_BIG,
                 score_threshold=settings.QDRANT_SCORE_THRESHOLD,
+                cases=[case.id for case in cases],
                 answers=[],
             ),
         )

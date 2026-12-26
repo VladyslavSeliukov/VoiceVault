@@ -17,7 +17,7 @@ async def test_retrieval(label: str, capsys: pytest.CaptureFixture[str]) -> None
     then nothing is saved. With filters fewer notes are fine: a month may hold
     only a few.
     """
-    dataset = load_dataset(DATASET, VAULT)
+    dataset = load_dataset(DATASET, VAULT).without_group("third")
 
     results = await run_retrieval(dataset)
     filtered_results = await run_with_filters(dataset)

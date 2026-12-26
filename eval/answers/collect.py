@@ -3,7 +3,13 @@ from collections.abc import Awaitable, Callable, Mapping, Sequence
 from itertools import product
 from pathlib import Path
 
-from langchain_core.messages import AnyMessage, HumanMessage, ToolMessage
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import (
+    AnyMessage,
+    HumanMessage,
+    SystemMessage,
+    ToolMessage,
+)
 
 from core.config import settings
 from core.exceptions import AgentModelUnavailableError, VoiceVaultError
@@ -15,6 +21,8 @@ from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
 from modules.ai.llm.client import generate_rag_response
+from modules.ai.llm.prompts import RAG_SYSTEM_PROMPT
+from modules.ai.providers import get_chat_model
 from modules.rag.service import find_context
 from modules.telegram.templates import UI
 
@@ -22,11 +30,25 @@ from modules.telegram.templates import UI
 type Ask[Q] = Callable[[Q], Awaitable[Reply]]
 
 
-async def ask_rag(question: str) -> Reply:
+def rag_model() -> BaseChatModel | None:
+    """Pick the model that writes the answers of /rag in this run.
+
+    In the bot /rag always uses the local model. To compare models, the eval gives it
+    Claude whenever the agent runs on Claude.
+
+    Returns:
+        Claude, or None for the model the bot uses.
+    """
+    return get_chat_model("agent") if settings.AGENT_PROVIDER == "anthropic" else None
+
+
+async def ask_rag(question: str, model: BaseChatModel | None = None) -> Reply:
     """Answer a question the way the /rag command does.
 
     Args:
         question: What the user asks.
+        model: Model that writes the answer instead of the one the bot uses; it gets
+            the same prompt.
 
     Returns:
         The answer and the notes the model got in its prompt.
@@ -34,7 +56,12 @@ async def ask_rag(question: str) -> Reply:
     context = await find_context(question)
     if not context.sources:
         return Reply(text=UI.RAG_NO_NOTES, notes="")
-    text = await generate_rag_response(query=question, context=context.text)
+    if model is None:
+        text = await generate_rag_response(query=question, context=context.text)
+    else:
+        system = SystemMessage(RAG_SYSTEM_PROMPT.format(context=context.text))
+        with agent_errors():
+            text = (await model.ainvoke([system, HumanMessage(question)])).text
     return Reply(text=text, notes=context.text)
 
 

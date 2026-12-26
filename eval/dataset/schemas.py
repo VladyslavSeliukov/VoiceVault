@@ -6,10 +6,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ExpectedTool = Literal["search_notes", "get_note", "list_tags"]
 
-CaseKind = Literal["processed", "raw_only", "unanswerable", "get_note", "list_tags"]
+CaseKind = Literal[
+    "processed", "raw_only", "multi_note", "unanswerable", "get_note", "list_tags"
+]
 
-# The second group was written after the search had been tuned on the first one.
-CaseGroup = Literal["first", "second"]
+# The second group was written after the search had been tuned on the first one. The
+# third holds questions that are hard for a single search on purpose, so its results are
+# never averaged with the others.
+CaseGroup = Literal["first", "second", "third"]
 
 DialogKind = Literal["reference", "swap", "narrow", "about_dialog", "unanswerable"]
 
@@ -81,6 +85,7 @@ class EvalCase(BaseModel):
             implies any.
         raw_only: Whether the facts are only in the raw transcript, not in the
             processed note the search finds.
+        multi_note: Whether the answer has to be put together from several notes.
         group: Which part of the set the case belongs to.
     """
 
@@ -93,6 +98,7 @@ class EvalCase(BaseModel):
     reference_facts: list[str]
     expected_filters: ExpectedFilters | None = None
     raw_only: bool = False
+    multi_note: bool = False
     group: CaseGroup = "first"
 
     @property
@@ -107,6 +113,8 @@ class EvalCase(BaseModel):
             return self.expected_tool
         if not self.is_answerable:
             return "unanswerable"
+        if self.multi_note:
+            return "multi_note"
         return "raw_only" if self.raw_only else "processed"
 
     @model_validator(mode="after")
@@ -138,6 +146,8 @@ class EvalCase(BaseModel):
             raise ValueError("only search_notes cases can have expected_filters")
         if self.raw_only and (self.expected_tool != "search_notes" or not notes):
             raise ValueError("only a search with expected notes can be raw_only")
+        if self.multi_note and len(notes) < 2:
+            raise ValueError("a multi_note case needs at least two expected notes")
         return self
 
 
@@ -161,6 +171,17 @@ class EvalDataset(BaseModel):
         """
         _check_unique([case.id for case in self.cases])
         return self
+
+    def without_group(self, group: CaseGroup) -> "EvalDataset":
+        """Leave out one group of questions.
+
+        Args:
+            group: The group.
+
+        Returns:
+            The dataset with the other groups.
+        """
+        return EvalDataset(cases=[case for case in self.cases if case.group != group])
 
 
 class EvalDialog(BaseModel):

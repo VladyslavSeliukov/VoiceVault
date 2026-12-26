@@ -32,6 +32,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         help="judge the answers saved in this file instead of collecting new ones",
     )
     parser.addoption(
+        "--group",
+        action="append",
+        choices=["first", "second", "third"],
+        help="ask only the questions of this group; can be repeated",
+    )
+    parser.addoption(
         "--label",
         default="",
         help="add this to the names of the saved files, e.g. small-to-big",

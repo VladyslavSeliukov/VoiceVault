@@ -29,7 +29,7 @@ Each level has its own `schemas.py`. The unit tests of this code are in the main
 ## Data
 
 - **`dataset/vault/`**: 50 processed notes with their raw transcripts, in the format the bot writes. Some are similar on purpose, such as two outages or two car services.
-- **`dataset/dataset.yaml`**: 100 questions with the expected notes, facts, tool and, where the question implies them, filters.
+- **`dataset/dataset.yaml`**: 115 questions with the expected notes, facts, tool and, where the question implies them, filters. The usual runs ask the 100 of the first two groups.
 - **`dataset/dialogs.yaml`**: 25 dialogs of 2 or 3 turns. Only the last answer is judged.
 
 | Questions | Kind | First group | Second group | The search should | The answer should |
@@ -43,6 +43,8 @@ Each level has its own `schemas.py`. The unit tests of this code are in the main
 The last two kinds are left out of the retrieval eval: tags need no search, and a file name in the question would make the search look better than it is.
 
 The second group was written and committed before anything was measured on it. It is the fair test for whatever was chosen on the first one, such as the score threshold.
+
+The third group, 15 questions of the kind `multi_note`, needs facts from 2 to 6 notes, such as "List everything I paid for the 911 this year". It is hard for a single search on purpose, so its results are always shown on their own.
 
 | Dialogs | Kind | Count | Example of the last turn |
 |---|---|---|---|
@@ -70,6 +72,15 @@ uv run pytest eval/tests/test_answers.py -m eval     # 5.5 hours
 ```
 
 The times are from a run with `qwen3.5:9b` on a laptop. The suite is not part of CI.
+
+The answers and the dialogs can also be run on Claude, where they take minutes. The agent, the rewriting and `/rag` then all use `ANTHROPIC_MODEL`, although in the bot `/rag` always uses the local model:
+
+```bash
+AGENT_PROVIDER=anthropic uv run pytest eval/tests/test_dialogs.py -m eval --label haiku
+uv run pytest eval/tests/test_answers.py -m eval --group third --label several-notes
+```
+
+Runs with different labels can go at the same time. That saves time only on Claude: the local model answers one request after another.
 
 The first run also indexes the notes, which adds up to a minute. Later runs reuse the vectors until the notes, the embedding settings or the indexing code change. Notes go to a separate collection, `eval_notes`; the main collection and database are not touched.
 
@@ -153,7 +164,7 @@ An error instead of an answer counts as no facts and is left out of **faithful**
 
 ### Why the judge can be trusted, and how far
 
-- It is another and stronger model than the one that answers, so it does not grade its own answers.
+- It is another and stronger model than `qwen3.5:9b`, which answers in the bot, so it does not grade its own answers. The comparison of [models](#models) is the exception and is checked there.
 - The prompts give rules for the unclear cases, such as rounding, other wording, or "the notes do not say this".
 - Code checks each verdict. A verdict that contradicts itself, or loses or rewords a fact, is asked again, and after three bad ones the run fails.
 - Before the first run it judged 16 prepared answers with known verdicts, such as an invented name, a wrong number and a false refusal, and got all of them right twice.
@@ -208,7 +219,9 @@ Measured on the 40 questions of the first group, with the threshold still at 0.3
 | `get_note` (3) | RAG | 97% (93-100) | 97% (96-97) | 100% | 100% | 0 | 0 | 26 | 36 |
 | | Agent | 97% (93-100) | 93% | 100% | 92% (83-100) | 0 | 0 | 49 | 45 |
 | `list_tags` (3) | RAG | 98% (95-100) | 96% (95-97) | 45% | 48% (45-52) | 0 | 0 | 23 | 29 |
-| | Agent | 100% | 50% (33-67) | 100% | 65% (55-76) | 0 | 0 | 38 | 31 |
+| | Agent | 100% | 50% (33-67) \* | 100% | 65% (55-76) \* | 0 | 0 | 38 | 31 |
+
+\* Not caused by small-to-big. There are only 3 questions about tags, so one bad answer costs up to 33 points, and the agent makes tags up about as often with the old description of its tools, see [below](#when-the-agent-does-not-look-it-makes-things-up).
 
 Errors are counted over both runs, seconds are the median. Judging all 160 answers took 483,568 input and 46,017 output tokens of `claude-haiku-5-5`, about $0.07 at $0.10 and $0.50 per million. The answers themselves are free, the model is local.
 
@@ -311,9 +324,9 @@ Judging took 406,657 input and 42,090 output tokens, about $0.06.
 
 ### Findings
 
-#### By the rule set before the run, the agent does not earn its place
+#### On the local model the agent does not earn its place
 
-The rule in [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92): the agent stays if it states clearly more facts on the dialogs than `/rag` with rewriting, by more than the two runs differ. It states fewer, 78% against 88%, and is not faster. So the rewriting step should go into `/rag`, and removing the agent is to be considered. Neither is done yet.
+The rule in [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92): the agent stays if it states clearly more facts on the dialogs than `/rag` with rewriting, by more than the two runs differ. On `qwen3.5:9b` it states fewer, 78% against 88%, and is not faster. A stronger model changes this, see [Models](#models).
 
 #### Memory is not what the agent loses by
 
@@ -331,6 +344,63 @@ It is the same weakness as with single questions. An agent that always got the t
 - **It can lose the topic.** "And in July?" after a question about an outage once became "What went wrong in July 2026?", and the search found other notes.
 - **It cannot filter.** For "Only the notes tagged car from May 2026" the agent sets the tag and the dates, while `/rag` searches by meaning only and misses the note in both runs.
 - **One dialog is ambiguous.** "What is the difference between them?" was meant about two prices, but all systems compare the contractors. It counts as a miss for all three and was not reworded after the run.
+
+## Models
+
+Is the agent weak as an approach, or is the 9B model too small for it? Both systems, `/rag` and the agent, answer on `qwen3.5:9b` and on `claude-haiku-5-5`, both without reasoning.
+
+**Rule, set before the run.** The agent is worth keeping if on Haiku it states clearly more facts than `/rag` on Haiku, by more than the two runs differ, on the dialogs or on the questions that take several notes, and not clearly fewer on the 100 single questions.
+
+Facts, average of two runs with the range in brackets if they differ, and the median time of an answer. In the dialogs `/rag` rewrites the follow-ups.
+
+| Questions | Qwen, RAG | Qwen, agent | Haiku, RAG | Haiku, agent |
+|---|---|---|---|---|
+| Single (100) | **93%** | 80% (80-81) | 92% | **98%** (97-98) |
+| Dialogs (25) | **88%** | 78% (76-80) | 92% (88-96) | 92% |
+| Several notes (15) | 79% | **87%** (84-90) | 79% (76-81) | **96%** |
+| Seconds, single | 24 | 55 | 3 | 5 |
+| Seconds, dialogs | 34 | 47 | 3 | 1 |
+| Seconds, several notes | 38 | 101 | 2 | 5 |
+
+The single questions by kind:
+
+| Questions | Qwen, RAG | Qwen, agent | Haiku, RAG | Haiku, agent |
+|---|---|---|---|---|
+| `processed` (50) | 98% | 96% (94-98) | 98% | 100% |
+| `raw_only` (18) | 94% | **25%** (22-28) | 89% | **86%** (83-89) |
+| `unanswerable` (20) | 100% | 88% (85-90) | 100% | 100% |
+| `get_note` (6) | 100% | 96% (92-100) | 100% | 100% |
+| `list_tags` (6) | 17% | 77% (70-83) | 17% | 100% |
+
+No run had an error. The share of supported claims (**faithful**) is 95% to 100% everywhere except for the agent on Qwen with single questions, 91%.
+
+Saved runs: Haiku on the [first](results/2026-12-26_scores-haiku-first.json) and [second](results/2026-12-26_scores-haiku-second.json) group, the [dialogs](results/2026-12-26_dialog-scores-haiku.json) and [several notes](results/2026-12-26_scores-haiku-several-notes.json); Qwen on [several notes](results/2026-12-26_scores-qwen-several-notes.json), with the rest in the sections above. Judging these five runs cost about $0.30.
+
+### Findings
+
+#### By the rule the agent stays
+
+On Haiku it states 96% of the facts of questions that take several notes, `/rag` 79%. On single questions it is ahead too, 98% against 92%, and the dialogs are a draw.
+
+#### The model was the weak part, not the approach
+
+`/rag` gains nothing from the stronger model: its code makes the decisions, and the model only reads. The agent makes the decisions itself, and here the 9B model fails:
+
+| What the agent has to decide | Qwen | Haiku |
+|---|---|---|
+| Open the transcript when the note has no answer, of 36 answers | 10 | 33 |
+| Answer without calling a tool, of 200 answers | 10 | 0 |
+
+#### Where the agent is worth its price
+
+- **Facts spread over several notes.** `/rag` takes three notes, so it cannot list five expenses or six notes of October. The agent can search again and filter by date. This holds on Qwen as well, 87% against 79%.
+- **Tags**, whose list `/rag` cannot see. They make up most of the lead on single questions: without them it is a draw on Haiku, 97% each.
+
+For looking up one fact `/rag` on the local model is as good as anything here, and the notes stay on the machine. With Haiku in the bot they would be sent to Anthropic.
+
+#### The judge does not favor its own model
+
+Haiku judges answers of Haiku here. As a check, the 904 facts with a number were also looked for in the answers with a plain text search. It agrees with the judge on 97%. Of the 23 differences 8 are on Haiku's answers, and almost all are another form of the same value, such as "10-mile run" for "10 miles".
 
 ## Tools
 
@@ -362,6 +432,7 @@ On the first 40 questions the eval also ran before (`74579f2`, [results](results
 - **Synthetic notes.** They are cleaner and more alike than real recordings, so scores on a real vault will differ.
 - **Two runs.** They show how much the answers vary, but are too few for small differences: one `raw_only` question is 6 points of **facts**.
 - **One model wrote it all.** The notes, the questions and the expected facts were written with Claude, and Claude is the judge.
+- **Several notes, one author.** The third group was written after it was known that `/rag` takes three notes, to test exactly that. It shows where the agent helps, not how often users ask such questions.
 - **Few dialogs.** There are 3 to 8 of a kind, so one dialog is up to 33 points of its row. Only the total is worth comparing. All are short, and the memory of a long dialog is not measured.
 - **First call only.** The tool eval does not show whether the agent recovers from a wrong first step.
 - **One try.** The bot retries a failed agent run up to three times, the eval does not.

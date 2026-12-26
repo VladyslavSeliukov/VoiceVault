@@ -4,8 +4,10 @@ from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
+from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.errors import GraphRecursionError
+from pydantic import SecretStr
 from pytest_mock import MockerFixture
 
 from core.config import settings
@@ -14,10 +16,17 @@ from core.exceptions import (
     AgentModelUnavailableError,
     LLMProcessingError,
 )
-from eval.answers.collect import Ask, ask_agent, ask_rag, collect_answers
+from eval.answers.collect import (
+    Ask,
+    ask_agent,
+    ask_rag,
+    collect_answers,
+    rag_model,
+)
 from eval.answers.schemas import AnswersReport, Reply, System
 from eval.dataset.schemas import EvalCase
 from eval.harness.progress import resume
+from modules.ai.llm.prompts import RAG_SYSTEM_PROMPT
 from modules.rag.schemas import RagContext
 from modules.telegram.templates import UI
 from tests.helpers import eval_case
@@ -99,6 +108,31 @@ async def test_rag_answer(find: AsyncMock, generate: AsyncMock) -> None:
     assert reply == Reply(text="It's $4,200", notes="$4,200")
     find.assert_awaited_once_with("How much?")
     generate.assert_awaited_once_with(query="How much?", context="$4,200")
+
+
+@pytest.mark.usefixtures("find")
+async def test_rag_on_another_model_gets_the_same_prompt(generate: AsyncMock) -> None:
+    """Only the model differs, so a comparison of models is fair."""
+    model = AsyncMock(ainvoke=AsyncMock(return_value=AIMessage("$4,200, by Claude")))
+
+    reply = await ask_rag("How much?", model)
+
+    assert reply == Reply(text="$4,200, by Claude", notes="$4,200")
+    system, question = model.ainvoke.await_args.args[0]
+    assert system.text == RAG_SYSTEM_PROMPT.format(context="$4,200")
+    assert question.text == "How much?"
+    generate.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("provider", "is_claude"), [("ollama", 0), ("anthropic", 1)])
+def test_rag_uses_claude_only_together_with_the_agent(
+    monkeypatch: pytest.MonkeyPatch, provider: str, is_claude: int
+) -> None:
+    """By default the eval measures the model the bot really uses."""
+    monkeypatch.setattr(settings, "AGENT_PROVIDER", provider)
+    monkeypatch.setattr(settings, "ANTHROPIC_API_KEY", SecretStr("test-key"))
+
+    assert isinstance(rag_model(), ChatAnthropic) is bool(is_claude)
 
 
 async def test_rag_without_notes(find: AsyncMock, generate: AsyncMock) -> None:

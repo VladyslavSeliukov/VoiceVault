@@ -52,7 +52,7 @@ def rag(mocker: MockerFixture) -> AsyncMock:
         Mock that repeats the question it got in its answer.
     """
 
-    async def answer(question: str) -> Reply:
+    async def answer(question: str, model: object) -> Reply:
         """Return an answer to any question."""
         return Reply(text=f"<{question}>", notes=f"notes for {question}")
 
@@ -66,22 +66,23 @@ def _model(*replies: str) -> AsyncMock:
 
 async def test_rag_gets_only_the_last_turn(dialog: EvalDialog, rag: AsyncMock) -> None:
     """The command has no memory, and the eval does not give it one."""
-    await ask_last_turn(dialog)
+    await ask_last_turn(None, dialog)
 
-    rag.assert_awaited_once_with("Which was more?")
+    rag.assert_awaited_once_with("Which was more?", None)
 
 
 async def test_every_follow_up_is_rewritten(dialog: EvalDialog, rag: AsyncMock) -> None:
     """The first turn is sent as it is, the others with what was said before."""
-    model = _model("September price?", "April or September?")
+    model, answer_model = _model("September price?", "April or September?"), _model()
 
-    reply = await ask_with_rewriting(model, dialog)
+    reply = await ask_with_rewriting(model, answer_model, dialog)
 
     assert [call.args[0] for call in rag.await_args_list] == [
         "How much in April?",
         "September price?",
         "April or September?",
     ]
+    assert all(call.args[1] is answer_model for call in rag.await_args_list)
     last_prompt = model.ainvoke.await_args.args[0][0].text
     assert "User: And in September?\nAssistant: <September price?>" in last_prompt
     assert reply.notes == "notes for April or September?"
