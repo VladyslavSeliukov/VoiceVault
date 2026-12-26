@@ -151,7 +151,7 @@ cases:
     expected_tool: search_notes
     reference_facts: [ "September 8" ]
 
-  # --- Answer is only in the raw transcript: out of reach until get_note reads RAW ---
+  # --- Answer is only in the raw transcript, not in the note made from it ---
   - id: raw-brakes-mechanic
     question: What was the name of the mechanic who worked on my brakes?
     expected_notes: [ "Brake replacement on the 911.md" ]

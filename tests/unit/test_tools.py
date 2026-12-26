@@ -8,7 +8,9 @@ from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
+from core.config import settings
 from core.exceptions import DatabaseError, NoteNotFoundError, VaultIOError
+from modules.ai.budget import CUT_MARK, estimate_tokens
 from modules.ai.tools import core
 from modules.ai.tools.langchain import (
     create_note_tool,
@@ -46,6 +48,21 @@ def mock_read_note(mocker: Any) -> AsyncMock:
         "modules.ai.tools.core.read_note_content",
         new_callable=AsyncMock,
         return_value="gym body",
+    )
+    return mock
+
+
+@pytest.fixture
+def mock_transcript(mocker: Any) -> AsyncMock:
+    """Replace the raw transcript of the note.
+
+    Returns:
+        Mock that takes the note's text and returns the transcript.
+    """
+    mock: AsyncMock = mocker.patch(
+        "modules.ai.tools.core.read_raw_transcript",
+        new_callable=AsyncMock,
+        return_value="squats with Anna",
     )
     return mock
 
@@ -203,10 +220,50 @@ async def test_tool_reports_invalid_args_to_model(
     mock_qdrant_search.assert_not_awaited()
 
 
-async def test_core_get_note_returns_content(mock_read_note: AsyncMock) -> None:
+async def test_core_get_note_returns_content(
+    mock_read_note: AsyncMock, mock_transcript: AsyncMock
+) -> None:
+    """Verifies the transcript is not even read unless asked for."""
     assert await core.get_note("Gym.md") == "gym body"
 
     mock_read_note.assert_awaited_once_with("Gym.md")
+    mock_transcript.assert_not_awaited()
+
+
+@pytest.mark.usefixtures("mock_read_note")
+async def test_core_get_note_adds_the_transcript(mock_transcript: AsyncMock) -> None:
+    """Verifies the note comes first and its own link is followed."""
+    text = await core.get_note("Gym.md", include_raw=True)
+
+    assert text == "gym body\n\nFull transcript:\nsquats with Anna"
+    mock_transcript.assert_awaited_once_with("gym body")
+
+
+@pytest.mark.usefixtures("mock_read_note")
+async def test_core_get_note_says_when_there_is_no_transcript(
+    mock_transcript: AsyncMock,
+) -> None:
+    """Verifies the model does not take a missing transcript for a missing fact."""
+    mock_transcript.return_value = None
+
+    text = await core.get_note("Gym.md", include_raw=True)
+
+    assert text == f"gym body\n\n{core.NO_TRANSCRIPT}"
+
+
+@pytest.mark.usefixtures("mock_read_note")
+async def test_core_get_note_cuts_a_long_transcript(
+    mock_transcript: AsyncMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifies one long recording cannot fill the agent's context window."""
+    monkeypatch.setattr(settings, "AGENT_TRANSCRIPT_MAX_TOKENS", 100)
+    mock_transcript.return_value = "squats " * 1000
+
+    text = await core.get_note("Gym.md", include_raw=True)
+
+    assert text.startswith("gym body")
+    assert text.endswith(CUT_MARK)
+    assert estimate_tokens(text) < 110
 
 
 async def test_core_get_note_raises_when_missing(mock_read_note: AsyncMock) -> None:
@@ -222,6 +279,29 @@ async def test_get_note_tool_returns_content(mock_read_note: AsyncMock) -> None:
     assert message.status == "success"
     assert message.content == "gym body"
     assert message.artifact == ["Gym.md"]
+
+
+@pytest.mark.usefixtures("mock_read_note", "mock_transcript")
+async def test_get_note_tool_passes_include_raw() -> None:
+    """Verifies the model's choice reaches the vault; the source is still the note."""
+    message = await _call_as_model(
+        get_note_tool, {"filename": "Gym.md", "include_raw": True}
+    )
+
+    assert message.content == "gym body\n\nFull transcript:\nsquats with Anna"
+    assert message.artifact == ["Gym.md"]
+
+
+def test_get_note_schema_explains_the_transcript() -> None:
+    """Verifies the model is told when to ask for the transcript, but need not."""
+    function = convert_to_openai_tool(get_note_tool)["function"]
+
+    assert "include_raw=true" in function["description"]
+    assert (
+        "transcript"
+        in function["parameters"]["properties"]["include_raw"]["description"]
+    )
+    assert function["parameters"]["required"] == ["filename"]
 
 
 async def test_get_note_tool_reports_missing_note(mock_read_note: AsyncMock) -> None:

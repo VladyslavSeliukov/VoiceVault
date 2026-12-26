@@ -60,8 +60,8 @@ class EvalCase(BaseModel):
         reference_facts: Facts a correct answer must contain.
         expected_filters: Filters the first search should use, if the question
             implies any.
-        raw_only: Whether the facts are only in the raw transcript, which
-            neither /rag nor the agent can read.
+        raw_only: Whether the facts are only in the raw transcript, not in the
+            processed note the search finds.
     """
 
     model_config = ConfigDict(extra="forbid")

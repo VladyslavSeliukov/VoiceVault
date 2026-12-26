@@ -43,10 +43,18 @@ class GetNoteArgs(BaseModel):
 
     Attributes:
         filename: Exact filename of the note inside the 'Processed' folder.
+        include_raw: Whether to add the raw transcript the note was made from.
     """
 
     filename: str = Field(
         description="Exact filename from search_notes results, e.g. 'Gym plan.md'."
+    )
+    include_raw: bool = Field(
+        default=False,
+        description=(
+            "Also return the full transcript of what the user said. Set it to true "
+            "when the note does not have the detail the question asks for."
+        ),
     )
 
 

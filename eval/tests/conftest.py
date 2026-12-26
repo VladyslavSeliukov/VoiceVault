@@ -21,7 +21,7 @@ def _runs_alone(config: pytest.Config) -> bool:
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    """Add an option to judge saved answers instead of collecting new ones.
+    """Add the options of the eval suite.
 
     Args:
         parser: Parser of the pytest command line.
@@ -30,6 +30,11 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--answers",
         type=Path,
         help="judge the answers saved in this file instead of collecting new ones",
+    )
+    parser.addoption(
+        "--label",
+        default="",
+        help="add this to the names of the saved files, e.g. small-to-big",
     )
 
 

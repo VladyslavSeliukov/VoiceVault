@@ -9,6 +9,7 @@ from core.exceptions import VaultIOError
 from core.logger import logger
 from core.metrics.definitions import BusinessMetrics
 from modules.ai.llm.schemas import NoteAnalysis
+from modules.obsidian.frontmatter import parse_note, transcript_filename
 
 
 async def _write_obsidian_note(
@@ -153,34 +154,65 @@ async def save_processed_note(analysis: NoteAnalysis, raw_filename: str) -> str:
     return file_path.name
 
 
-async def read_note_content(filepath: str) -> str | None:
-    """Asynchronously reads the text content of a processed note from the vault.
+async def _read_vault_file(subfolder: str, filepath: str) -> str | None:
+    """Read a file from one folder of the vault, never from outside it.
 
-    Resolves the target file path within the 'Processed' directory of the Obsidian
-    vault. Safely handles missing files or read errors to prevent the RAG pipeline
-    from crashing due to filesystem inconsistencies.
+    The path may come from a chat model or from a note the user edited, so it is
+    resolved first: '..', absolute paths and symlinks cannot lead out.
 
     Args:
-        filepath (str): The name or relative path of the markdown file to read.
+        subfolder: Folder of the vault the file must be in.
+        filepath: Path of the file relative to that folder.
 
     Returns:
-        str | None: The full text content of the markdown file, or None if the
-            file does not exist, is not a file, or cannot be read.
+        The text of the file, or None if it is missing, unreadable or outside
+        the folder.
     """
-    base = (Path(settings.OBSIDIAN_DIR) / "Processed").resolve()
+    base = (Path(settings.OBSIDIAN_DIR) / subfolder).resolve()
     full_path = (base / filepath).resolve()
 
     if not full_path.is_relative_to(base):
-        logger.warning(f"[obsidian] Path escapes the vault: {filepath!r}")
+        logger.warning(f"[obsidian] Path escapes '{subfolder}': {filepath!r}")
         return None
 
-    if not full_path.exists() or not full_path.is_file():
+    if not full_path.is_file():
         logger.warning(f"[obsidian] File not found or not a file: {full_path}")
         return None
 
     try:
         async with aiofiles.open(full_path, encoding="utf-8") as file:
             return await file.read()
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         logger.exception(f"[obsidian] Error reading file {full_path}")
         return None
+
+
+async def read_note_content(filepath: str) -> str | None:
+    """Read a processed note.
+
+    Args:
+        filepath: Path of the note relative to the 'Processed' folder.
+
+    Returns:
+        The full text of the note, or None if it cannot be read.
+    """
+    return await _read_vault_file("Processed", filepath)
+
+
+async def read_raw_transcript(note_text: str) -> str | None:
+    """Read the raw transcript a processed note was made from.
+
+    Old notes may have no link to it, and the file may be gone. That is not an
+    error: the caller still has the note itself.
+
+    Args:
+        note_text: Full text of the processed note, including its frontmatter.
+
+    Returns:
+        The text of the transcript, or None if there is none to read.
+    """
+    filename = transcript_filename(parse_note(note_text).meta)
+    if filename is None:
+        return None
+    transcript = await _read_vault_file("RAW", filename) or ""
+    return transcript.strip() or None

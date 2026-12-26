@@ -5,7 +5,7 @@ from eval.answers.schemas import AnswersReport
 
 
 def resume(path: Path, fresh: AnswersReport) -> AnswersReport:
-    """Continue an interrupted run if it was made with the same code and models.
+    """Continue an interrupted run if its code, models and settings are the same.
 
     Answers of uncommitted code are never reused: the commit does not say what
     the code was.
@@ -20,10 +20,8 @@ def resume(path: Path, fresh: AnswersReport) -> AnswersReport:
     if fresh.commit.endswith("-dirty") or not path.exists():
         return fresh
     saved = AnswersReport.model_validate_json(path.read_text(encoding="utf-8"))
-    what_answers_depend_on = {"commit", "llm_model", "embedding_model"}
-    if saved.model_dump(include=what_answers_depend_on) != fresh.model_dump(
-        include=what_answers_depend_on
-    ):
+    not_compared = {"created_at", "answers"}
+    if saved.model_dump(exclude=not_compared) != fresh.model_dump(exclude=not_compared):
         return fresh
     logger.info(f"[eval] Continuing a run with {len(saved.answers)} answers")
     return saved

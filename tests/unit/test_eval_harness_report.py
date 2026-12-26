@@ -40,6 +40,17 @@ def test_save_report(tmp_path: Path) -> None:
     assert Report.model_validate_json(text) == report
 
 
+def test_label_keeps_the_other_run_of_the_day(tmp_path: Path) -> None:
+    """Verifies the results before and after a change can both be saved."""
+    report = Report(created_at=datetime.now(UTC), commit="abc1234")
+
+    before = save_report(report, tmp_path, "answers")
+    after = save_report(report, tmp_path, "answers", "small-to-big")
+
+    assert before.exists()
+    assert after.name == f"{report.created_at:%Y-%m-%d}_answers-small-to-big.json"
+
+
 def test_commit_of_a_clean_repository(repo: Path) -> None:
     """Verifies saved results do not count as changed code."""
     (repo / "eval" / "results").mkdir(parents=True)

@@ -96,6 +96,22 @@ delivery reliability, multi-store consistency, and semantic retrieval.
   indexing, worker task duration/status, dead-lettered tasks, DB connection pool, agent
   runs - with Prometheus metrics, visualized via provisioned Grafana dashboards.
 
+### 7. Small-to-Big Retrieval (Search Summaries, Answer from Transcripts)
+
+* **Problem**: Short, dense summaries are easy to search, but a name or a price said in
+  passing is often only in the raw transcript. `/rag` never saw the transcripts, so on
+  the eval questions about such details it stated none of the facts.
+* **Solution**: The search still runs on the summaries. For each note it finds, `/rag`
+  follows the `source` link to the raw transcript and gives the model both texts. The
+  transcripts share a token budget sized to the context window, and a note without a
+  transcript is used alone.
+* **Result**: On these 8 questions the share of stated facts rose from 0% to 100% in both
+  runs. Nothing was lost on the other questions of the 40-question
+  [eval set](eval/README.md#small-to-big), and the median answer time grew from 23 to 33
+  seconds.
+* **Trade-off**: `/rag` attaches transcripts itself, while the agent has to ask for them
+  and did so in only 5 of 16 runs, so for such details `/rag` is the better choice.
+
 ---
 
 ## 🤖 Agent Mode

@@ -17,7 +17,7 @@ pytestmark = pytest.mark.eval
 
 
 async def test_tools(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, label: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Compares which tool Qwen and Claude call first, and with what filters.
 
@@ -45,6 +45,6 @@ async def test_tools(
         metrics=measure_tools(dataset, choices),
         choices=choices,
     )
-    path = save_report(report, RESULTS, "tools")
+    path = save_report(report, RESULTS, "tools", label)
     with capsys.disabled():
         print(f"\n\n{format_tools(report.metrics)}\n\n{report.usage}\nSaved to {path}")

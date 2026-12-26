@@ -94,22 +94,23 @@ search_notes_tool = StructuredTool.from_function(
 )
 
 
-async def _get_note(filename: str) -> tuple[str, list[str]]:
+async def _get_note(filename: str, include_raw: bool = False) -> tuple[str, list[str]]:
     """Read a note and turn a missing file into an error the model can act on.
 
     Args:
         filename: Exact filename of the note.
+        include_raw: Whether to add the raw transcript the note was made from.
 
     Returns:
-        The full markdown of the note for the model, and the filename, kept as
-        the message artifact.
+        The full markdown of the note for the model, with the transcript if asked,
+        and the filename, kept as the message artifact.
 
     Raises:
         ToolException: If the note does not exist; the tool reports the message
             to the model instead of failing.
     """
     try:
-        content = await core.get_note(filename)
+        content = await core.get_note(filename, include_raw)
     except NoteNotFoundError as e:
         msg = f"Note '{filename}' not found. Call search_notes to get exact filenames."
         raise ToolException(msg) from e
@@ -119,7 +120,12 @@ async def _get_note(filename: str) -> tuple[str, list[str]]:
 get_note_tool = StructuredTool.from_function(
     coroutine=_get_note,
     name="get_note",
-    description="Read the full text of one note by its exact filename.",
+    description=(
+        "Read one note by its exact filename. A note is a short summary of a voice "
+        "message, so small details like names, prices or exact words may be "
+        "missing from it. They are in the full transcript: call this tool with "
+        "include_raw=true before you say that the notes do not have the answer."
+    ),
     args_schema=GetNoteArgs,
     response_format="content_and_artifact",
     handle_tool_error=True,
