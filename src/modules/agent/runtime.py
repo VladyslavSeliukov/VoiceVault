@@ -1,3 +1,4 @@
+import asyncio
 from typing import Any, get_args
 
 from langchain_core.tools import BaseTool
@@ -28,14 +29,19 @@ CONNECTION_KWARGS: dict[str, Any] = {
     "prepare_threshold": 0,
 }
 
+# The number means nothing: it only has to be the same in every process.
+CHECKPOINT_SETUP_LOCK_ID = 7_202_612
+CHECKPOINT_SETUP_POLL_SECONDS = 0.2
+CHECKPOINT_SETUP_WAIT_SECONDS = 60
+
 
 async def open_checkpoint_pool() -> CheckpointPool:
     """Open the connection pool the agent checkpointer writes through.
 
     Waits for the first connection, so a wrong DSN or a stopped database fails
-    the worker at startup instead of at the first question. A few connections
-    serve many concurrent tasks, since a task holds one only while a checkpoint
-    is read or written.
+    the process at startup instead of at the first question. A few connections
+    serve many concurrent questions, since a question holds one only while a
+    checkpoint is read or written.
 
     Returns:
         An open pool of dict-row connections.
@@ -52,11 +58,40 @@ async def open_checkpoint_pool() -> CheckpointPool:
     return pool
 
 
+async def _wait_for_setup_lock(conn: AsyncConnection[DictRow]) -> None:
+    """Take the lock that lets one process at a time change the tables.
+
+    The lock is asked for again and again instead of waiting for it inside
+    Postgres. setup() runs CREATE INDEX CONCURRENTLY, which waits for every
+    running statement to end, and a waiting pg_advisory_lock() is one of them:
+    the two processes would block each other, and Postgres would end one of them
+    with a deadlock error. If another process keeps the lock for too long, the
+    start fails with TimeoutError.
+
+    Args:
+        conn: The connection that will hold the lock.
+    """
+    async with asyncio.timeout(CHECKPOINT_SETUP_WAIT_SECONDS):
+        while True:
+            cursor = await conn.execute(
+                "SELECT pg_try_advisory_lock(%s) AS taken", (CHECKPOINT_SETUP_LOCK_ID,)
+            )
+            row = await cursor.fetchone()
+            if row and row["taken"]:
+                return
+            await asyncio.sleep(CHECKPOINT_SETUP_POLL_SECONDS)
+
+
 async def create_checkpointer(pool: CheckpointPool) -> AsyncPostgresSaver:
     """Create the Postgres checkpointer and bring its tables up to date.
 
-    setup() is idempotent: it creates the tables on the first run and applies
-    only missing migrations afterwards, so calling it on every start is safe.
+    setup() creates the tables on the first run and applies only missing
+    migrations afterwards, so calling it on every start is safe. Two processes
+    that run it at once on an empty database are not: one of them fails on a
+    table the other has just created. The lock makes the second one wait.
+
+    setup() runs on the connection that holds the lock, so a pool with a single
+    connection is enough.
 
     Args:
         pool: Open pool from open_checkpoint_pool.
@@ -64,17 +99,23 @@ async def create_checkpointer(pool: CheckpointPool) -> AsyncPostgresSaver:
     Returns:
         A checkpointer ready to be passed to the agent graph.
     """
-    checkpointer = AsyncPostgresSaver(pool)
-    await checkpointer.setup()
-    return checkpointer
+    async with pool.connection() as conn:
+        await _wait_for_setup_lock(conn)
+        try:
+            await AsyncPostgresSaver(conn).setup()
+        finally:
+            await conn.execute(
+                "SELECT pg_advisory_unlock(%s)", (CHECKPOINT_SETUP_LOCK_ID,)
+            )
+    return AsyncPostgresSaver(pool)
 
 
 async def load_agent_tools() -> list[BaseTool]:
     """Get the agent's tools from the place the settings name.
 
-    Called once at worker startup. If the MCP server does not answer, the error
-    stops the start: falling back to the local tools would hide that the server
-    is down. Taskiq starts the worker process again until the server is up.
+    Called once at startup. If the MCP server does not answer, the error stops
+    the start: falling back to the local tools would hide that the server is
+    down. Taskiq or Docker starts the process again until the server is up.
 
     Returns:
         The tools to build the agent graph with.
