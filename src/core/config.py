@@ -5,6 +5,7 @@ from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings
 
 ChatProvider = Literal["ollama", "anthropic"]
+McpTransport = Literal["stdio", "http"]
 
 # Graph steps one rewrite adds: rewrite_query, agent, tools, grade_documents.
 AGENT_STEPS_PER_REWRITE = 4
@@ -124,6 +125,13 @@ class Settings(BaseSettings):
         VECTOR_SYNC_CRON: The cron schedule of the task that syncs vault notes to
             Qdrant.
 
+        MCP_TRANSPORT: How the MCP server talks to its clients: "stdio" for a client
+            that starts it as its own process, "http" for clients in the network.
+        MCP_HOST: The network interface the MCP server listens on over HTTP.
+        MCP_PORT: The port the MCP server listens on over HTTP.
+        MCP_AUTH_TOKEN: The secret every HTTP client has to send; required for the
+            "http" transport, not used by "stdio".
+
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
         RABBITMQ_URL: Dynamically constructs the AMQP connection string for RabbitMQ.
@@ -206,6 +214,11 @@ class Settings(BaseSettings):
     NOTE_SNIPPET_MAX_CHARS: int = Field(default=200, ge=1)
     VECTOR_SYNC_CRON: str = "* * * * *"
 
+    MCP_TRANSPORT: McpTransport = "stdio"
+    MCP_HOST: str = "127.0.0.1"
+    MCP_PORT: int = 8000
+    MCP_AUTH_TOKEN: SecretStr | None = Field(default=None, min_length=32)
+
     @model_validator(mode="after")
     def _check_agent_recursion_limit(self) -> Self:
         """Fail at startup if the agent cannot finish its rewrites within the limit.
@@ -227,6 +240,20 @@ class Settings(BaseSettings):
                 f"AGENT_MAX_REWRITES={self.AGENT_MAX_REWRITES}: set it to at least "
                 f"{needed}."
             )
+        return self
+
+    @model_validator(mode="after")
+    def _check_mcp_auth_token(self) -> Self:
+        """Fail at startup if the notes would be open to anyone in the network.
+
+        Returns:
+            The settings unchanged.
+
+        Raises:
+            ValueError: If the MCP server uses HTTP and has no token.
+        """
+        if self.MCP_TRANSPORT == "http" and self.MCP_AUTH_TOKEN is None:
+            raise ValueError("MCP_TRANSPORT=http needs MCP_AUTH_TOKEN.")
         return self
 
     @property

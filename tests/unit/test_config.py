@@ -2,7 +2,7 @@ from typing import Any
 
 import pytest
 from psycopg.conninfo import conninfo_to_dict
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 
 from core.config import (
     AGENT_BASE_STEPS,
@@ -87,3 +87,20 @@ def test_rewrite_settings_reject_impossible_values(field: str, value: int) -> No
 
     with pytest.raises(ValidationError, match=field):
         Settings(**overrides)
+
+
+def test_mcp_over_http_needs_a_token() -> None:
+    """Verifies a server open to the whole network does not start."""
+    with pytest.raises(ValidationError, match="needs MCP_AUTH_TOKEN"):
+        Settings(MCP_TRANSPORT="http", MCP_AUTH_TOKEN=None)
+
+
+def test_mcp_over_stdio_needs_no_token() -> None:
+    """Verifies Claude Desktop does not have to know a token."""
+    assert Settings(MCP_TRANSPORT="stdio", MCP_AUTH_TOKEN=None).MCP_AUTH_TOKEN is None
+
+
+def test_short_mcp_token_is_rejected() -> None:
+    """Verifies a token that is easy to guess fails at startup."""
+    with pytest.raises(ValidationError, match="at least 32"):
+        Settings(MCP_AUTH_TOKEN=SecretStr("secret"))
