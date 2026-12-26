@@ -64,6 +64,12 @@ class AgentError(VoiceVaultError):
     pass
 
 
+class AgentBusyError(AgentError):
+    """Raised when another question of the same conversation is still running."""
+
+    pass
+
+
 class AgentLoopError(AgentError):
     """Raised when the agent runs out of graph steps without an answer."""
 
