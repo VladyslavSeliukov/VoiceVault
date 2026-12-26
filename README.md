@@ -7,7 +7,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 
 ## 🛠 Tech Stack
 
-* **Backend:** Python 3.12, aiogram 3.x, Pydantic v2
+* **Backend:** Python 3.12, aiogram 3.x, FastAPI, Pydantic v2
 * **Database:** PostgreSQL 16 (Async SQLAlchemy 2.0 + psycopg 3, Alembic)
 * **Vector Search:** Qdrant
 * **Caching & Idempotency:** Redis 8
@@ -18,6 +18,26 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
   Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude),
   FastMCP (MCP server)
+
+### Services
+
+```mermaid
+graph LR;
+    telegram([Telegram]) <--> bot;
+    http([HTTP client]) -- "X-API-Key" --> api;
+    bot -- tasks --> rabbitmq[(RabbitMQ)];
+    scheduler -- "tasks on schedule" --> rabbitmq;
+    rabbitmq --> worker;
+    worker -- "UI events" --> redis[(Redis)];
+    redis <--> bot;
+    worker -. "AGENT_TOOLS_SOURCE=mcp" .-> mcp;
+    api -. "AGENT_TOOLS_SOURCE=mcp" .-> mcp;
+    bot & worker & api & mcp --> stores[("Postgres, Qdrant, vault")];
+    bot & worker & api & mcp --> ollama["Ollama on the host"];
+    worker --> whisper["whisper.cpp on the host"];
+    prometheus -- metrics --> bot & worker & rabbitmq;
+    grafana --> prometheus;
+```
 
 ---
 
@@ -273,6 +293,26 @@ echo "MCP_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
 
 ---
 
+## 🌐 HTTP API
+
+A FastAPI service that runs the same agent as the Telegram bot: the worker and the API
+build it with one function, `create_agent_graph`. So far it has only a health check; the
+route that asks the agent is next. The interactive documentation is at
+`http://localhost:8000/docs`.
+
+* **Access**: routes that touch the notes need the `X-API-Key` header and answer 401
+  without it. The API does not start until `API_KEY` is set. The port is published only
+  on `127.0.0.1`.
+* **`GET /health`**: open without a key. It checks Postgres and Qdrant at the same time
+  and answers 200, or 503 with the name of what is down:
+  `{"postgres": "down", "qdrant": "ok"}`. A service that is frozen rather than stopped is
+  reported after two seconds. It does not check the chat model.
+* **Startup**: the connection pool and the agent are created once, before the port opens,
+  and the pool is closed on shutdown. The worker and the API may start at the same time on
+  an empty database: a Postgres lock lets one of them create the checkpoint tables.
+
+---
+
 ### 🏗 Implementation Roadmap
 
 <div align="center">
@@ -382,11 +422,12 @@ cd VoiceVault
 # Start the local Whisper server for STT processing
 bash scripts/run_whisper.sh
 
-# Create the token of the MCP server
+# Create the secrets of the MCP server and of the HTTP API
 echo "MCP_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
+echo "API_KEY=$(openssl rand -hex 32)" >> .env
 
-# Start infrastructure (Postgres, RabbitMQ, Redis, Qdrant), bot, worker, scheduler and
-# the MCP server
+# Start infrastructure (Postgres, RabbitMQ, Redis, Qdrant), bot, worker, scheduler, the
+# MCP server and the HTTP API
 docker compose up --build -d
 
 # Run DB Migrations
@@ -394,8 +435,8 @@ docker compose exec bot alembic upgrade head
 
 ```
 
-* **Interface**: the Telegram bot and the [MCP server](#-mcp-server). There is no HTTP API
-  for the bot's features.
+* **Interface**: the Telegram bot, the [MCP server](#-mcp-server) and the
+  [HTTP API](#-http-api) with Swagger at `http://localhost:8000/docs`.
 * **Monitoring** (dev override): Grafana at `http://localhost:3000`, Prometheus at
   `http://localhost:9090`.
 * **Run Tests**: `uv run pytest` (integration tests need a running Docker daemon for
