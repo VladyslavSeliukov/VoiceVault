@@ -1,5 +1,5 @@
 import subprocess
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from statistics import fmean
 
@@ -40,6 +40,19 @@ def current_commit(repo: Path) -> str:
     return f"{commit}-dirty" if changes else commit
 
 
+def named(name: str, label: str) -> str:
+    """Add the label of a run to the name of its file.
+
+    Args:
+        name: What is measured.
+        label: What is special about this run, may be empty.
+
+    Returns:
+        For example 'answers' or 'answers-haiku'.
+    """
+    return f"{name}-{label}" if label else name
+
+
 def save_report(report: Report, folder: Path, name: str, label: str = "") -> Path:
     """Write a report as JSON, replacing one of the same day, name and label.
 
@@ -53,29 +66,34 @@ def save_report(report: Report, folder: Path, name: str, label: str = "") -> Pat
         Path of the written file.
     """
     folder.mkdir(parents=True, exist_ok=True)
-    full_name = f"{name}-{label}" if label else name
-    path = folder / f"{report.created_at:%Y-%m-%d}_{full_name}.json"
+    path = folder / f"{report.created_at:%Y-%m-%d}_{named(name, label)}.json"
     path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
     return path
 
 
-def total_usage(usage: dict[str, UsageMetadata]) -> list[TokenUsage]:
-    """Take the token counts out of LangChain's usage callback.
+def add_usage(
+    spent: Sequence[TokenUsage], usage: dict[str, UsageMetadata]
+) -> list[TokenUsage]:
+    """Add the token counts of LangChain's usage callback to earlier ones.
 
     Args:
-        usage: Counts by model name.
+        spent: What the run used before it was stopped, empty for a new one.
+        usage: Counts since then, by model name.
 
     Returns:
         One entry per model.
     """
-    return [
-        TokenUsage(
+    total = {one.model: one for one in spent}
+    for model, counts in usage.items():
+        before = total.get(model)
+        total[model] = TokenUsage(
             model=model,
-            input_tokens=counts["input_tokens"],
-            output_tokens=counts["output_tokens"],
+            input_tokens=counts["input_tokens"]
+            + (before.input_tokens if before else 0),
+            output_tokens=counts["output_tokens"]
+            + (before.output_tokens if before else 0),
         )
-        for model, counts in usage.items()
-    ]
+    return list(total.values())
 
 
 def share_of_runs(values: Iterable[float | None]) -> str:

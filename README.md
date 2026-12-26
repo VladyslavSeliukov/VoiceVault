@@ -96,6 +96,22 @@ delivery reliability, multi-store consistency, and semantic retrieval.
   indexing, worker task duration/status, dead-lettered tasks, DB connection pool, agent
   runs - with Prometheus metrics, visualized via provisioned Grafana dashboards.
 
+### 7. Small-to-Big Retrieval (Search Summaries, Answer from Transcripts)
+
+* **Problem**: Short, dense summaries are easy to search, but a name or a price said in
+  passing is often only in the raw transcript. `/rag` never saw the transcripts, so on
+  the eval questions about such details it stated none of the facts.
+* **Solution**: The search still runs on the summaries. For each note it finds, `/rag`
+  follows the `source` link to the raw transcript and gives the model both texts. The
+  transcripts share a token budget sized to the context window, and a note without a
+  transcript is used alone.
+* **Result**: On these 8 questions the share of stated facts rose from 0% to 100% in both
+  runs. Nothing was lost on the other questions of the 40-question
+  [eval set](eval/README.md#small-to-big), and the median answer time grew from 23 to 33
+  seconds. On 10 such questions written later it is 90%.
+* **Trade-off**: `/rag` attaches transcripts itself, while the agent has to ask for them
+  and did so in only 10 of 36 runs, so for such details `/rag` is the better choice.
+
 ---
 
 ## 🤖 Agent Mode
@@ -105,6 +121,12 @@ LangGraph agent, where the model decides at every step whether to search the not
 one of them, look up the tags, or answer. That makes follow-up questions, date and tag
 filters, and a second search after a miss possible, at the cost of several model calls
 instead of one. `/new` starts a new dialog.
+
+It is measured against `/rag` on 115 questions and 25 dialogs, on the local model and on
+Claude Haiku ([results](eval/README.md#models)). The approach needs a model that decides
+well: on single questions the agent states 80% of the facts on Qwen 9B and 98% on Haiku,
+while `/rag` stays at 92-93% on both. The agent pays off most when an answer is spread over
+several notes, 96% against 79% on Haiku.
 
 ```mermaid
 graph TD;

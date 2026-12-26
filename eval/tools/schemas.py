@@ -1,6 +1,6 @@
-from typing import Any
+from typing import Any, ClassVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from eval.harness.schemas import Report, TokenUsage
 
@@ -51,10 +51,15 @@ class ToolsReport(Report):
     """Saved first tool calls of several models.
 
     Attributes:
+        models: Models that are compared, empty in reports older than this field.
         usage: Tokens each model used.
         metrics: Averages to compare.
         choices: Every call.
     """
+
+    RESULT_FIELDS: ClassVar[frozenset[str]] = frozenset({"usage", "metrics", "choices"})
+
+    models: list[str] = Field(default_factory=list)
 
     usage: list[TokenUsage]
     metrics: list[ToolMetrics]

@@ -1,8 +1,10 @@
 from collections import defaultdict
 from collections.abc import Sequence
+from pathlib import Path
 from statistics import fmean, median
 from typing import get_args
 
+from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.language_models import BaseChatModel
 
 from core.logger import logger
@@ -11,11 +13,14 @@ from eval.answers.schemas import (
     AnswerMetrics,
     AnswerScore,
     CorrectnessVerdict,
+    Question,
+    ScoresReport,
     System,
     SystemAnswer,
 )
-from eval.dataset.schemas import CaseKind, EvalCase, EvalDataset
-from eval.harness.report import share_of_runs
+from eval.dataset.schemas import CaseKind, DialogKind
+from eval.harness.progress import save_progress
+from eval.harness.report import add_usage, share_of_runs
 
 # What a correct answer states when the notes do not hold the answer. Judged
 # like any other fact, so these questions need no metric of their own.
@@ -23,19 +28,19 @@ NO_ANSWER_FACT = "The answer says that the notes do not contain this information
 
 
 async def _judge_answer(
-    model: BaseChatModel, case: EvalCase, answer: SystemAnswer
+    model: BaseChatModel, case: Question, answer: SystemAnswer
 ) -> AnswerScore:
     """Judge one answer.
 
     Args:
         model: The judge.
-        case: The question.
+        case: The question or the dialog.
         answer: What a system replied to it.
 
     Returns:
         Both verdicts. A failure is not sent to the judge: it covers no facts.
     """
-    facts = case.reference_facts or [NO_ANSWER_FACT]
+    facts = list(case.reference_facts) or [NO_ANSWER_FACT]
     if not answer.text:
         faithfulness = None
         correctness = CorrectnessVerdict(covered_facts=[], missing_facts=facts)
@@ -56,24 +61,33 @@ async def _judge_answer(
 
 
 async def judge_answers(
-    model: BaseChatModel, dataset: EvalDataset, answers: Sequence[SystemAnswer]
-) -> list[AnswerScore]:
-    """Judge every answer.
+    model: BaseChatModel,
+    cases: Sequence[Question],
+    answers: Sequence[SystemAnswer],
+    report: ScoresReport,
+    progress: Path,
+) -> None:
+    """Judge every answer and add the verdicts to the report.
+
+    Answers the report already has verdicts for are skipped, and every new
+    verdict is saved at once, so a stopped run can be continued.
 
     Args:
         model: The judge, from get_chat_model("judge").
-        dataset: The question set the answers were given to.
+        cases: The questions or the dialogs the answers were given to.
         answers: What the systems replied.
-
-    Returns:
-        One score per answer, in the same order.
+        report: Report to fill; its scores stay in the order of the answers.
+        progress: File to keep the unfinished report in.
     """
-    cases = {case.id: case for case in dataset.cases}
-    scores = []
-    for number, answer in enumerate(answers, start=1):
-        scores.append(await _judge_answer(model, cases[answer.case_id], answer))
-        logger.info(f"[eval] Judged {number}/{len(answers)}")
-    return scores
+    by_id = {case.id: case for case in cases}
+    spent = report.usage
+    with get_usage_metadata_callback() as usage:
+        for answer in answers[len(report.scores) :]:
+            score = await _judge_answer(model, by_id[answer.case_id], answer)
+            report.scores.append(score)
+            report.usage = add_usage(spent, usage.usage_metadata)
+            save_progress(progress, report)
+            logger.info(f"[eval] Judged {len(report.scores)}/{len(answers)}")
 
 
 def _coverage(verdict: CorrectnessVerdict) -> float:
@@ -83,7 +97,7 @@ def _coverage(verdict: CorrectnessVerdict) -> float:
 
 
 def measure_answers(
-    dataset: EvalDataset,
+    cases: Sequence[Question],
     answers: Sequence[SystemAnswer],
     scores: Sequence[AnswerScore],
 ) -> list[AnswerMetrics]:
@@ -93,16 +107,18 @@ def measure_answers(
     how many questions of each kind the dataset has.
 
     Args:
-        dataset: The question set.
+        cases: The questions or the dialogs.
         answers: What the systems replied.
         scores: The judge's opinion of each answer, in the same order.
 
     Returns:
         One row per combination, in the order a table shows them.
     """
-    kinds = {case.id: case.kind for case in dataset.cases}
-    groups: dict[tuple[CaseKind, System, int], list[tuple[SystemAnswer, AnswerScore]]]
-    groups = defaultdict(list)
+    kinds = {case.id: case.kind for case in cases}
+    groups: dict[
+        tuple[CaseKind | DialogKind, System, int],
+        list[tuple[SystemAnswer, AnswerScore]],
+    ] = defaultdict(list)
     for answer, score in zip(answers, scores, strict=True):
         groups[kinds[answer.case_id], answer.system, answer.run].append((answer, score))
 
@@ -121,7 +137,8 @@ def measure_answers(
                 seconds=median(answer.seconds for answer, _ in pairs),
             )
         )
-    kind_order, system_order = get_args(CaseKind), get_args(System)
+    kind_order = [*get_args(CaseKind), *get_args(DialogKind)]
+    system_order = get_args(System)
     return sorted(
         metrics,
         key=lambda m: (kind_order.index(m.kind), system_order.index(m.system), m.run),
@@ -138,12 +155,13 @@ def format_scores(metrics: Sequence[AnswerMetrics]) -> str:
         The table: one line per kind of question and system. 'failed' counts the
         failures of all runs together.
     """
-    rows: dict[tuple[CaseKind, System], list[AnswerMetrics]] = defaultdict(list)
+    rows: dict[tuple[CaseKind | DialogKind, System], list[AnswerMetrics]]
+    rows = defaultdict(list)
     for row in metrics:
         rows[row.kind, row.system].append(row)
 
     lines = [
-        f"{'questions':<18}{'system':<8}{'faithful':>16}{'facts':>16}"
+        f"{'questions':<18}{'system':<12}{'faithful':>14}{'facts':>14}"
         f"{'failed':>8}{'seconds':>9}"
     ]
     for (kind, system), runs in rows.items():
@@ -153,6 +171,6 @@ def format_scores(metrics: Sequence[AnswerMetrics]) -> str:
         failed = sum(run.failed for run in runs)
         seconds = fmean(run.seconds for run in runs)
         lines.append(
-            f"{name:<18}{system:<8}{faithful:>16}{facts:>16}{failed:>8}{seconds:>9.0f}"
+            f"{name:<18}{system:<12}{faithful:>14}{facts:>14}{failed:>8}{seconds:>9.0f}"
         )
     return "\n".join(lines)

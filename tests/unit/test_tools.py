@@ -28,12 +28,27 @@ RUN_CONFIG: RunnableConfig = {
 
 
 @pytest.fixture
-def mock_qdrant_search(mocker: Any) -> AsyncMock:
-    mocker.patch(
+def mock_embedding(mocker: Any) -> AsyncMock:
+    """Replace the embedding model.
+
+    Returns:
+        Mock that takes the query and returns its vector.
+    """
+    mock: AsyncMock = mocker.patch(
         "modules.ai.tools.core.generate_embedding",
         new_callable=AsyncMock,
         return_value=[0.1, 0.2],
     )
+    return mock
+
+
+@pytest.fixture
+def mock_qdrant_search(mocker: Any, mock_embedding: AsyncMock) -> AsyncMock:
+    """Replace the vector search and the embedding of the query.
+
+    Returns:
+        Mock that takes the vector and the filters and returns the hits.
+    """
     mock: AsyncMock = mocker.patch(
         "modules.ai.tools.core.qdrant.search_notes",
         new_callable=AsyncMock,
@@ -217,6 +232,25 @@ async def test_tool_reports_invalid_args_to_model(
         "limit: Input should be less than or equal to 20. "
         "Fix them and call the tool again."
     )
+    mock_qdrant_search.assert_not_awaited()
+
+
+@pytest.mark.parametrize("query", ["", " \n"], ids=["empty", "blank"])
+async def test_search_tool_rejects_a_query_without_words(
+    query: str, mock_embedding: AsyncMock, mock_qdrant_search: AsyncMock
+) -> None:
+    """Verifies the model is asked for a query, and nothing is searched.
+
+    The vector of an empty text has no dimensions, so Qdrant would fail the run.
+    """
+    message = await _call_as_model(search_notes_tool, {"query": query, "tags": ["car"]})
+
+    assert message.status == "error"
+    assert message.content == (
+        "Invalid arguments: query: String should have at least 1 character. "
+        "Fix them and call the tool again."
+    )
+    mock_embedding.assert_not_awaited()
     mock_qdrant_search.assert_not_awaited()
 
 

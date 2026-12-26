@@ -1,16 +1,19 @@
 from collections import defaultdict
 from collections.abc import Sequence
 from itertools import product
+from pathlib import Path
 from statistics import fmean
 
+from langchain_core.callbacks import get_usage_metadata_callback
 from langchain_core.messages import HumanMessage, ToolCall
 from pydantic import ValidationError
 
 from core.logger import logger
 from eval.dataset.schemas import EvalCase, EvalDataset
 from eval.harness.environment import RUNS
-from eval.harness.report import share_of_runs
-from eval.tools.schemas import ToolChoice, ToolMetrics
+from eval.harness.progress import save_progress
+from eval.harness.report import add_usage, share_of_runs
+from eval.tools.schemas import ToolChoice, ToolMetrics, ToolsReport
 from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
@@ -65,35 +68,46 @@ def _has_right_filters(case: EvalCase, call: ToolCall | None) -> bool | None:
 
 
 async def choose_tools(
-    dataset: EvalDataset, graph: AgentGraph, model: str
-) -> list[ToolChoice]:
-    """Record the first tool call of one model for every question.
+    dataset: EvalDataset,
+    graph: AgentGraph,
+    model: str,
+    report: ToolsReport,
+    progress: Path,
+) -> None:
+    """Add the first tool calls of one model for every question to the report.
+
+    Calls the report already has are skipped, and every new one is saved at once,
+    so a stopped run can be continued.
 
     Args:
         dataset: The question set.
         graph: The agent graph with that model.
         model: Name of the model for the report.
-
-    Returns:
-        One choice per run and question.
+        report: Report to fill.
+        progress: File to keep the unfinished report in.
     """
-    choices = []
-    for run, case in product(range(1, RUNS + 1), dataset.cases):
-        call = await first_tool_call(graph, case.question)
-        tool = call["name"] if call else None
-        logger.info(f"[eval] Run {run}, {model}, {case.id}: {tool}")
-        choices.append(
-            ToolChoice(
-                run=run,
-                model=model,
-                case_id=case.id,
-                tool=tool,
-                arguments=call["args"] if call else {},
-                right_tool=tool == case.expected_tool,
-                right_filters=_has_right_filters(case, call),
+    made = {(choice.run, choice.model, choice.case_id) for choice in report.choices}
+    spent = report.usage
+    with get_usage_metadata_callback() as usage:
+        for run, case in product(range(1, RUNS + 1), dataset.cases):
+            if (run, model, case.id) in made:
+                continue
+            call = await first_tool_call(graph, case.question)
+            tool = call["name"] if call else None
+            logger.info(f"[eval] Run {run}, {model}, {case.id}: {tool}")
+            report.choices.append(
+                ToolChoice(
+                    run=run,
+                    model=model,
+                    case_id=case.id,
+                    tool=tool,
+                    arguments=call["args"] if call else {},
+                    right_tool=tool == case.expected_tool,
+                    right_filters=_has_right_filters(case, call),
+                )
             )
-        )
-    return choices
+            report.usage = add_usage(spent, usage.usage_metadata)
+            save_progress(progress, report)
 
 
 def measure_tools(

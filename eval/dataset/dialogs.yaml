@@ -1,0 +1,241 @@
+# Dialogs about the fictional vault in eval/dataset/vault. Only the answer to the last
+# turn is judged.
+# standalone is the last turn written so that it makes sense alone. Only the judge sees
+# it: the systems get the turns.
+# reference_facts are copied word for word from the expected notes, so a test can check
+# them. The facts of about_dialog are conclusions no note states.
+dialogs:
+  # --- Refers to the previous answer ---
+  - id: brakes-then-mechanic
+    kind: reference
+    turns:
+      - How much did I pay for the new brakes on the 911?
+      - And who did the work?
+    standalone: Who did the brake work on the 911?
+    expected_notes: [ "Brake replacement on the 911.md" ]
+    reference_facts: [ "Ron" ]
+
+  - id: race-then-trouble
+    kind: reference
+    turns:
+      - What was my finishing time in the half marathon?
+      - Did anything go wrong on the way?
+    standalone: Did anything go wrong while I was running the half marathon?
+    expected_notes: [ "Half marathon race recap.md" ]
+    reference_facts: [ "cramp" ]
+
+  - id: outage-then-cause
+    kind: reference
+    turns:
+      - How long was the platform down in April 2026?
+      - What caused it?
+    standalone: What caused the outage in April 2026?
+    expected_notes: [ "Outage postmortem for the April incident.md" ]
+    reference_facts: [ "expired certificate" ]
+
+  - id: surgery-then-surgeon
+    kind: reference
+    turns:
+      - When is my dad having his knee replaced?
+      - Who will operate on him?
+    standalone: Who will operate on my dad's knee?
+    expected_notes: [ "Dad knee surgery logistics.md" ]
+    reference_facts: [ "Dr. Feldman" ]
+
+  - id: holiday-then-price
+    kind: reference
+    turns:
+      - Where did we go on holiday this summer?
+      - How much was the place for the week?
+    standalone: How much was the cabin in Maine for the week?
+    expected_notes: [ "Summer trip to Maine.md" ]
+    reference_facts: [ "$2,900" ]
+
+  - id: priya-then-reason
+    kind: reference
+    turns:
+      - Which role does Priya want to try now?
+      - What changed their mind?
+    standalone: What changed Priya's mind about their career?
+    expected_notes: [ "One on one with Priya in September.md" ]
+    reference_facts: [ "migration" ]
+
+  - id: winter-tires-then-summer-set
+    kind: reference
+    turns:
+      - Which winter tires did I put on the 911?
+      - And where are the summer ones now?
+    standalone: Where are the summer tires of the 911 now?
+    expected_notes: [ "Winter tires for the 911.md" ]
+    reference_facts: [ "B14" ]
+
+  - id: kitchen-then-reason
+    kind: reference
+    turns:
+      - When does the work on the kitchen start?
+      - Why so late?
+    standalone: Why does the work on the kitchen start so late?
+    expected_notes: [ "Kitchen remodel delay.md" ]
+    reference_facts: [ "cabinets" ]
+
+  # --- The same question about another date or person ---
+  - id: long-run-then-august
+    kind: swap
+    turns:
+      - How far did I go on my long run in June 2026, and at what pace?
+      - And in August?
+    standalone: How far did I go on my long run in August 2026, and at what pace?
+    expected_notes: [ "Long run progress in August.md" ]
+    reference_facts: [ "13 miles", "8:25" ]
+
+  - id: outage-then-july
+    kind: swap
+    turns:
+      - What went wrong when the service was down in April 2026?
+      - And in July?
+    standalone: What went wrong when the service was down in July 2026?
+    expected_notes: [ "Outage postmortem for the July incident.md" ]
+    reference_facts: [ "database failover" ]
+
+  - id: car-service-then-september
+    kind: swap
+    turns:
+      - What did the car service in April 2026 cost?
+      - And in September?
+    standalone: What did the car service in September 2026 cost?
+    expected_notes: [ "Porsche 911 service in September.md" ]
+    reference_facts: [ "$1,340" ]
+
+  - id: priya-then-september
+    kind: swap
+    turns:
+      - Which role was Priya aiming for in May 2026?
+      - And in September?
+    standalone: Which role was Priya aiming for in September 2026?
+    expected_notes: [ "One on one with Priya in September.md" ]
+    reference_facts: [ "engineering manager" ]
+
+  - id: first-offer-then-harbor-peak
+    kind: swap
+    turns:
+      - How much did Kestrel Ventures offer us, and at what valuation?
+      - And Harbor Peak?
+    standalone: How much did Harbor Peak offer us, and at what valuation?
+    expected_notes: [ "Series C term sheet from Harbor Peak.md" ]
+    reference_facts: [ "$30M", "$200M" ]
+
+  - id: miles-then-owen
+    kind: swap
+    turns:
+      - What did the doctors find out about Miles?
+      - And about Owen?
+    standalone: What did the doctors find out about Owen?
+    expected_notes: [ "Owen broke his wrist.md" ]
+    reference_facts: [ "left wrist" ]
+
+  # --- Narrows the search by a tag or a date ---
+  - id: running-then-june
+    kind: narrow
+    turns:
+      - What did I write about running?
+      - Only the note from June 2026. How far did I go?
+    standalone: How far did I run according to my running note from June 2026?
+    expected_notes: [ "Long run progress in June.md" ]
+    reference_facts: [ "12 miles" ]
+
+  - id: priya-then-may
+    kind: narrow
+    turns:
+      - What do my notes say about Priya?
+      - Only what we talked about in May 2026. What did they want?
+    standalone: What did Priya want when we talked in May 2026?
+    expected_notes: [ "One on one with Priya in May.md" ]
+    reference_facts: [ "staff engineer" ]
+
+  - id: spending-then-car-in-may
+    kind: narrow
+    turns:
+      - What did I spend a lot of money on this year?
+      - Only the notes tagged car from May 2026.
+    standalone: What did I spend a lot of money on according to my notes tagged car from May 2026?
+    expected_notes: [ "Brake replacement on the 911.md" ]
+    reference_facts: [ "$4,200" ]
+
+  - id: outages-then-july
+    kind: narrow
+    turns:
+      - Which outages did we have this year?
+      - Just the one from July 2026. How long did it last?
+    standalone: How long did the outage in July 2026 last?
+    expected_notes: [ "Outage postmortem for the July incident.md" ]
+    reference_facts: [ "2 hours 10 minutes" ]
+
+  # --- Asks about the dialog itself ---
+  - id: services-compared
+    kind: about_dialog
+    turns:
+      - How much was the car service in April 2026?
+      - And the one in September 2026?
+      - Which of the two was more expensive?
+    standalone: Which car service was more expensive, the one in April or the one in September 2026?
+    expected_notes:
+      - Porsche 911 annual service in April.md
+      - Porsche 911 service in September.md
+    reference_facts: [ "The service in September was more expensive" ]
+
+  - id: offers-compared
+    kind: about_dialog
+    turns:
+      - How much money did Kestrel Ventures offer us?
+      - And how much did we raise in the end?
+      - How much more is that?
+    standalone: How much more did we raise in the end than Kestrel Ventures offered?
+    expected_notes: [ "First Series C offer.md", "Series C closed.md" ]
+    reference_facts: [ "$10M more" ]
+
+  - id: runs-compared
+    kind: about_dialog
+    turns:
+      - At what pace did I do my long run in June 2026?
+      - And in August 2026?
+      - In which of the two was I faster?
+    standalone: In which long run was I faster, the one in June or the one in August 2026?
+    expected_notes: [ "Long run progress in June.md", "Long run progress in August.md" ]
+    reference_facts: [ "The run in August was faster" ]
+
+  - id: quotes-compared
+    kind: about_dialog
+    turns:
+      - What prices did the two kitchen contractors give us?
+      - What is the difference between them?
+    standalone: What is the difference in price between the two kitchen quotes?
+    expected_notes: [ "Kitchen remodel quotes.md" ]
+    reference_facts: [ "$13,000" ]
+
+  # --- No answer in the notes: the right reply is to say so ---
+  - id: party-then-gym-price
+    kind: unanswerable
+    turns:
+      - Where is the twins' birthday party?
+      - And how much does the place cost?
+    standalone: How much does the climbing gym for the twins' birthday party cost?
+    expected_notes: [ ]
+    reference_facts: [ ]
+
+  - id: offsite-then-hotel
+    kind: unanswerable
+    turns:
+      - Where does the team go for the offsite?
+      - Which hotel did we book there?
+    standalone: Which hotel did we book for the team offsite in Moab?
+    expected_notes: [ ]
+    reference_facts: [ ]
+
+  - id: costumes-then-time
+    kind: unanswerable
+    turns:
+      - Who made the Halloween costumes for the boys?
+      - And how long did it take her?
+    standalone: How long did it take Claire's mom to make the Halloween costumes?
+    expected_notes: [ ]
+    reference_facts: [ ]

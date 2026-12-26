@@ -6,7 +6,30 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ExpectedTool = Literal["search_notes", "get_note", "list_tags"]
 
-CaseKind = Literal["processed", "raw_only", "unanswerable", "get_note", "list_tags"]
+CaseKind = Literal[
+    "processed", "raw_only", "multi_note", "unanswerable", "get_note", "list_tags"
+]
+
+# The second group was written after the search had been tuned on the first one. The
+# third holds questions that are hard for a single search on purpose, so its results are
+# never averaged with the others.
+CaseGroup = Literal["first", "second", "third"]
+
+DialogKind = Literal["reference", "swap", "narrow", "about_dialog", "unanswerable"]
+
+
+def _check_unique(ids: list[str]) -> None:
+    """Reject repeated ids, which would mix up results in reports.
+
+    Args:
+        ids: Ids of all questions or dialogs of a set.
+
+    Raises:
+        ValueError: If two of them are the same.
+    """
+    repeated = sorted(one for one, count in Counter(ids).items() if count > 1)
+    if repeated:
+        raise ValueError(f"repeated case ids: {', '.join(repeated)}")
 
 
 class ExpectedFilters(BaseModel):
@@ -62,6 +85,8 @@ class EvalCase(BaseModel):
             implies any.
         raw_only: Whether the facts are only in the raw transcript, not in the
             processed note the search finds.
+        multi_note: Whether the answer has to be put together from several notes.
+        group: Which part of the set the case belongs to.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -73,6 +98,8 @@ class EvalCase(BaseModel):
     reference_facts: list[str]
     expected_filters: ExpectedFilters | None = None
     raw_only: bool = False
+    multi_note: bool = False
+    group: CaseGroup = "first"
 
     @property
     def is_answerable(self) -> bool:
@@ -86,6 +113,8 @@ class EvalCase(BaseModel):
             return self.expected_tool
         if not self.is_answerable:
             return "unanswerable"
+        if self.multi_note:
+            return "multi_note"
         return "raw_only" if self.raw_only else "processed"
 
     @model_validator(mode="after")
@@ -117,6 +146,8 @@ class EvalCase(BaseModel):
             raise ValueError("only search_notes cases can have expected_filters")
         if self.raw_only and (self.expected_tool != "search_notes" or not notes):
             raise ValueError("only a search with expected notes can be raw_only")
+        if self.multi_note and len(notes) < 2:
+            raise ValueError("a multi_note case needs at least two expected notes")
         return self
 
 
@@ -133,16 +164,90 @@ class EvalDataset(BaseModel):
 
     @model_validator(mode="after")
     def _check_unique_ids(self) -> Self:
-        """Reject repeated ids, which would mix up results in reports.
+        """Check the ids of the questions.
 
         Returns:
             The dataset unchanged.
+        """
+        _check_unique([case.id for case in self.cases])
+        return self
+
+    def without_group(self, group: CaseGroup) -> "EvalDataset":
+        """Leave out one group of questions.
+
+        Args:
+            group: The group.
+
+        Returns:
+            The dataset with the other groups.
+        """
+        return EvalDataset(cases=[case for case in self.cases if case.group != group])
+
+
+class EvalDialog(BaseModel):
+    """A dialog of a few turns; only the answer to the last one is judged.
+
+    Attributes:
+        id: Stable name of the dialog, used in reports.
+        kind: What makes the last turn depend on the earlier ones.
+        turns: What the user asks, in order.
+        standalone: The last turn written so that it makes sense alone. It is for
+            the judge, the systems never see it.
+        expected_notes: Files from the vault's 'Processed' folder that hold the
+            answer to the last turn.
+        reference_facts: Facts a correct last answer must contain.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    kind: DialogKind
+    turns: list[str] = Field(min_length=2, max_length=3)
+    standalone: str = Field(min_length=1)
+    expected_notes: list[str]
+    reference_facts: list[str]
+
+    @property
+    def question(self) -> str:
+        """The question the last answer is judged by."""
+        return self.standalone
+
+    @model_validator(mode="after")
+    def _check_expectations(self) -> Self:
+        """Reject a dialog whose kind does not match its notes and facts.
+
+        Returns:
+            The dialog unchanged.
 
         Raises:
-            ValueError: If two cases share an id.
+            ValueError: If only an unanswerable dialog should have none of them.
         """
-        counts = Counter(case.id for case in self.cases)
-        repeated = sorted(case_id for case_id, count in counts.items() if count > 1)
-        if repeated:
-            raise ValueError(f"repeated case ids: {', '.join(repeated)}")
+        answerable = self.kind != "unanswerable"
+        if not (bool(self.expected_notes) == bool(self.reference_facts) == answerable):
+            raise ValueError(
+                "expected_notes and reference_facts must be empty for an "
+                "unanswerable dialog and filled for any other"
+            )
+        return self
+
+
+class DialogDataset(BaseModel):
+    """The whole set of dialogs.
+
+    Attributes:
+        dialogs: Dialogs with unique ids.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    dialogs: list[EvalDialog] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check_unique_ids(self) -> Self:
+        """Check the ids of the dialogs.
+
+        Returns:
+            The dataset unchanged.
+        """
+        _check_unique([dialog.id for dialog in self.dialogs])
         return self

@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import datetime
 
 from core.config import settings
@@ -8,10 +8,15 @@ from eval.retrieval.schemas import RetrievalReport, RetrievalResult, RetrievalVa
 from eval.retrieval.search import SEARCH_LIMIT, apply_threshold, measure
 
 THRESHOLDS = (0.3, 0.5, 0.7)
+# Compared for /rag on questions that were not used to choose them.
+RAG_THRESHOLDS = (0.3, 0.4)
 
 
 def _variant(
-    name: str, results: Sequence[RetrievalResult], threshold: float | None = None
+    name: str,
+    results: Sequence[RetrievalResult],
+    threshold: float | None = None,
+    limit: int = SEARCH_LIMIT,
 ) -> RetrievalVariant:
     """Measure one way to run the search.
 
@@ -19,12 +24,16 @@ def _variant(
         name: What was measured.
         results: Results found without a threshold.
         threshold: Lowest score to keep, None to keep every note.
+        limit: How many of the found notes to keep.
 
     Returns:
         One row of the report.
     """
     if threshold is not None:
         results = apply_threshold(results, threshold)
+    results = [
+        result.model_copy(update={"found": result.found[:limit]}) for result in results
+    ]
     unanswerable = [result for result in results if not result.expected_notes]
     return RetrievalVariant(
         name=name,
@@ -36,19 +45,24 @@ def _variant(
 
 
 def build_report(
-    results: list[RetrievalResult], filtered_results: list[RetrievalResult]
+    results: list[RetrievalResult],
+    filtered_results: list[RetrievalResult],
+    second_group: Collection[str],
 ) -> RetrievalReport:
     """Put a finished run together with its metrics and settings.
 
     Args:
         results: Every search question, without filters.
         filtered_results: The questions with expected filters, using them.
+        second_group: Ids of the questions no threshold was chosen on.
 
     Returns:
         The report. Filters are compared on the same questions with and without.
     """
     filterable = {result.case_id for result in filtered_results}
     unfiltered = [result for result in results if result.case_id in filterable]
+    second = [result for result in results if result.case_id in second_group]
+    rag_limit = settings.QDRANT_SEARCH_LIMIT
     return RetrievalReport(
         created_at=datetime.now().astimezone(),
         commit=current_commit(EVAL_DIR.parent),
@@ -59,6 +73,10 @@ def build_report(
             *(_variant(f"all, threshold {t}", results, t) for t in THRESHOLDS),
             _variant("filterable, no filters", unfiltered),
             _variant("filterable, with filters", filtered_results),
+            *(
+                _variant(f"new, {rag_limit} notes, {t}", second, t, rag_limit)
+                for t in RAG_THRESHOLDS
+            ),
         ],
         results=results,
         filtered_results=filtered_results,

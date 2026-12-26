@@ -1,42 +1,26 @@
-from collections.abc import Sequence
-from datetime import date
+from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
-from langchain_core.language_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
-from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool, tool
 from pytest_mock import MockerFixture
 
 from eval.dataset.schemas import EvalDataset
+from eval.harness.progress import resume
 from eval.tools.choices import (
     choose_tools,
     first_tool_call,
     format_tools,
     measure_tools,
 )
-from eval.tools.schemas import ToolChoice, ToolMetrics
+from eval.tools.schemas import ToolChoice, ToolMetrics, ToolsReport
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
 from tests.helpers import eval_case
+from tests.unit.test_agent_graph import ScriptedChatModel
 
 JULY = {"date_from": date(2026, 7, 1), "date_to": date(2026, 7, 31)}
-
-
-class FakeAgentModel(GenericFakeChatModel):
-    """Chat model with prepared replies that accepts any tools."""
-
-    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> Runnable[Any, Any]:
-        """Return the model itself: the replies are already decided.
-
-        Args:
-            tools: Ignored.
-            **kwargs: Ignored.
-
-        Returns:
-            This same model.
-        """
-        return self
 
 
 @tool
@@ -53,7 +37,23 @@ def _call(name: str, **args: Any) -> AIMessage:
 def _graph(*replies: AIMessage) -> AgentGraph:
     """Return an agent whose model gives these replies in turn."""
     tools: list[BaseTool] = [search_notes]
-    return build_agent_graph(FakeAgentModel(messages=iter(replies)), tools)
+    return build_agent_graph(ScriptedChatModel(replies=list(replies)), tools)
+
+
+@pytest.fixture
+def report() -> ToolsReport:
+    """Report of a run that has just started.
+
+    Returns:
+        The report without calls.
+    """
+    return ToolsReport(
+        created_at=datetime.now(UTC),
+        commit="abc1234",
+        usage=[],
+        metrics=[],
+        choices=[],
+    )
 
 
 @pytest.fixture
@@ -110,14 +110,19 @@ async def test_answer_without_a_tool() -> None:
 )
 @pytest.mark.usefixtures("_single_run")
 async def test_filters(
-    expected: dict[str, Any] | None, arguments: dict[str, Any], right: bool
+    expected: dict[str, Any] | None,
+    arguments: dict[str, Any],
+    right: bool,
+    report: ToolsReport,
+    tmp_path: Path,
 ) -> None:
     """Filters must be exactly the expected ones, invalid ones never match."""
     dataset = _dataset(expected_filters=expected)
     graph = _graph(_call("search_notes", query="outage", **arguments))
 
-    [choice] = await choose_tools(dataset, graph, "qwen")
+    await choose_tools(dataset, graph, "qwen", report, tmp_path / "tools.json")
 
+    [choice] = report.choices
     assert choice.right_tool
     assert choice.right_filters is right
 
@@ -133,25 +138,58 @@ async def test_filters(
 )
 @pytest.mark.usefixtures("_single_run")
 async def test_tool(
-    expected_tool: str, reply: AIMessage, right_tool: bool, right_filters: bool | None
+    expected_tool: str,
+    reply: AIMessage,
+    right_tool: bool,
+    right_filters: bool | None,
+    report: ToolsReport,
+    tmp_path: Path,
 ) -> None:
     """Without the expected search its filters are wrong too."""
     dataset = _dataset(expected_tool=expected_tool)
 
-    [choice] = await choose_tools(dataset, _graph(reply), "qwen")
+    graph = _graph(reply)
+    await choose_tools(dataset, graph, "qwen", report, tmp_path / "tools.json")
 
+    [choice] = report.choices
     assert (choice.right_tool, choice.right_filters) == (right_tool, right_filters)
 
 
-async def test_every_question_is_asked_in_every_run() -> None:
+async def test_every_question_is_asked_in_every_run(
+    report: ToolsReport, tmp_path: Path
+) -> None:
     """Both runs of a model are recorded under its name."""
     graph = _graph(_call("search_notes", query="a"), AIMessage("$4,200"))
 
-    choices = await choose_tools(_dataset(), graph, "qwen")
+    await choose_tools(_dataset(), graph, "qwen", report, tmp_path / "tools.json")
 
-    assert [(c.model, c.run, c.tool) for c in choices] == [
+    assert [(c.model, c.run, c.tool) for c in report.choices] == [
         ("qwen", 1, "search_notes"),
         ("qwen", 2, None),
+    ]
+
+
+async def test_stopped_run_is_continued(report: ToolsReport, tmp_path: Path) -> None:
+    """The second model starts where the first try was stopped.
+
+    The fake model stops the run when it has no reply left.
+    """
+    progress = tmp_path / "tools.json"
+    calls = [_call("search_notes", query=query) for query in ("a", "b", "c", "d")]
+    await choose_tools(_dataset(), _graph(*calls[:2]), "qwen", report, progress)
+    with pytest.raises(IndexError):
+        await choose_tools(_dataset(), _graph(calls[2]), "claude", report, progress)
+
+    continued = resume(progress, report.model_copy(update={"choices": []}))
+    assert len(continued.choices) == 3
+    await choose_tools(_dataset(), _graph(), "qwen", continued, progress)
+    await choose_tools(_dataset(), _graph(calls[3]), "claude", continued, progress)
+
+    assert [(c.model, c.run, c.arguments["query"]) for c in continued.choices] == [
+        ("qwen", 1, "a"),
+        ("qwen", 2, "b"),
+        ("claude", 1, "c"),
+        ("claude", 2, "d"),
     ]
 
 

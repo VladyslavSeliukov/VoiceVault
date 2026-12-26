@@ -22,8 +22,11 @@ def _build_ollama() -> ChatOllama:
     )
 
 
-def _build_anthropic() -> ChatAnthropic:
+def _build_anthropic(*, think: bool) -> ChatAnthropic:
     """Build a Claude chat model from settings.
+
+    Args:
+        think: Whether the model may reason before it answers.
 
     Returns:
         A configured Anthropic chat model.
@@ -40,12 +43,16 @@ def _build_anthropic() -> ChatAnthropic:
         anthropic_api_key=settings.ANTHROPIC_API_KEY,
         default_request_timeout=settings.OLLAMA_TIMEOUT_LLM,
         max_retries=2,
+        thinking=None if think else {"type": "disabled"},
     )
 
 
-_BUILDERS: dict[ChatProvider, Callable[[], BaseChatModel]] = {
-    "ollama": _build_ollama,
-    "anthropic": _build_anthropic,
+_BUILDERS: dict[ChatProvider, Callable[[ModelRole], BaseChatModel]] = {
+    "ollama": lambda role: _build_ollama(),
+    # The agent must not think: Claude ties its reasoning to the exact messages before
+    # it and may reject the request once they change. The agent changes them on purpose:
+    # it adds a hint for one call, drops old turns and puts today's date in the prompt.
+    "anthropic": lambda role: _build_anthropic(think=role != "agent"),
 }
 
 
@@ -64,4 +71,4 @@ def get_chat_model(role: ModelRole) -> BaseChatModel:
         "agent": settings.AGENT_PROVIDER,
         "judge": settings.JUDGE_PROVIDER,
     }
-    return _BUILDERS[providers[role]]()
+    return _BUILDERS[providers[role]](role)

@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from eval.answers.progress import resume, save_progress
 from eval.answers.schemas import AnswersReport, SystemAnswer
+from eval.harness.progress import resume, save_progress
 
 
 def _report(**changes: Any) -> AnswersReport:
@@ -65,6 +65,7 @@ def test_same_run_is_continued(path: Path) -> None:
         {"embedding_model": "new"},
         {"num_ctx": 4096},
         {"small_to_big": True},
+        {"score_threshold": 0.4},
     ],
 )
 def test_changed_run_starts_over(path: Path, changes: dict[str, Any]) -> None:

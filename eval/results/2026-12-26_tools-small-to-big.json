@@ -1,0 +1,1847 @@
+{
+  "created_at": "2026-12-26T04:14:49.953784+01:00",
+  "commit": "87e8d68",
+  "usage": [
+    {
+      "model": "qwen3.5:9b",
+      "input_tokens": 68278,
+      "output_tokens": 3226
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 102948,
+      "output_tokens": 5927
+    }
+  ],
+  "metrics": [
+    {
+      "model": "qwen3.5:9b",
+      "run": 1,
+      "tool_accuracy": 0.95,
+      "filters_set": 0.5555555555555556,
+      "filters_not_invented": 0.92
+    },
+    {
+      "model": "qwen3.5:9b",
+      "run": 2,
+      "tool_accuracy": 0.95,
+      "filters_set": 0.5555555555555556,
+      "filters_not_invented": 0.96
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "run": 1,
+      "tool_accuracy": 1.0,
+      "filters_set": 0.7777777777777778,
+      "filters_not_invented": 1.0
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "run": 2,
+      "tool_accuracy": 1.0,
+      "filters_set": 0.7777777777777778,
+      "filters_not_invented": 1.0
+    }
+  ],
+  "choices": [
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "brakes-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 brake fix cost spending"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "car-service-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "garage car",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "car-service-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche dealer visit",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "car-services-compared",
+      "tool": "search_notes",
+      "arguments": {
+        "tags": "car"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "series-c-final-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "investment terms signed agreement money"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "series-c-first-offer",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "fund offer investment proposal"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "series-c-goal-vs-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "fundraising goal amount raised"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "migration-deadline-moved",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Kubernetes move"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "migration-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "hosting price change platform switch"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "outage-july",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "service down July 2026",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "outage-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "April 2026 product access issue"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "priya-latest-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya career"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "priya-goal-in-may",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya May 2026",
+        "date_from": "2026-05-01",
+        "date_to": "2026-05-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "race-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "finishing time race"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "long-run-june",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "running",
+        "tags": "running",
+        "date_from": "2026-06-01",
+        "date_to": "2026-06-30",
+        "limit": 50
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "knee-cause",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee hurting"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "dad-operation-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "father operation surgery"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "miles-diagnosis",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Miles books hard"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home loan interest rate"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "kitchen-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "kitchen builders start date"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-brakes-mechanic",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "brakes mechanic"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-exclusivity-length",
+      "tool": null,
+      "arguments": {},
+      "right_tool": false,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-summer-tires-storage",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer wheels storage unit"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-maine-cabin-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "holiday by the ocean"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-july-outage-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "outage July 2026",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-dad-surgeon",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dad operation surgeon"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-refinance-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage payment change"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-reporting-codename",
+      "tool": null,
+      "arguments": {},
+      "right_tool": false,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "none-car-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche insurance cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "none-dog",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dog"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "none-ski-resort",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "winter break ski resort"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "none-bitcoin",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "buying bitcoin"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "none-claire-birthday",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire birthday gift"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "none-maine-tickets",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "plane tickets Maine"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "open-offsite-plan",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Team offsite plan in Moab.md"
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "open-podcast-notes",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Podcast notes on pricing.md"
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "open-checkup-results",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Annual checkup results.md"
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "tags-all",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "tags-categories",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "qwen3.5:9b",
+      "case_id": "tags-travel",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "brakes-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 brake cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "car-service-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "garage car",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "car-service-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche dealer visit",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "car-services-compared",
+      "tool": "search_notes",
+      "arguments": {
+        "tags": [
+          "car"
+        ]
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "series-c-final-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "investment money terms signed"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "series-c-first-offer",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "fund offer"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "series-c-goal-vs-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "raised money fundraising goal"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "migration-deadline-moved",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "move to Kubernetes"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "migration-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "hosting platform switch price change cheaper"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "outage-july",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "service down July 2026",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "outage-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "product customer access problem April 2026",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "priya-latest-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya career direction"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "priya-goal-in-may",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya role May 2026",
+        "date_from": "2026-05-01",
+        "date_to": "2026-05-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "race-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "race finishing time"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "long-run-june",
+      "tool": "search_notes",
+      "arguments": {
+        "date_from": "2026-06-01",
+        "date_to": "2026-06-30",
+        "query": "running pace distance"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "knee-cause",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee hurting"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "dad-operation-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "father operated surgery"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "miles-diagnosis",
+      "tool": null,
+      "arguments": {},
+      "right_tool": false,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home loan interest rate"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "kitchen-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "builders start kitchen"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-brakes-mechanic",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mechanic brakes"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-exclusivity-length",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Harbor Peak not talk investors"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-summer-tires-storage",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer wheels"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-maine-cabin-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "holiday by the ocean accommodation price"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-july-outage-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "outage July 2026"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-dad-surgeon",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dad's operation surgeon"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-refinance-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage change payment reduction"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "raw-reporting-codename",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "killing off reporting product internal name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "none-car-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche insurance cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "none-dog",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "dog name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "none-ski-resort",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "ski resort winter break"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "none-bitcoin",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "buying bitcoin"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "none-claire-birthday",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "birthday gift Claire"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "none-maine-tickets",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "plane tickets Maine"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "open-offsite-plan",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Team offsite plan in Moab.md"
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "open-podcast-notes",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Podcast notes on pricing.md",
+        "include_raw": false
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "open-checkup-results",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Annual checkup results"
+      },
+      "right_tool": false,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "tags-all",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "tags-categories",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "qwen3.5:9b",
+      "case_id": "tags-travel",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "brakes-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 brakes repair cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "garage car repair",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche dealer visit cost",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-services-compared",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "regular service cost",
+        "tags": [
+          "car"
+        ],
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-final-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "investment signed terms investors funding round"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-first-offer",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "fund first offer investment amount"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-goal-vs-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "money actually raised compared with fundraising goal target"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-deadline-moved",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "move to Kubernetes deadline"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "hosting cost after switching platforms cheaper"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-july",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "service down outage what went wrong",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "customers couldn't log in to the product outage",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-latest-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya career direction"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-goal-in-may",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya role aiming for",
+        "date_from": "2026-05-01",
+        "date_to": "2026-05-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "race-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "finishing time in the race"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "long-run-june",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "running distance and pace",
+        "date_from": "2026-06-01",
+        "date_to": "2026-06-30"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "knee-cause",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee pain real reason"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "dad-operation-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "father operation surgery date"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "miles-diagnosis",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Miles finds books hard specialists conclusion reading difficulty"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home loan interest rate"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "kitchen-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "builders start date kitchen renovation"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-brakes-mechanic",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mechanic who worked on my brakes"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-exclusivity-length",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Harbor Peak exclusivity period stop talking to other investors"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-summer-tires-storage",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer wheels storage unit"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-maine-cabin-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "holiday by the ocean place we stayed price paid"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-july-outage-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "July 2026 outage first spotted by team member",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-dad-surgeon",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "surgeon doing dad's operation"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-refinance-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage change monthly payment reduced"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-reporting-codename",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "reporting product being killed off internal name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-car-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche insurance premium cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dog",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "our dog name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-ski-resort",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "ski resort chosen for winter break"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-bitcoin",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "decision about buying bitcoin"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-claire-birthday",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Claire birthday gift"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-maine-tickets",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "plane tickets to Maine"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-offsite-plan",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Team offsite plan in Moab.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-podcast-notes",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Podcast notes on pricing.md"
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-checkup-results",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Annual checkup results.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-all",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-categories",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 1,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-travel",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "brakes-cost",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "911 brakes repair cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-september",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "garage car repair",
+        "date_from": "2026-09-01",
+        "date_to": "2026-09-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-service-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche dealer visit cost",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "car-services-compared",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "regular service cost",
+        "tags": [
+          "car"
+        ],
+        "limit": 10
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-final-terms",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "signed investment terms investor money"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-first-offer",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "fund first offer investment money"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "series-c-goal-vs-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "money actually raised compared with fundraising goal target"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-deadline-moved",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "move to Kubernetes deadline"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "migration-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "hosting cost after switching platforms"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-july",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "service down outage what went wrong",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "outage-april",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "customers couldn't log in to the product outage",
+        "date_from": "2026-04-01",
+        "date_to": "2026-04-30"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-latest-goal",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya career direction"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "priya-goal-in-may",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Priya role aiming for",
+        "date_from": "2026-05-01",
+        "date_to": "2026-05-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "race-result",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "finishing time in the race"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "long-run-june",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "running distance and pace",
+        "date_from": "2026-06-01",
+        "date_to": "2026-06-30"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "knee-cause",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "knee pain real reason"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "dad-operation-date",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "father operation surgery date"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "miles-diagnosis",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "specialists conclusion why Miles finds books hard reading difficulty"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "mortgage-rate",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "home loan interest rate"
+      },
+      "right_tool": true,
+      "right_filters": false
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "kitchen-start",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "builders start kitchen renovation"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-brakes-mechanic",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mechanic who worked on my brakes"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-exclusivity-length",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Harbor Peak exclusivity period stop talking to other investors"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-summer-tires-storage",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "summer wheels storage unit"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-maine-cabin-price",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "holiday by the ocean place we stayed, price paid for accommodation"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-july-outage-first",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "July 2026 outage first to spot",
+        "date_from": "2026-07-01",
+        "date_to": "2026-07-31"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-dad-surgeon",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "surgeon doing dad's operation"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-refinance-savings",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "mortgage changed monthly payment less"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "raw-reporting-codename",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "reporting product being killed off internal name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-car-insurance",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "Porsche insurance premium cost"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-dog",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "our dog name"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-ski-resort",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "ski resort chosen for winter break"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-bitcoin",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "decide about buying bitcoin"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-claire-birthday",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "gift for Claire birthday"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "none-maine-tickets",
+      "tool": "search_notes",
+      "arguments": {
+        "query": "plane tickets to Maine price"
+      },
+      "right_tool": true,
+      "right_filters": true
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-offsite-plan",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Team offsite plan in Moab.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-podcast-notes",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Podcast notes on pricing.md"
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "open-checkup-results",
+      "tool": "get_note",
+      "arguments": {
+        "filename": "Annual checkup results.md",
+        "include_raw": true
+      },
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-all",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-categories",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    },
+    {
+      "run": 2,
+      "model": "claude-haiku-5-5",
+      "case_id": "tags-travel",
+      "tool": "list_tags",
+      "arguments": {},
+      "right_tool": true,
+      "right_filters": null
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from pytest_mock import MockerFixture
@@ -8,6 +10,7 @@ from eval.answers.schemas import (
     AnswerScore,
     CorrectnessVerdict,
     FaithfulnessVerdict,
+    ScoresReport,
     System,
     SystemAnswer,
 )
@@ -17,22 +20,43 @@ from eval.answers.scores import (
     judge_answers,
     measure_answers,
 )
-from eval.dataset.schemas import EvalDataset
+from eval.dataset.schemas import EvalCase
+from eval.harness.progress import resume
+from eval.harness.schemas import TokenUsage
 from tests.helpers import eval_case
 
 
 @pytest.fixture
-def dataset() -> EvalDataset:
+def cases() -> list[EvalCase]:
     """One question with two facts and one without an answer.
 
     Returns:
-        The dataset.
+        The questions.
     """
-    cases = [
-        eval_case(id="services", reference_facts=["$980", "$1,340"]),
-        eval_case(id="dog", expected_notes=[], reference_facts=[]),
+    return [
+        EvalCase.model_validate(case)
+        for case in (
+            eval_case(id="services", reference_facts=["$980", "$1,340"]),
+            eval_case(id="dog", expected_notes=[], reference_facts=[]),
+        )
     ]
-    return EvalDataset.model_validate({"cases": cases})
+
+
+@pytest.fixture
+def report() -> ScoresReport:
+    """Report of a judging that has just started.
+
+    Returns:
+        The report without verdicts.
+    """
+    return ScoresReport(
+        created_at=datetime.now(UTC),
+        commit="abc1234",
+        answers_file="answers.json",
+        usage=[],
+        metrics=[],
+        scores=[],
+    )
 
 
 def _answer(
@@ -70,7 +94,7 @@ def _score(
 
 
 async def test_judge_gets_what_each_question_needs(
-    dataset: EvalDataset, mocker: MockerFixture
+    cases: list[EvalCase], report: ScoresReport, tmp_path: Path, mocker: MockerFixture
 ) -> None:
     """Without an answer in the notes, admitting that is the expected fact."""
     supported = FaithfulnessVerdict(score=1, unsupported_claims=[])
@@ -85,8 +109,9 @@ async def test_judge_gets_what_each_question_needs(
     mocker.patch("eval.answers.scores.judge_correctness", side_effect=cover_all)
     answers = [_answer("services", "$980 and $1,340"), _answer("dog", "No notes")]
 
-    services, dog = await judge_answers(mocker.Mock(), dataset, answers)
+    await judge_answers(mocker.Mock(), cases, answers, report, tmp_path / "scores")
 
+    services, dog = report.scores
     assert services.correctness.covered_facts == ["$980", "$1,340"]
     assert dog.correctness.covered_facts == [NO_ANSWER_FACT]
     assert services.faithfulness == dog.faithfulness == supported
@@ -98,19 +123,47 @@ async def test_judge_gets_what_each_question_needs(
 
 
 async def test_failure_covers_nothing(
-    dataset: EvalDataset, mocker: MockerFixture
+    cases: list[EvalCase], report: ScoresReport, tmp_path: Path, mocker: MockerFixture
 ) -> None:
     """A failed answer lowers the coverage without asking the judge."""
     judge = mocker.patch("eval.answers.scores.judge_faithfulness")
 
-    [score] = await judge_answers(mocker.Mock(), dataset, [_answer("services", None)])
+    failure = _answer("services", None)
+    await judge_answers(mocker.Mock(), cases, [failure], report, tmp_path / "scores")
 
+    [score] = report.scores
     assert score.faithfulness is None
     assert score.correctness.missing_facts == ["$980", "$1,340"]
     judge.assert_not_called()
 
 
-def test_metrics_are_averaged_per_kind_system_and_run(dataset: EvalDataset) -> None:
+async def test_stopped_judging_is_continued(
+    cases: list[EvalCase], report: ScoresReport, tmp_path: Path, mocker: MockerFixture
+) -> None:
+    """Verdicts and tokens from before the stop are kept, nothing is judged twice."""
+    answers = [_answer("services", "$980"), _answer("dog", "Rex")]
+    verdicts = [_score(answers[0], 1.0, 1, 1), _score(answers[1], 0.0, 0, 1)]
+    judge = mocker.patch(
+        "eval.answers.scores._judge_answer",
+        side_effect=[verdicts[0], KeyboardInterrupt],
+    )
+    progress = tmp_path / "scores.json"
+    stopped = report.model_copy(
+        deep=True,
+        update={"usage": [TokenUsage(model="claude", input_tokens=5, output_tokens=1)]},
+    )
+    with pytest.raises(KeyboardInterrupt):
+        await judge_answers(mocker.Mock(), cases, answers, stopped, progress)
+
+    continued = resume(progress, report)
+    judge.side_effect = [verdicts[1]]
+    await judge_answers(mocker.Mock(), cases, answers, continued, progress)
+
+    assert continued.scores == verdicts
+    assert continued.usage[0].input_tokens == 5
+
+
+def test_metrics_are_averaged_per_kind_system_and_run(cases: list[EvalCase]) -> None:
     """Different questions, systems and runs are not mixed together."""
     scored = [
         (_answer("dog", "Rex", "agent"), 0.0, 0, 1),
@@ -120,7 +173,7 @@ def test_metrics_are_averaged_per_kind_system_and_run(dataset: EvalDataset) -> N
     ]
     answers = [answer for answer, *_ in scored]
 
-    metrics = measure_answers(dataset, answers, [_score(*row) for row in scored])
+    metrics = measure_answers(cases, answers, [_score(*row) for row in scored])
 
     assert [
         (m.kind, m.system, m.run, m.faithfulness, m.coverage, m.seconds)
@@ -134,23 +187,23 @@ def test_metrics_are_averaged_per_kind_system_and_run(dataset: EvalDataset) -> N
 
 
 def test_failures_count_for_facts_but_not_for_faithfulness(
-    dataset: EvalDataset,
+    cases: list[EvalCase],
 ) -> None:
     """An error says nothing untrue, but it does not answer the question."""
     answers = [_answer("services", "both"), _answer("services", None)]
     scores = [_score(answers[0], 1.0, 2, 0), _score(answers[1], None, 0, 2)]
 
-    [metrics] = measure_answers(dataset, answers, scores)
+    [metrics] = measure_answers(cases, answers, scores)
 
     assert (metrics.questions, metrics.failed) == (2, 1)
     assert (metrics.faithfulness, metrics.coverage) == (1, 0.5)
 
 
-def test_only_failures(dataset: EvalDataset) -> None:
+def test_only_failures(cases: list[EvalCase]) -> None:
     """Without a single answer there is no faithfulness to average."""
     answer = _answer("services", None)
 
-    [metrics] = measure_answers(dataset, [answer], [_score(answer, None, 0, 2)])
+    [metrics] = measure_answers(cases, [answer], [_score(answer, None, 0, 2)])
 
     assert metrics.faithfulness is None
 
@@ -181,7 +234,7 @@ def test_format_scores() -> None:
     ]
 
     assert format_scores(metrics).splitlines() == [
-        "questions         system          faithful           facts  failed  seconds",
-        "processed (20)    rag         95% (90-100)             95%       0       15",
-        "processed (20)    agent                  -              0%      39       15",
+        "questions         system            faithful         facts  failed  seconds",
+        "processed (20)    rag           95% (90-100)           95%       0       15",
+        "processed (20)    agent                    -            0%      39       15",
     ]

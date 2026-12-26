@@ -185,6 +185,18 @@ async def test_search_notes_rejects_invalid_arguments(
     mock_search.assert_not_awaited()
 
 
+@pytest.mark.parametrize("query", ["", " \n"], ids=["empty", "blank"])
+async def test_search_notes_rejects_a_query_without_words(
+    client: Client[Any], mock_search: AsyncMock, query: str
+) -> None:
+    """Verifies the client learns what to fix, as the agent does."""
+    text, is_error = await _call(client, "search_notes", query=query)
+
+    assert is_error
+    assert "String should have at least 1 character" in text
+    mock_search.assert_not_awaited()
+
+
 async def test_unexpected_error_does_not_leak_its_text(
     client: Client[Any], mock_search: AsyncMock
 ) -> None:

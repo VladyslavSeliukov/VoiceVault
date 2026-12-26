@@ -60,6 +60,29 @@ def test_anthropic_model_uses_configured_model_and_key(
     assert model.anthropic_api_key.get_secret_value() == "test-key"
 
 
+@pytest.mark.parametrize(
+    ("role", "setting_name", "thinking"),
+    [
+        ("agent", "AGENT_PROVIDER", {"type": "disabled"}),
+        ("judge", "JUDGE_PROVIDER", None),
+    ],
+)
+def test_only_the_judge_thinks_on_claude(
+    monkeypatch: pytest.MonkeyPatch,
+    role: ModelRole,
+    setting_name: str,
+    thinking: dict[str, str] | None,
+) -> None:
+    """The agent edits its history, which Claude rejects once it holds reasoning."""
+    monkeypatch.setattr(settings, setting_name, "anthropic")
+    monkeypatch.setattr(settings, "ANTHROPIC_API_KEY", SecretStr("test-key"))
+
+    model = get_chat_model(role)
+
+    assert isinstance(model, ChatAnthropic)
+    assert model.thinking == thinking
+
+
 def test_anthropic_without_api_key_raises_configuration_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

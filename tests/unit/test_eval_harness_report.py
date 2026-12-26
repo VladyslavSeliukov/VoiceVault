@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from langchain_core.messages.ai import UsageMetadata
 
-from eval.harness.report import current_commit, save_report, share_of_runs, total_usage
+from eval.harness.report import add_usage, current_commit, save_report, share_of_runs
 from eval.harness.schemas import Report, TokenUsage
 
 
@@ -67,12 +67,18 @@ def test_commit_with_uncommitted_code_is_marked(repo: Path, name: str) -> None:
     assert current_commit(repo).endswith("-dirty")
 
 
-def test_total_usage() -> None:
-    """Verifies token counts are kept per model."""
+def test_usage_is_added_per_model() -> None:
+    """Verifies the tokens used before a stop are not lost or mixed up."""
+    spent = [
+        TokenUsage(model="qwen", input_tokens=7, output_tokens=1),
+        TokenUsage(model="claude", input_tokens=5, output_tokens=2),
+    ]
     counts = UsageMetadata(input_tokens=100, output_tokens=20, total_tokens=120)
 
-    assert total_usage({"claude": counts}) == [
-        TokenUsage(model="claude", input_tokens=100, output_tokens=20)
+    assert add_usage(spent, {"claude": counts, "haiku": counts}) == [
+        TokenUsage(model="qwen", input_tokens=7, output_tokens=1),
+        TokenUsage(model="claude", input_tokens=105, output_tokens=22),
+        TokenUsage(model="haiku", input_tokens=100, output_tokens=20),
     ]
 
 

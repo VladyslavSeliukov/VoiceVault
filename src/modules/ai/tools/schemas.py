@@ -1,13 +1,14 @@
 from datetime import date
 from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 # Arguments of the note tools with the descriptions the model reads. They are
 # separate types because LangChain takes a model class and FastMCP a function
 # signature: this way descriptions and limits are written once for both.
 SearchQuery = Annotated[
     str,
+    StringConstraints(strip_whitespace=True, min_length=1),
     Field(description="What to look for, in the user's words, e.g. 'gym workout'."),
 ]
 TagFilter = Annotated[
@@ -50,7 +51,8 @@ class SearchNotesArgs(BaseModel):
     so they work as part of the prompt.
 
     Attributes:
-        query: What to look for, phrased like the user did.
+        query: What to look for, phrased like the user did. Never empty: a text
+            without words has no vector to search with.
         tags: Keep notes that have at least one of these tags.
         date_from: First day to include.
         date_to: Last day to include.
