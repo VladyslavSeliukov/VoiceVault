@@ -31,6 +31,8 @@ class Settings(BaseSettings):
             metrics.
         METRICS_PORT_WORKER: The network port on which the background worker exposes
             Prometheus metrics.
+        METRICS_PORT_API: The network port on which the HTTP API exposes Prometheus
+            metrics; not the port that answers questions.
 
         GRAFANA_ADMIN_USER: The initial username for logging into the Grafana dashboard.
         GRAFANA_ADMIN_PASSWORD: The initial password for logging into the Grafana
@@ -156,6 +158,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     METRICS_PORT_BOT: int = 9090
     METRICS_PORT_WORKER: int = 9091
+    METRICS_PORT_API: int = 9092
 
     GRAFANA_ADMIN_USER: str = "admin"
     GRAFANA_ADMIN_PASSWORD: str = "admin"

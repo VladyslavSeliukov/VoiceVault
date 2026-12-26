@@ -20,6 +20,7 @@ def pool(mocker: Any) -> AsyncMock:
     """
     pool: AsyncMock = mocker.AsyncMock()
     mocker.patch.object(main, "open_checkpoint_pool", return_value=pool)
+    mocker.patch.object(main, "start_metrics_server")
     return pool
 
 
@@ -37,6 +38,20 @@ async def test_agent_lives_from_startup_to_shutdown(
         pool.close.assert_not_awaited()
 
     pool.close.assert_awaited_once()
+
+
+@pytest.mark.usefixtures("pool")
+async def test_metrics_of_the_agent_are_exported(mocker: Any) -> None:
+    """Verifies questions over HTTP are visible in Grafana, on a port of their own."""
+    mocker.patch.object(main, "create_agent_graph")
+    zeros = mocker.patch.object(main, "init_agent_metrics")
+    app = main.create_app()
+
+    async with app.router.lifespan_context(app):
+        main.start_metrics_server.assert_called_once_with(  # type: ignore[attr-defined]
+            settings.METRICS_PORT_API, "api"
+        )
+        zeros.assert_called_once_with()
 
 
 async def test_pool_is_closed_when_the_agent_cannot_be_built(

@@ -19,6 +19,7 @@ async def test_started_app_has_an_agent_that_saves_to_postgres(mocker: Any) -> N
         "modules.agent.runtime.get_chat_model",
         return_value=ScriptedChatModel(replies=[AIMessage("hi")]),
     )
+    mocker.patch("api.main.start_metrics_server")
     config: Any = {"configurable": {"thread_id": "api-startup-test"}}
     first, second = create_app(), create_app()
 

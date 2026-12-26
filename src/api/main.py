@@ -7,7 +7,12 @@ from api import ask, health
 from core.config import settings
 from core.exceptions import ApiConfigurationError
 from core.logger import logger
-from modules.agent.runtime import create_agent_graph, open_checkpoint_pool
+from core.metrics.server import start_metrics_server
+from modules.agent.runtime import (
+    create_agent_graph,
+    init_agent_metrics,
+    open_checkpoint_pool,
+)
 
 
 @asynccontextmanager
@@ -23,6 +28,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     Yields:
         Nothing; the application serves requests during the pause.
     """
+    start_metrics_server(settings.METRICS_PORT_API, "api")
+    init_agent_metrics()
+
     logger.info("[api] Preparing the agent...")
     pool = await open_checkpoint_pool()
     try:
