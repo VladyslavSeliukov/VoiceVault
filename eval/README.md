@@ -80,6 +80,12 @@ AGENT_PROVIDER=anthropic uv run pytest eval/tests/test_dialogs.py -m eval --labe
 uv run pytest eval/tests/test_answers.py -m eval --group third --label several-notes
 ```
 
+The agent takes its tools from the source in `AGENT_TOOLS_SOURCE`. With `mcp` the suite starts its own MCP server over the eval vault and reaches it over HTTP; `MCP_AUTH_TOKEN` has to be set. The option `--provider` leaves one model in the tool eval:
+
+```bash
+AGENT_TOOLS_SOURCE=mcp uv run pytest eval/tests/test_tools.py -m eval --provider anthropic --label haiku-mcp-tools   # 3 minutes
+```
+
 Runs with different labels can go at the same time. That saves time only on Claude: the local model answers one request after another.
 
 The first run also indexes the notes, which adds up to a minute. Later runs reuse the vectors until the notes, the embedding settings or the indexing code change. Notes go to a separate collection, `eval_notes`; the main collection and database are not touched.
@@ -424,6 +430,28 @@ Claude used 258,808 input and 15,347 output tokens, about $0.03.
 - **A wrong filter is worse than none**, because it hides the note. That did not happen. The only filters nobody asked for are the dates of a whole year, twice for Qwen and three times for Claude. In four of these five cases the question says "this year", so it is rather the dataset that should expect them.
 
 On the first 40 questions the eval also ran before (`74579f2`, [results](results/2026-12-25_tools.json)) and after (`87e8d68`, [results](results/2026-12-26_tools-small-to-big.json)) the agent got `include_raw` and a longer description of `get_note`. The choice of the first tool stayed the same: 95% for Qwen and 100% for Claude both times.
+
+### Tools from the MCP server
+
+Does the agent work the same when its tools come from the MCP server? Claude Haiku, two runs each, both sources at the same time on commit `cacd794`:
+
+| Tools from | right tool | filters set | none invented | input tokens per question |
+|---|---|---|---|---|
+| the worker itself ([results](results/2026-12-26_tools-haiku-local-tools.json)) | 100% | 90% (87-93) | 97% | 1,293 |
+| the MCP server ([results](results/2026-12-26_tools-haiku-mcp-tools.json)) | 100% | 90% (87-93) | 97% | 1,323 |
+
+The numbers are equal, and so are the questions with wrong filters. The 30 extra tokens are `additionalProperties: false`, which FastMCP adds to every schema.
+
+This eval does not run the tools, so the 15 questions that take several notes were also answered in full:
+
+| Agent, tools from | facts | faithful | failed | median seconds |
+|---|---|---|---|---|
+| the worker itself ([results](results/2026-12-26_scores-haiku-local-tools.json)) | 96% (93-98) | 98% (97-99) | 0 | 5.2 |
+| the MCP server ([results](results/2026-12-26_scores-haiku-mcp-tools.json)) | 98% | 98% (97-99) | 0 | 5.4 |
+
+The differences are within the range of two runs. The server ran on the same machine, so the time says nothing about a slow network.
+
+Qwen was not measured: Ollama gets exactly the same request from both sources, because its client drops the extra field. A run would only show how much the answers vary.
 
 ## Limits
 
