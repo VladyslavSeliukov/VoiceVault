@@ -208,7 +208,7 @@ The facts differ on these questions:
 | The April car service | Agent | It filters by date. For `/rag` the note is fifth, and it takes three |
 | Two questions about which tags exist | Neither | `/rag` sees only the tags of the three notes it found. The agent can request the list, but often did not, see below |
 
-These numbers cannot settle whether the agent is needed. Every question is asked on its own, while follow-up questions, which only the agent supports, are not measured. [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92) includes 25 dialogs and a rule for the decision. [#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94) has to be fixed before that.
+These numbers cannot settle whether the agent is needed. Every question is asked on its own, while follow-up questions, which only the agent supports, are not measured. [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92) includes 25 dialogs and a rule for the decision.
 
 #### The agent sometimes makes up the list of tags
 
@@ -220,9 +220,11 @@ The new description of `get_note` is not the reason. In a separate check Qwen go
 
 When a system did not see the transcript, it said that the detail is not in the notes and did not make up a name, price or date. That holds for all 32 answers before small-to-big and for the 11 of the agent after it.
 
-#### The agent crashes on a search without words
+#### The agent crashed on a search without words
 
-"Look at my notes tagged car..." ended with an error in both runs before small-to-big. In the later two it got an answer, but only by luck: the cause is still there. Qwen calls the search with a tag but without a query. The tool rejects that and asks to fix the call, but an empty query is accepted, its vector has no dimensions, and Qdrant returns an error. Tracked in [#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94).
+"Look at my notes tagged car..." ended with an error in both runs before small-to-big. Qwen calls the search with a tag but without a query. The tool rejects that and asks to fix the call, and sometimes the model then sent an empty query. It was accepted, its vector has no dimensions, and Qdrant returned an error.
+
+An empty query is now rejected as well ([#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94)). The results above are from before this fix; in the runs after small-to-big the model happened to send a real query.
 
 #### The agent takes the date of a note for the date of the event
 
