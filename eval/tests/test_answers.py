@@ -1,11 +1,11 @@
 import pytest
+from langchain_core.tools import BaseTool
 
 from eval.answers.collect import ask_agent, ask_rag, rag_model
 from eval.answers.evaluate import evaluate
 from eval.answers.scores import format_scores
 from eval.dataset.loader import load_dataset
 from eval.harness.environment import DATASET, VAULT
-from modules.agent.runtime import AGENT_TOOLS
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.providers import get_chat_model
 
@@ -13,7 +13,10 @@ pytestmark = pytest.mark.eval
 
 
 async def test_answers(
-    request: pytest.FixtureRequest, label: str, capsys: pytest.CaptureFixture[str]
+    request: pytest.FixtureRequest,
+    agent_tools: list[BaseTool],
+    label: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Judges the answers of both systems, prints the metrics and saves them.
 
@@ -24,7 +27,7 @@ async def test_answers(
     The third group is left out unless asked for with `--group third`: it is hard on
     purpose and would distort the averages.
     """
-    graph = build_agent_graph(get_chat_model("agent"), AGENT_TOOLS)
+    graph = build_agent_graph(get_chat_model("agent"), agent_tools)
     answer_model = rag_model()
     dataset = load_dataset(DATASET, VAULT)
     answers_file = request.config.getoption("--answers")

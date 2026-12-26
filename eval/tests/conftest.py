@@ -38,6 +38,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         help="ask only the questions of this group; can be repeated",
     )
     parser.addoption(
+        "--provider",
+        action="append",
+        choices=["ollama", "anthropic"],
+        help="let only this provider choose the tools; can be repeated",
+    )
+    parser.addoption(
         "--label",
         default="",
         help="add this to the names of the saved files, e.g. small-to-big",

@@ -89,6 +89,7 @@ async def evaluate[Q: Question](
                 num_ctx=settings.LLM_NUM_CTX,
                 small_to_big=settings.RAG_SMALL_TO_BIG,
                 score_threshold=settings.QDRANT_SCORE_THRESHOLD,
+                tools_source=settings.AGENT_TOOLS_SOURCE,
                 cases=[case.id for case in cases],
                 answers=[],
             ),

@@ -3,6 +3,7 @@ from typing import ClassVar, Literal, Protocol, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from core.config import ToolsSource
 from eval.dataset.schemas import CaseKind, DialogKind
 from eval.harness.schemas import Report, TokenUsage
 
@@ -81,6 +82,7 @@ class AnswersReport(Report):
         small_to_big: Whether /rag got the raw transcripts of the notes it found.
         score_threshold: Lowest similarity of a note for /rag, None in reports older
             than this field.
+        tools_source: Where the agent got its tools from.
         cases: Ids of the questions, empty in reports older than this field.
         answers: Every answer of every run.
     """
@@ -92,6 +94,7 @@ class AnswersReport(Report):
     num_ctx: int | None = None
     small_to_big: bool = False
     score_threshold: float | None = None
+    tools_source: ToolsSource = "local"
     cases: list[str] = Field(default_factory=list)
     answers: list[SystemAnswer]
 
