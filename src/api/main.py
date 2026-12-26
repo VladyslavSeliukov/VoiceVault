@@ -1,0 +1,55 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from core.config import settings
+from core.exceptions import ApiConfigurationError
+from core.logger import logger
+from modules.agent.runtime import create_agent_graph, open_checkpoint_pool
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """Prepare the agent before the first request and clean up after the last one.
+
+    The pool is closed even if the graph cannot be built, for example because the
+    MCP server does not answer.
+
+    Args:
+        app: The application; its state keeps the graph for the requests.
+
+    Yields:
+        Nothing; the application serves requests during the pause.
+    """
+    logger.info("[api] Preparing the agent...")
+    pool = await open_checkpoint_pool()
+    try:
+        app.state.agent_graph = await create_agent_graph(pool)
+        logger.info("[api] Ready")
+        yield
+    finally:
+        logger.info("[api] Closing the agent checkpoint pool...")
+        await pool.close()
+
+
+def create_app() -> FastAPI:
+    """Build the HTTP API.
+
+    A function instead of a global object: importing this module starts nothing,
+    and every test gets an application of its own.
+
+    Returns:
+        The application; its lifespan runs when a server starts it.
+
+    Raises:
+        ApiConfigurationError: If API_KEY is not set.
+    """
+    if settings.API_KEY is None:
+        raise ApiConfigurationError("API_KEY is not set, the HTTP API needs one.")
+
+    return FastAPI(
+        title="VoiceVault API",
+        summary="Ask an agent about your voice notes.",
+        lifespan=lifespan,
+    )
