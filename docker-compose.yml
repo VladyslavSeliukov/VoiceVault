@@ -87,6 +87,33 @@ services:
       - voicevault
     restart: unless-stopped
 
+  # The notes for programs in this network, over HTTP and only with MCP_AUTH_TOKEN.
+  # The port is not published: Claude Desktop starts its own server over stdio.
+  mcp:
+    build: .
+    container_name: mcp
+    command: python -m mcp_server.server
+    env_file: .env
+    environment:
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+    volumes:
+      - obsidian_vault:${OBSIDIAN_DIR}:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"from urllib.request import urlopen; urlopen('http://127.0.0.1:$${MCP_PORT:-8000}/health')\"" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - voicevault
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
