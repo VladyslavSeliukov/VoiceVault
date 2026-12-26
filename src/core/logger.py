@@ -86,6 +86,7 @@ def _set_library_log_levels() -> None:
     noisy_loggers = [
         # HTTP & Vector DB
         "httpx",
+        "httpx2",
         "httpcore",
         "qdrant_client",
         # Telegram UI
@@ -95,6 +96,8 @@ def _set_library_log_levels() -> None:
         "taskiq",
         "aio_pika",
         "aiormq",
+        # MCP: a line about the session on every call
+        "mcp",
         # Database
         "sqlalchemy.pool",
         "alembic",
