@@ -6,9 +6,9 @@ from core.config import settings
 from core.logger import logger
 from core.metrics.server import start_metrics_server
 from modules.agent.runtime import (
-    AGENT_TOOLS,
     create_checkpointer,
     init_agent_metrics,
+    load_agent_tools,
     open_checkpoint_pool,
 )
 from modules.ai.agent.graph import build_agent_graph
@@ -41,7 +41,7 @@ async def startup_event(state: TaskiqState) -> None:
     state.checkpoint_pool = await open_checkpoint_pool()
     checkpointer = await create_checkpointer(state.checkpoint_pool)
     state.agent_graph = build_agent_graph(
-        get_chat_model("agent"), AGENT_TOOLS, checkpointer
+        get_chat_model("agent"), await load_agent_tools(), checkpointer
     )
 
 

@@ -4,6 +4,7 @@ from fastmcp import Client
 from langchain.mcp import MCPAdapter
 from langchain_core.tools import BaseTool, StructuredTool
 
+from core.config import settings
 from modules.ai.tools.langchain import get_note_tool, search_notes_tool
 from modules.ai.tools.schemas import FoundNotes
 
@@ -66,6 +67,20 @@ def _like_local(tool: BaseTool) -> StructuredTool:
         return text, _filenames(tool.name, arguments, artifact)
 
     return tool.model_copy(update={"coroutine": call_like_local})
+
+
+def build_mcp_client() -> Client[Any]:
+    """Build a client of the MCP server from settings.
+
+    Returns:
+        A client that is not connected yet.
+    """
+    token = settings.MCP_AUTH_TOKEN
+    return Client(
+        settings.MCP_SERVER_URL,
+        auth=token.get_secret_value() if token else None,
+        timeout=settings.MCP_TIMEOUT,
+    )
 
 
 async def load_mcp_tools(client: Client[Any]) -> list[BaseTool]:

@@ -21,17 +21,16 @@ from mcp.shared.exceptions import MCPError
 from core.config import settings
 from core.exceptions import VectorStorageError
 from mcp_server.server import mcp
+from modules.agent.runtime import AGENT_TOOLS, load_agent_tools
 from modules.agent.sources import collect_sources
 from modules.ai.agent.graph import build_agent_graph
 from modules.ai.agent.state import new_question
 from modules.ai.tools import texts
-from modules.ai.tools.langchain import get_note_tool, list_tags_tool, search_notes_tool
-from modules.ai.tools.mcp import load_mcp_tools
+from modules.ai.tools.mcp import build_mcp_client, load_mcp_tools
 from modules.vector.schemas import NoteHit
 from tests.unit.test_agent_graph import ScriptedChatModel
 
 TOKEN = os.environ["MCP_AUTH_TOKEN"]
-LOCAL_TOOLS: list[BaseTool] = [search_notes_tool, get_note_tool, list_tags_tool]
 QUESTION_ID = "ask-1"
 
 
@@ -141,7 +140,7 @@ async def test_model_sees_the_same_tools(mcp_tools: list[BaseTool]) -> None:
     for function in remote:
         assert function["parameters"].pop("additionalProperties") is False
 
-    local = [convert_to_openai_tool(tool)["function"] for tool in LOCAL_TOOLS]
+    local = [convert_to_openai_tool(tool)["function"] for tool in AGENT_TOOLS]
     for function in [*local, *remote]:
         function["parameters"].setdefault("required", [])
     assert remote == local
@@ -162,7 +161,7 @@ async def test_reply_is_the_same_as_the_local_one(
     """Verifies text, filenames and status match, field by field."""
     remote = await _reply(mcp_tools, name, **args)
 
-    assert remote == await _reply(LOCAL_TOOLS, name, **args)
+    assert remote == await _reply(AGENT_TOOLS, name, **args)
     assert remote["artifact"]
 
 
@@ -174,7 +173,7 @@ async def test_empty_search_is_the_same_as_the_local_one(
 
     remote = await _reply(mcp_tools, "search_notes", query="gym")
 
-    assert remote == await _reply(LOCAL_TOOLS, "search_notes", query="gym")
+    assert remote == await _reply(AGENT_TOOLS, "search_notes", query="gym")
     assert remote["artifact"] == []
 
 
@@ -234,7 +233,7 @@ async def test_dialog_has_the_same_sources_from_both_places(
     """Verifies the bot lists the same notes under the same answer."""
     verdict = _call("GradeResult", relevant=True, reason="fits")
     histories: list[list[AnyMessage]] = []
-    for tools in (LOCAL_TOOLS, mcp_tools):
+    for tools in (AGENT_TOOLS, mcp_tools):
         search, *opened = steps
         replies = [search, verdict, *opened, AIMessage("Three times a week.")]
         graph = build_agent_graph(ScriptedChatModel(replies=replies), tools)
@@ -267,6 +266,58 @@ async def test_tools_survive_a_server_restart() -> None:
     assert "may be unavailable" in str(stopped["content"])
     assert str(port) not in str(stopped["content"]), "the address is for the log only"
     assert back["content"] == "Train with a coach."
+
+
+async def test_agent_loads_its_tools_from_the_server_in_settings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verifies the address and the token of the client come from settings."""
+    port = find_available_port()
+    monkeypatch.setattr(settings, "AGENT_TOOLS_SOURCE", "mcp")
+    monkeypatch.setattr(settings, "MCP_SERVER_URL", f"http://127.0.0.1:{port}/mcp")
+
+    async with _server_on(port):
+        tools = await load_agent_tools()
+
+    assert [tool.name for tool in tools] == [tool.name for tool in AGENT_TOOLS]
+    assert not any(tool in AGENT_TOOLS for tool in tools)
+
+
+async def test_agent_uses_the_local_tools_by_default() -> None:
+    """Verifies the MCP server is not needed unless the settings ask for it."""
+    assert await load_agent_tools() is AGENT_TOOLS
+
+
+async def test_stopped_server_stops_the_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verifies the agent does not silently fall back to the local tools."""
+    port = find_available_port()
+    monkeypatch.setattr(settings, "AGENT_TOOLS_SOURCE", "mcp")
+    monkeypatch.setattr(settings, "MCP_SERVER_URL", f"http://127.0.0.1:{port}/mcp")
+
+    with pytest.raises(RuntimeError, match="failed to connect"):
+        await load_agent_tools()
+
+
+async def test_slow_server_does_not_hold_the_agent(
+    monkeypatch: pytest.MonkeyPatch, mock_search: AsyncMock
+) -> None:
+    """Verifies MCP_TIMEOUT ends the wait and the model is told about it."""
+
+    async def never_answer(*_args: Any) -> None:
+        """Wait longer than any test."""
+        await asyncio.sleep(60)
+
+    mock_search.side_effect = never_answer
+    port = find_available_port()
+    monkeypatch.setattr(settings, "MCP_SERVER_URL", f"http://127.0.0.1:{port}/mcp")
+    monkeypatch.setattr(settings, "MCP_TIMEOUT", 0.5)
+
+    async with _server_on(port):
+        tools = await load_mcp_tools(build_mcp_client())
+        reply = await _reply(tools, "search_notes", query="gym")
+
+    assert reply["status"] == "error"
+    assert "timed out" in reply["content"][0]["text"]
 
 
 async def test_wrong_token_fails_at_loading() -> None:
