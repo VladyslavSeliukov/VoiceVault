@@ -35,7 +35,7 @@ graph LR;
     bot & worker & api & mcp --> stores[("Postgres, Qdrant, vault")];
     bot & worker & api & mcp --> ollama["Ollama on the host"];
     worker --> whisper["whisper.cpp on the host"];
-    prometheus -- metrics --> bot & worker & rabbitmq;
+    prometheus -- metrics --> bot & worker & api & rabbitmq;
     grafana --> prometheus;
 ```
 
@@ -295,21 +295,68 @@ echo "MCP_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
 
 ## 🌐 HTTP API
 
-A FastAPI service that runs the same agent as the Telegram bot: the worker and the API
-build it with one function, `create_agent_graph`. So far it has only a health check; the
-route that asks the agent is next. The interactive documentation is at
-`http://localhost:8000/docs`.
+A FastAPI service that asks the same agent as the Telegram bot and streams the answer
+while it is being written, over Server-Sent Events (SSE). On a local model an answer takes
+a minute, and the stream shows from the start what the agent is doing.
 
-* **Access**: routes that touch the notes need the `X-API-Key` header and answer 401
-  without it. The API does not start until `API_KEY` is set. The port is published only
-  on `127.0.0.1`.
-* **`GET /health`**: open without a key. It checks Postgres and Qdrant at the same time
-  and answers 200, or 503 with the name of what is down:
-  `{"postgres": "down", "qdrant": "ok"}`. A service that is frozen rather than stopped is
-  reported after two seconds. It does not check the chat model.
-* **Startup**: the connection pool and the agent are created once, before the port opens,
-  and the pool is closed on shutdown. The worker and the API may start at the same time on
-  an empty database: a Postgres lock lets one of them create the checkpoint tables.
+```bash
+curl -N http://127.0.0.1:8000/api/ask \
+  -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" \
+  -d '{"session_id": "demo", "question": "How much were the new brakes for the 911?"}'
+```
+
+```
+event: tool
+data: {"tool":"search_notes","args":{"query":"new brakes 911 cost"}}
+
+event: token
+data: {"text":"The"}
+
+event: token
+data: {"text":" new"}
+
+event: done
+data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on the 911.md"]}
+```
+
+| Event | Meaning |
+|---|---|
+| `tool` | the agent is about to run a tool, with the arguments it chose |
+| `token` | the next piece of text; a remark before a tool call is sent too |
+| `done` | the whole answer without such remarks, and the notes it is based on; the end |
+| `error` | no answer: `loop`, `timeout`, `model_unavailable`, `internal` or `critical`; the end |
+
+* **Dialogs**: questions with the same `session_id` continue one dialog. They are kept
+  apart from the Telegram dialogs. A second question to a busy session gets 409.
+* **Access**: `X-API-Key` is required, and the API does not start until `API_KEY` is set.
+  The port is published only on `127.0.0.1`. The interactive documentation is open at
+  `http://localhost:8000/docs`.
+* **`GET /health`**: open without a key. It answers 200, or 503 with the name of what is
+  down: `{"postgres": "down", "qdrant": "ok", "redis": "ok"}`. It does not check the chat
+  model.
+
+### 1. Only the Answer Is Streamed
+
+* **Problem**: One model answers, grades the search results and rephrases queries, and
+  the graph streams the tokens of all three. The client would read the grader's JSON in
+  the middle of the answer.
+* **Solution**: Tokens are taken only from the `agent` node, and tool calls from the
+  updates of the graph, where their arguments are already complete. After the first
+  event the status code can no longer change, so a failure becomes an `error` event.
+
+### 2. Clients That Leave
+
+* **Problem**: When a client disconnects, FastAPI cancels the route so that every further
+  `await` in it fails. The clean-up of the graph was cut off, and the model went on
+  writing for nobody. The dialog was left with a tool call without a result, which
+  providers reject.
+* **Solution**: The agent runs in a task of its own, and the end of a dependency stops it
+  first and releases the lock of the dialog after that. The next question starts from the
+  last finished run. A server that is stopped in the middle of an answer waits for the
+  same clean-up.
+* **Trade-off**: An answer nobody waited for is lost, unlike in Telegram, where the
+  worker finishes it. A browser needs `fetch` for this API: its `EventSource` can only
+  send GET requests without headers.
 
 ---
 
@@ -408,6 +455,8 @@ route that asks the agent is next. The interactive documentation is at
   runs, tool calls and errors.
 - [x] **Phase 16: MCP Server.** Offer the note tools to MCP clients: over stdio to Claude
   Desktop, over HTTP with a token to services in the Docker network, the agent included.
+- [x] **Phase 17: HTTP API.** Ask the agent over HTTP with an API key and stream tokens and
+  tool calls as Server-Sent Events.
 
 ---
 
