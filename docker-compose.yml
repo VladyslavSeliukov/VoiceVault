@@ -114,6 +114,32 @@ services:
       - voicevault
     restart: unless-stopped
 
+  # The agent over HTTP, for programs on this machine. Without the address in "ports"
+  # Docker would open the port to the whole network.
+  api:
+    build: .
+    container_name: api
+    command: uvicorn api.main:create_app --factory --host 0.0.0.0 --port 8000
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - obsidian_vault:${OBSIDIAN_DIR}:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD-SHELL", "python -c \"from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health')\"" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - voicevault
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
