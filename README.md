@@ -266,7 +266,7 @@ echo "MCP_AUTH_TOKEN=$(openssl rand -hex 32)" >> .env
   outage. Later a failed call is an error message to the model, and the tools work again
   once the server is back. The same goes for Qdrant or Ollama behind the server: with
   `local` tools such an error stops the run and the question is retried, with `mcp` the
-  model says that the search is unavailable.
+  model is told that the search is unavailable.
 * **Trade-off**: every tool call becomes a network call, and the agent depends on one more
   service. Here both ways run the same code, so `local` stays the default. The server pays
   off when services that cannot import this code need the same tools.
