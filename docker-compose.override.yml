@@ -1,5 +1,9 @@
 x-src-volume: &src-volume "./src:/app/src"
 
+# Ports are published only on 127.0.0.1, for tools on this machine: the MCP server,
+# the eval suite, a browser. Without the address Docker opens them on every network
+# interface, and anyone in the same Wi-Fi can reach the databases.
+
 services:
   bot:
     volumes:
@@ -17,25 +21,27 @@ services:
 
   redis:
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
 
   rabbitmq:
     ports:
-      - "${RABBITMQ_PORT:-5672}:5672"
-      - "${RABBITMQ_UI_PORT:-15672}:15672"
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"
 
   postgres:
+    # Not 5432: a Postgres installed on the machine itself usually takes it.
+    # POSTGRES_PORT is the port inside the Docker network, so it does not fit here.
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PUBLISHED_PORT:-5434}:5432"
 
   qdrant:
     ports:
-      - "${QDRANT_PORT:-6333}:6333"
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
 
   prometheus:
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
 
   grafana:
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"

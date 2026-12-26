@@ -19,7 +19,6 @@ engine = create_async_engine(
     max_overflow=settings.DB_POOL_MAX_OVERFLOW,
     pool_timeout=settings.DB_POOL_TIMEOUT_SECONDS,
     pool_pre_ping=True,
-    echo=settings.ENVIRONMENT == "dev",
 )
 
 try:

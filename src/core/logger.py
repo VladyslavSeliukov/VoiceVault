@@ -78,33 +78,11 @@ class ConsoleFormatter(logging.Formatter):
         return formatter.format(record)
 
 
-def setup_logging() -> None:
-    """Configures the root logger and silences noisy third-party libraries.
+def _set_library_log_levels() -> None:
+    """Silence noisy third-party libraries to keep business logs clean.
 
-    Sets the global log level based on environment settings and applies either a
-    structured JSON formatter for production or a console formatter for local dev.
-    It also restricts verbose external dependencies to keep business logs clean.
+    SQL statements are logged only in the "dev" environment.
     """
-    try:
-        log_level = getattr(logging, settings.LOG_LEVEL.upper())
-    except AttributeError:
-        log_level = logging.INFO
-
-    root_logger = logging.getLogger()
-    root_logger.setLevel(log_level)
-
-    if root_logger.hasHandlers():
-        root_logger.handlers.clear()
-
-    handler = logging.StreamHandler(sys.stdout)
-
-    if settings.ENVIRONMENT == "prod":
-        handler.setFormatter(JsonFormatter())
-    else:
-        handler.setFormatter(ConsoleFormatter())
-
-    root_logger.addHandler(handler)
-
     noisy_loggers = [
         # HTTP & Vector DB
         "httpx",
@@ -118,12 +96,46 @@ def setup_logging() -> None:
         "aio_pika",
         "aiormq",
         # Database
-        "sqlalchemy.engine",
         "sqlalchemy.pool",
         "alembic",
     ]
     for name in noisy_loggers:
         logging.getLogger(name).setLevel(logging.WARNING)
+
+    sql_level = logging.INFO if settings.ENVIRONMENT == "dev" else logging.WARNING
+    logging.getLogger("sqlalchemy.engine").setLevel(sql_level)
+
+
+def setup_logging() -> None:
+    """Configures the root logger and silences noisy third-party libraries.
+
+    Sets the global log level based on environment settings and applies either a
+    structured JSON formatter for production or a console formatter for local dev.
+    It also restricts verbose external dependencies to keep business logs clean.
+
+    Logs go to stderr: the MCP server talks to its client over stdout, where a
+    log line would break the protocol.
+    """
+    try:
+        log_level = getattr(logging, settings.LOG_LEVEL.upper())
+    except AttributeError:
+        log_level = logging.INFO
+
+    root_logger = logging.getLogger()
+    root_logger.setLevel(log_level)
+
+    if root_logger.hasHandlers():
+        root_logger.handlers.clear()
+
+    handler = logging.StreamHandler(sys.stderr)
+
+    if settings.ENVIRONMENT == "prod":
+        handler.setFormatter(JsonFormatter())
+    else:
+        handler.setFormatter(ConsoleFormatter())
+
+    root_logger.addHandler(handler)
+    _set_library_log_levels()
 
 
 setup_logging()
