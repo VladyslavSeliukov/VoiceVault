@@ -1,10 +1,11 @@
 # Evaluation
 
-Measures VoiceVault on questions with known answers, at three levels:
+Measures VoiceVault on questions with known answers, at four levels:
 
 1. **Retrieval**: does the search find the right note?
 2. **Answers**: is the answer supported by the notes, and does it contain the facts? Compares `/rag` with the agent behind `/ask`.
-3. **Tools**: does the agent start with the right tool and the right filters? Compares Qwen with Claude Haiku.
+3. **Dialogs**: does a system understand a follow-up like "And in July?"? Compares the agent with two versions of `/rag`.
+4. **Tools**: does the agent start with the right tool and the right filters? Compares Qwen with Claude Haiku.
 
 The bot's own code is measured, not a copy of it, so a change there shows up in the numbers.
 
@@ -15,10 +16,11 @@ Everything here is synthetic: the notes, the questions and the people in them.
 | Folder | What is inside |
 |---|---|
 | `dataset/` | The questions and the notes, and the code that loads and checks them |
-| `harness/` | What every eval needs: a separate environment, the index, saving results |
+| `harness/` | What every eval needs: a separate environment, the index, saving results and progress |
 | `retrieval/` | Level 1: the search, its metrics and report |
 | `answers/` | Level 2: collecting answers, the judge and its prompts, scores |
-| `tools/` | Level 3: the agent's first tool call |
+| `dialogs/` | Level 3: how each system goes through a dialog; the judging is that of level 2 |
+| `tools/` | Level 4: the agent's first tool call |
 | `tests/` | What starts the evals: one `test_*.py` per level, and the pytest setup |
 | `results/` | Saved runs |
 
@@ -27,17 +29,28 @@ Each level has its own `schemas.py`. The unit tests of this code are in the main
 ## Data
 
 - **`dataset/vault/`**: 50 processed notes with their raw transcripts, in the format the bot writes. Some are similar on purpose, such as two outages or two car services.
-- **`dataset/dataset.yaml`**: 40 questions with the expected notes, facts, tool and, where the question implies them, filters.
+- **`dataset/dataset.yaml`**: 100 questions with the expected notes, facts, tool and, where the question implies them, filters.
+- **`dataset/dialogs.yaml`**: 25 dialogs of 2 or 3 turns. Only the last answer is judged.
 
-| Questions | Kind | Count | The search should | The answer should |
-|---|---|---|---|---|
-| Answer is in a processed note | `processed` | 20 | Find the note | State the facts |
-| Answer is only in the raw transcript | `raw_only` | 8 | Find the note made from it | State the facts, which takes reading the transcript |
-| No answer in the notes | `unanswerable` | 6 | Find nothing | Say that the notes do not have it |
-| Asks to open a note by name | `get_note` | 3 | Not measured | State the facts |
-| Asks about tags | `list_tags` | 3 | Not measured | State the facts |
+| Questions | Kind | First group | Second group | The search should | The answer should |
+|---|---|---|---|---|---|
+| Answer is in a processed note | `processed` | 20 | 30 | Find the note | State the facts |
+| Answer is only in the raw transcript | `raw_only` | 8 | 10 | Find the note made from it | State the facts, which takes reading the transcript |
+| No answer in the notes | `unanswerable` | 6 | 14 | Find nothing | Say that the notes do not have it |
+| Asks to open a note by name | `get_note` | 3 | 3 | Not measured | State the facts |
+| Asks about tags | `list_tags` | 3 | 3 | Not measured | State the facts |
 
 The last two kinds are left out of the retrieval eval: tags need no search, and a file name in the question would make the search look better than it is.
+
+The second group was written and committed before anything was measured on it. It is the fair test for whatever was chosen on the first one, such as the score threshold.
+
+| Dialogs | Kind | Count | Example of the last turn |
+|---|---|---|---|
+| Refers to the previous answer | `reference` | 8 | "And who did the work?" |
+| Same question about another date or person | `swap` | 6 | "And in July?" |
+| Narrows the search by a tag or a date | `narrow` | 4 | "Just the one from July 2026. How long did it last?" |
+| Asks about the dialog itself | `about_dialog` | 4 | "Which of the two was more expensive?" |
+| No answer in the notes | `unanswerable` | 3 | "Which hotel did we book there?" |
 
 ## Running
 
@@ -51,8 +64,9 @@ Requirements:
 
 ```bash
 uv run pytest eval/tests/test_retrieval.py -m eval   # a minute
-uv run pytest eval/tests/test_tools.py -m eval       # 25 minutes
-uv run pytest eval/tests/test_answers.py -m eval     # 3 hours
+uv run pytest eval/tests/test_tools.py -m eval       # an hour
+uv run pytest eval/tests/test_dialogs.py -m eval     # 3 hours
+uv run pytest eval/tests/test_answers.py -m eval     # 5.5 hours
 ```
 
 The times are from a run with `qwen3.5:9b` on a laptop. The suite is not part of CI.
@@ -61,10 +75,12 @@ The first run also indexes the notes, which adds up to a minute. Later runs reus
 
 Each eval prints a table and writes `results/<date>_<name>.json` with the metrics, the commit and every single result. A second run on the same day replaces the file, unless it has another `--label`: `--label small-to-big` adds the label to the file name. Low metrics do not fail the run, only a broken measurement does.
 
-Collecting answers can be stopped and started again: it continues from the last answer as long as the commit, the models and the settings are the same and nothing is uncommitted. Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
+**Every long run can be stopped at any time and started again.** Each answer, verdict and tool choice is saved at once to `eval/.progress/`, and the same command continues after the last one. A question cut off by the stop is asked again. This works as long as the commit, the models and the settings are the same and nothing is uncommitted; otherwise the run starts over, so that results of different code are not mixed.
+
+Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
 
 ```bash
-uv run pytest eval/tests/test_answers.py -m eval --answers eval/results/2026-12-25_answers.json
+uv run pytest eval/tests/test_answers.py -m eval --answers eval/results/2026-12-26_answers.json
 ```
 
 ## Retrieval
@@ -79,38 +95,38 @@ If a question expects two notes, finding one of them counts as a hit. The place 
 
 ### Baseline
 
-`qwen3-embedding:0.6b`, 5 results per question, commit `4069b06` ([results](results/2026-12-24_retrieval.json)).
+`qwen3-embedding:0.6b`, 5 results per question, commit `c0bf47a` ([results](results/2026-12-26_retrieval.json)). The 34 questions of the first group find the same notes as in the [first run](results/2026-12-24_retrieval.json).
 
 | Variant | Questions | hit@1 | hit@3 | hit@5 | MRR | empty |
 |---|---|---|---|---|---|---|
-| No threshold (the agent's search) | 28 | 68% | 96% | 100% | 0.83 | 0/6 |
-| Threshold 0.3 | 28 | 68% | 96% | 100% | 0.83 | 1/6 |
-| Threshold 0.5 | 28 | 54% | 75% | 75% | 0.64 | 5/6 |
-| Threshold 0.7 | 28 | 7% | 7% | 7% | 0.07 | 6/6 |
-| Questions with filters, not applied | 9 | 56% | 89% | 100% | 0.74 | - |
-| Questions with filters, applied | 9 | 100% | 100% | 100% | 1.00 | - |
+| No threshold (the agent's search) | 68 | 76% | 97% | 100% | 0.87 | 0/20 |
+| Threshold 0.3 | 68 | 76% | 97% | 100% | 0.87 | 4/20 |
+| Threshold 0.5 | 68 | 69% | 82% | 82% | 0.76 | 14/20 |
+| Threshold 0.7 | 68 | 15% | 15% | 15% | 0.15 | 20/20 |
+| Questions with filters, not applied | 15 | 53% | 87% | 100% | 0.73 | - |
+| Questions with filters, applied | 15 | 100% | 100% | 100% | 1.00 | - |
+| Second group, 3 notes, threshold 0.3 | 40 | 82% | 98% | 98% | 0.90 | 3/14 |
+| Second group, 3 notes, threshold 0.4 | 40 | 82% | 98% | 98% | 0.90 | 5/14 |
 
 An expected note is always among the first five, so hit@5 cannot show an improvement. hit@1 and MRR can.
 
 ### Findings
 
-#### The score threshold was dropping answers
+#### The threshold is now 0.4
 
-`/rag` used a threshold of 0.5. It removed every expected note in 7 of 28 questions, so the user would get "nothing found" or an answer based on other notes, with no error in the log.
+`/rag` first used 0.5, which removed every expected note in 7 of the 28 questions of the first group, with no error in the log. 0.3 removed none. On the same questions 0.4 looked better still, but a value picked on the questions it is judged by proves little.
 
-The default is now 0.3, which removes none of them. `/rag` still misses one, because it takes only three notes and the expected one is fifth. The price is that it filters little: only one of the six unanswerable questions comes back empty. A lost note cannot be recovered, while an irrelevant one still meets the prompt, which tells the model to answer only from the notes.
+The second group settles it. The rule was set before: 0.4 only if it loses no more expected notes than 0.3. With the three notes that `/rag` takes, both find a note for 39 of 40 questions. For the question they miss the note is fourth. Of the 14 questions without an answer 0.4 leaves 5 empty, 0.3 leaves 3.
 
-No threshold solves this completely. "What did I give Claire for her birthday?" has no answer, but the note about her Mother's Day gift scores 0.66, higher than most correct notes.
-
-The agent's search has no threshold. It grades the found notes with a model instead.
+The margin is small: the lowest score of an expected note is 0.426, and at 0.45 one more question is lost. No threshold solves the rest: "What did I give Claire for her birthday?" has no answer, but the note about her Mother's Day gift scores 0.66, higher than many correct notes. The agent's search has no threshold. It grades the found notes with a model instead.
 
 #### Filters fix questions about dates
 
-The vectors capture the topic much better than the date. Without filters, the April outage comes before the July one when the question is about July. With the right filter, all nine questions have an expected note in first place.
+The vectors capture the topic much better than the date. Without filters, the April outage comes before the July one when the question is about July. With the right filter, all 15 questions have an expected note in first place.
 
 This is the best case. The filters come from the dataset, not from the agent, and they leave only 1 to 7 notes to choose from. How often the agent sets them itself is measured [below](#tools).
 
-#### The five worst questions
+#### The worst questions of the first group
 
 No question missed completely. In these the expected note lost to another one by the widest margin:
 
@@ -126,7 +142,7 @@ The month is often spelled out only in the title, and the title is not part of t
 
 ## Answers
 
-Both systems answer all 40 questions twice. For every answer the judge, Claude Haiku, gives two verdicts in separate calls:
+Both systems answer every question twice. For every answer the judge, Claude Haiku, gives two verdicts in separate calls:
 
 - **faithful**: share of the answer's claims that are supported by the notes the system saw. It does not show whether the question was answered.
 - **facts**: share of the expected facts that the answer states. For a question without an answer the only expected fact is that the answer says so.
@@ -147,9 +163,37 @@ An error instead of an answer counts as no facts and is left out of **faithful**
 
 **faithful** is probably too low. A review of 20 other claims the judge rejected, also done with Claude Code, found 8 right, 8 wrong and 4 debatable. The wrong ones are mostly words repeated from the question. They hit the agent more often, because its answers say more.
 
+### Baseline
+
+100 questions, `qwen3.5:9b` without reasoning, commit `c9fd21c` ([answers](results/2026-12-26_answers.json), [scores](results/2026-12-26_scores.json)). Average of two runs, with the range in brackets if they differ.
+
+| Questions | System | faithful | facts | Errors | Seconds |
+|---|---|---|---|---|---|
+| `processed` (50) | RAG | 98% (97-98) | 98% | 0 | 26 |
+| | Agent | 97% (96-97) | 96% (94-98) | 0 | 52 |
+| `raw_only` (18) | RAG | 99% (99-100) | 94% | 0 | 24 |
+| | Agent | 84% (84-85) | 25% (22-28) | 0 | 82 |
+| `unanswerable` (20) | RAG | 100% (99-100) | 100% | 0 | 13 |
+| | Agent | 90% | 88% (85-90) | 0 | 108 |
+| `get_note` (6) | RAG | 100% | 100% | 0 | 24 |
+| | Agent | 94% (89-98) | 96% (92-100) | 0 | 32 |
+| `list_tags` (6) | RAG | 100% | 17% | 0 | 1 |
+| | Agent | 71% (58-83) | 77% (70-83) | 0 | 26 |
+
+Errors are counted over both runs, seconds are the median. Judging all 400 answers took 1,097,393 input and 103,529 output tokens of `claude-haiku-5-5`, about $0.16 at $0.10 and $0.50 per million. The answers themselves are free, the model is local.
+
+The two groups compared, over all kinds of questions:
+
+| Group | RAG facts | Agent facts |
+|---|---|---|
+| First (40) | 90% | 77% (74-80) |
+| Second (60) | 95% | 82% (82-83) |
+
+`/rag` is not better on the questions it was tuned on, so the settings do not just fit those.
+
 ### Small-to-big
 
-The search compares the question with short processed notes. With small-to-big, `/rag` then gives the model each found note together with its raw transcript, and the agent can ask for a transcript with `include_raw`.
+Measured on the 40 questions of the first group, with the threshold still at 0.3. The search compares the question with short processed notes. With small-to-big, `/rag` then gives the model each found note together with its raw transcript, and the agent can ask for a transcript with `include_raw`.
 
 `qwen3.5:9b` answers without reasoning. Before: commit `242a4a8` ([answers](results/2026-12-25_answers.json), [scores](results/2026-12-25_scores.json)). After: commit `87e8d68` ([answers](results/2026-12-26_answers-small-to-big.json), [scores](results/2026-12-26_scores-small-to-big.json)). Average of two runs, with the range in brackets if they differ.
 
@@ -182,83 +226,142 @@ The time is a cautious estimate: another project used the laptop during part of 
 
 ### Findings
 
+The numbers are from the 100 questions unless a finding says otherwise.
+
 #### Transcripts help only when they are always there
 
-`/rag` attaches the transcripts itself and stated the missing detail in all 16 answers to `raw_only` questions. The agent has to ask for a transcript. It did so in 5 of 16 runs and was right in all 5. In the other 11 it answered without one, although the description of `get_note` says to open the transcript before giving up.
+`/rag` attaches the transcripts itself and stated the missing detail in 34 of 36 answers to `raw_only` questions. The other two are one question whose note the search does not find among the first three. The agent has to ask for a transcript. It did so in 10 of 36 runs and was right in 9 of them. In the other 26 it never gave the detail, although the description of `get_note` says to open the transcript before giving up.
 
 So the 9B model reads a transcript well, but does not know when it needs one. What the code always does is more reliable here than what the model has to decide.
 
 #### More text costs little accuracy
 
-A small model could lose a fact in the middle of a longer text. That did not happen: `/rag` states the same facts as before on `processed`, `unanswerable` and `get_note` questions.
+A small model could lose a fact in the middle of a longer text. That did not happen when small-to-big was added: on the first group `/rag` states the same facts as before on `processed`, `unanswerable` and `get_note` questions.
 
-**faithful** on `processed` fell from 100% to 97%, because of 7 rejected claims in 40 answers. Checked against the notes with Claude Code, 2 are real mistakes: in both runs the answer calls a bumper scratch repaired and its repair pending in the same sentence. Of the other 5, 2 are supported by the notes and 3 are debatable.
+**faithful** on `processed` fell from 100% to 97% in that run, because of 7 rejected claims in 40 answers. Checked against the notes with Claude Code, 2 are real mistakes: in both runs the answer calls a bumper scratch repaired and its repair pending in the same sentence. Of the other 5, 2 are supported by the notes and 3 are debatable.
 
-#### For looking up a fact, `/rag` is the better choice
+#### For a single question, `/rag` is the better choice
 
-Where the answer is in a note, both state about the same share of facts, and the agent takes twice as long (three times before small-to-big). A search takes it at least three model calls: choose a tool, grade the results, answer.
+It states more facts, invents less and is two to eight times faster, except for questions about tags. The systems differ on 31 of the 100 questions:
 
-The facts differ on these questions:
-
-| Question | Better | Why |
+| Questions | Better | Why |
 |---|---|---|
-| 6 of the 8 `raw_only` questions | RAG | The agent did not open the transcript in one or both runs |
-| A birthday gift that is not in the notes | RAG | The agent presents a Mother's Day gift as the answer |
-| Main points of the podcast notes | RAG | In one of two runs the agent left out a point |
+| 17 of the 18 `raw_only` | RAG | The agent did not open the transcript in one or both runs |
+| 4 `processed`, each in one of two runs | RAG | Twice the agent answered without searching, twice it missed the fact |
+| 4 `unanswerable` | RAG | In three the agent takes something similar for the answer: a Mother's Day gift for a birthday gift, the trip to Maine for the anniversary, the user's car for Claire's. In one it says that it cannot see the notes |
+| 1 `get_note`, in one run | RAG | The agent left out a point |
 | The April car service | Agent | It filters by date. For `/rag` the note is fifth, and it takes three |
-| Two questions about which tags exist | Neither | `/rag` sees only the tags of the three notes it found. The agent can request the list, but often did not, see below |
+| The mileage in September | Agent, in one of two runs | The same reason |
+| 4 of the 6 about tags | Agent | It can request the list. `/rag` has no access to it, and since the threshold is 0.4 it mostly finds no notes for such a question |
 
-These numbers cannot settle whether the agent is needed. Every question is asked on its own, while follow-up questions, which only the agent supports, are not measured. [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92) includes 25 dialogs and a rule for the decision.
+#### When the agent does not look, it makes things up
 
-#### The agent sometimes makes up the list of tags
+In 10 of 200 answers it called no tool. Four times it said that it knows nothing about the topic. Six times it invented the answer: three lists of tags, such as "gym" and "movies", and three details together with a note that does not exist:
 
-In 3 of the 4 answers to "What tags do I have?" and "Which categories can my notes be filed under?" the agent did not call `list_tags` and invented the tags, such as "gym" or "recipes". Before small-to-big all 4 were right.
+> I found a note mentioning your dad's operation and a surgeon: "Dr. Sarah Jenkins". This information is from the note `Dad's surgery.md`.
 
-The new description of `get_note` is not the reason. In a separate check Qwen got the three questions about tags 30 times each with the old and the new description, and skipped the tool 21 and 25 times out of 90. Such a difference is chance. So the 100% before was luck, and the agent cannot be trusted with these questions: about one time in four it answers without looking.
+There is no such note, and the surgeon is Dr. Feldman. The bot lists the notes an answer is based on, and here that list is empty, which is the only sign for the user.
 
-#### Neither invents what only the transcript knows
+Questions about tags are hit most. In a separate check Qwen got three of them 90 times and skipped the tool in 25 cases. With the description `get_note` had before small-to-big it was 21 of 90, so the longer description is not the reason.
 
-When a system did not see the transcript, it said that the detail is not in the notes and did not make up a name, price or date. That holds for all 32 answers before small-to-big and for the 11 of the agent after it.
+When the systems did look and the detail was not in what they saw, they said so.
 
 #### The agent crashed on a search without words
 
 "Look at my notes tagged car..." ended with an error in both runs before small-to-big. Qwen calls the search with a tag but without a query. The tool rejects that and asks to fix the call, and sometimes the model then sent an empty query. It was accepted, its vector has no dimensions, and Qdrant returned an error.
 
-An empty query is now rejected as well ([#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94)). The results above are from before this fix; in the runs after small-to-big the model happened to send a real query.
+An empty query is now rejected as well ([#94](https://github.com/VladyslavSeliukov/VoiceVault/issues/94)). In the 200 answers and 50 dialogs measured since then the agent did not fail once.
 
 #### The agent takes the date of a note for the date of the event
 
 It answers that the brakes were replaced on May 16, but the note gives no date. May 16 is the day it was recorded: the search results show it as `created`, and the agent repeats it as a fact.
 
+## Dialogs
+
+25 dialogs, two runs, commit `c9fd21c` ([answers](results/2026-12-26_dialog-answers.json), [scores](results/2026-12-26_dialog-scores.json)). Three systems answer the last turn:
+
+- **RAG**: `/rag` as it is. It has no memory, so it gets only the last turn.
+- **RAG + rewriting**: one model call turns a follow-up into a question that makes sense alone, then `/rag` answers it. This is an experiment in `dialogs/`, the bot does not have it.
+- **Agent**: `/ask` with the whole dialog.
+
+The judge gets the last turn written out in full, the systems do not. The time is that of the last answer, rewriting included.
+
+| Dialogs | System | faithful | facts | Errors | Seconds |
+|---|---|---|---|---|---|
+| `reference` (8) | RAG | 97% (96-98) | 12% | 0 | 9 |
+| | RAG + rewriting | 93% (90-96) | 94% (88-100) | 0 | 33 |
+| | Agent | 98% (97-100) | 56% (50-62) | 0 | 33 |
+| `swap` (6) | RAG | 98% (98-99) | 33% | 0 | 1 |
+| | RAG + rewriting | 98% (96-100) | 92% (83-100) | 0 | 35 |
+| | Agent | 96% (94-97) | 100% | 0 | 65 |
+| `narrow` (4) | RAG | 97% (96-98) | 0% | 0 | 33 |
+| | RAG + rewriting | 97% (94-100) | 75% | 0 | 32 |
+| | Agent | 100% | 88% (75-100) | 0 | 48 |
+| `about_dialog` (4) | RAG | 94% (88-100) | 0% | 0 | 8 |
+| | RAG + rewriting | 98% (96-100) | 75% | 0 | 39 |
+| | Agent | 96% (92-100) | 62% (50-75) | 0 | 30 |
+| `unanswerable` (3) | RAG | 100% | 100% | 0 | 1 |
+| | RAG + rewriting | 100% | 100% | 0 | 23 |
+| | Agent | 97% (93-100) | 100% | 0 | 44 |
+| **All (25)** | RAG | 97% (96-98) | **24%** | 0 | 1 |
+| | RAG + rewriting | 96% (95-98) | **88%** | 0 | 34 |
+| | Agent | 97% (96-99) | **78%** (76-80) | 0 | 41 (32-49) |
+
+Judging took 406,657 input and 42,090 output tokens, about $0.06.
+
+### Findings
+
+#### By the rule set before the run, the agent does not earn its place
+
+The rule in [#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92): the agent stays if it states clearly more facts on the dialogs than `/rag` with rewriting, by more than the two runs differ. It states fewer, 78% against 88%, and is not faster. So the rewriting step should go into `/rag`, and removing the agent is to be considered. Neither is done yet.
+
+#### Memory is not what the agent loses by
+
+It understands follow-ups as well as the rewriting does. The difference comes from four dialogs whose last answer is only in a transcript:
+
+| Dialogs | RAG + rewriting | Agent |
+|---|---|---|
+| 4 that need a transcript, 2 runs | 7 of 8 | 1 of 8 |
+| The other 21, 2 runs | 37 of 42 | 38 of 42 |
+
+It is the same weakness as with single questions. An agent that always got the transcripts might catch up, but that is not measured.
+
+#### Where the rewriting fails
+
+- **It can lose the topic.** "And in July?" after a question about an outage once became "What went wrong in July 2026?", and the search found other notes.
+- **It cannot filter.** For "Only the notes tagged car from May 2026" the agent sets the tag and the dates, while `/rag` searches by meaning only and misses the note in both runs.
+- **One dialog is ambiguous.** "What is the difference between them?" was meant about two prices, but all systems compare the contractors. It counts as a miss for all three and was not reworded after the run.
+
 ## Tools
 
-Only the first step of the agent runs, and the tool is not executed. Two runs over all 40 questions, before (`74579f2`, [results](results/2026-12-25_tools.json)) and after (`87e8d68`, [results](results/2026-12-26_tools-small-to-big.json)) the agent got `include_raw` and a longer description of `get_note`.
+Only the first step of the agent runs, and the tool is not executed. Two runs over all 100 questions, commit `c9fd21c` ([results](results/2026-12-26_tools.json)).
 
 - **right tool**: share of questions where the first call is the expected tool.
-- **filters set**: share of the 9 questions naming a tag or a date where the search has exactly these filters.
-- **none invented**: share of the other 25 search questions where the search has no filters.
+- **filters set**: share of the 15 questions naming a tag or a date where the search has exactly these filters.
+- **none invented**: share of the other 73 search questions where the search has no filters.
 
 A question where the agent did not search counts as wrong in both.
 
-| Model | right tool before | after | filters set before | after | none invented before | after |
-|---|---|---|---|---|---|---|
-| `qwen3.5:9b` | 95% | 95% | 56% | 56% | 98% (96-100) | 94% (92-96) |
-| `claude-haiku-5-5` | 100% | 100% | 78% | 78% | 100% | 100% |
+| Model | right tool | filters set | none invented |
+|---|---|---|---|
+| `qwen3.5:9b` | 96% (94-98) | 57% (53-60) | 95% (92-97) |
+| `claude-haiku-5-5` | 100% | 87% | 98% (97-99) |
 
-Claude used about 100,000 input and 6,000 output tokens per run of the eval, about $0.01.
+Claude used 258,808 input and 15,347 output tokens, about $0.03.
 
-- **The new description did not change the choice of the first tool.** For Qwen **none invented** fell by 2 of 50 answers, from one miss to three. In all of them it called no tool; it never set a wrong filter.
-- **Dates work, tags do not.** Both models turn "in July 2026" into the right days. Both ignore the tag in "my running notes" and "check my finance notes".
-- **Qwen sometimes answers without looking.** That happened in 4 of 80 cases before the change and in 3 of 80 after it, although every question needs a tool. What it leads to is described [above](#the-agent-sometimes-makes-up-the-list-of-tags).
-- **A wrong filter is worse than none**, because it hides the note. That did not happen: the mistakes were missing filters, not wrong ones.
+- **Dates work, tags often do not.** Both models turn "in July 2026" into the right days, Qwen with a few misses. Qwen ignores the tag in "check my finance notes" and "my health notes" every time. Claude uses the first and ignores the second.
+- **Qwen sometimes answers without looking**, in 8 of 200 cases, although every question needs a tool. What it leads to is described [above](#when-the-agent-does-not-look-it-makes-things-up).
+- **A wrong filter is worse than none**, because it hides the note. That did not happen. The only filters nobody asked for are the dates of a whole year, twice for Qwen and three times for Claude. In four of these five cases the question says "this year", so it is rather the dataset that should expect them.
+
+On the first 40 questions the eval also ran before (`74579f2`, [results](results/2026-12-25_tools.json)) and after (`87e8d68`, [results](results/2026-12-26_tools-small-to-big.json)) the agent got `include_raw` and a longer description of `get_note`. The choice of the first tool stayed the same: 95% for Qwen and 100% for Claude both times.
 
 ## Limits
 
-- **Small set.** In the retrieval eval one question is 3.6 points of hit@k, or 11 points for the questions with filters. A difference of one question proves nothing.
-- **Risk of overfitting.** The threshold was compared on the same questions the table reports. A value tuned to two decimals would fit these 34 questions, not new ones. For the same reason, questions are not reworded after a miss.
+- **Still a small set.** In the retrieval eval one question is 1.5 points of hit@k, or 7 points for the questions with filters. A difference of one question proves nothing.
+- **Risk of overfitting.** The second group was fair for the threshold only once. A next choice made on these 100 questions needs new ones to prove it. For the same reason, questions are not reworded after a miss.
 - **Synthetic notes.** They are cleaner and more alike than real recordings, so scores on a real vault will differ.
-- **Two runs.** They show how much the answers vary, but are too few for small differences: one `processed` question is 5 points of **facts**.
+- **Two runs.** They show how much the answers vary, but are too few for small differences: one `raw_only` question is 6 points of **facts**.
 - **One model wrote it all.** The notes, the questions and the expected facts were written with Claude, and Claude is the judge.
-- **No dialogs.** Every question is asked on its own, so the memory of the agent is not measured ([#92](https://github.com/VladyslavSeliukov/VoiceVault/issues/92)).
+- **Few dialogs.** There are 3 to 8 of a kind, so one dialog is up to 33 points of its row. Only the total is worth comparing. All are short, and the memory of a long dialog is not measured.
 - **First call only.** The tool eval does not show whether the agent recovers from a wrong first step.
 - **One try.** The bot retries a failed agent run up to three times, the eval does not.
