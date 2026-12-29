@@ -20,13 +20,17 @@ pytestmark = pytest.mark.eval
 
 
 async def test_prompts(
-    agent_tools: list[BaseTool], label: str, capsys: pytest.CaptureFixture[str]
+    request: pytest.FixtureRequest,
+    agent_tools: list[BaseTool],
+    label: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Compares the versions of the agent's prompt as experiments in Langfuse.
 
     All runs go at the same time, so an outage or a slow hour of the model hits every
     version alike. That needs a model behind an API: a local one would only queue the
-    questions up. Low metrics do not fail the test: this is a measurement.
+    questions up. With `--prompt` only that version runs. Low metrics do not fail the
+    test: this is a measurement.
     """
     if not settings.LANGFUSE_ENABLED or settings.AGENT_PROVIDER == "ollama":
         pytest.skip("needs LANGFUSE_ENABLED=true and AGENT_PROVIDER=anthropic")
@@ -35,6 +39,8 @@ async def test_prompts(
     client = langfuse_client()
     sync_dataset(client, cases)
     dataset = client.get_dataset(DATASET_NAME)
+    only = request.config.getoption("--prompt")
+    prompts = {only: AGENT_PROMPTS[only]} if only else AGENT_PROMPTS
     model, judge = get_chat_model("agent"), get_chat_model("judge")
     runs = [
         PromptRun(
@@ -44,9 +50,7 @@ async def test_prompts(
             version=version,
             number=number,
         )
-        for number, (version, prompt) in product(
-            range(1, RUNS + 1), AGENT_PROMPTS.items()
-        )
+        for number, (version, prompt) in product(range(1, RUNS + 1), prompts.items())
     ]
     commit = current_commit(EVAL_DIR.parent)
     metadata = {"commit": commit, "model": settings.ANTHROPIC_MODEL}

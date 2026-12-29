@@ -50,7 +50,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
     parser.addoption(
         "--prompt",
-        help="give the agent this version of its prompt instead of the bot's",
+        help="run the agent only with this version of its prompt",
     )
     parser.addoption(
         "--provider",
