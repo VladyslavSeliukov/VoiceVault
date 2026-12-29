@@ -30,6 +30,8 @@ dependencies = [
     "langgraph-checkpoint-postgres>=3.2,<4",
     "fastmcp>=4.2,<5",
     "langchain[mcp]>=1.4,<2",
+    "fastapi>=0.135,<1",
+    "uvicorn[standard]>=0.58,<1",
 ]
 
 [dependency-groups]

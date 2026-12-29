@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from contextlib import aclosing
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -319,6 +320,30 @@ async def test_retry_after_crash_continues_same_question(publish: AsyncMock) -> 
     crashing, _ = _graph(saver, _call_echo())  # no reply left after the tool step
     with pytest.raises(IndexError):
         await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=crashing)
+    graph, model = _graph(saver, AIMessage("done"))
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    assert _contents(model, 0) == ["q", "tool_call", "echo:hi"]
+    assert publish.call_args.args[0].answer == "done"
+
+
+async def test_retry_after_crash_between_steps_is_not_taken_for_an_answer(
+    publish: AsyncMock,
+) -> None:
+    """Verifies a run cut off before its step was saved goes on instead of ending.
+
+    The model has replied with a tool call, but the next step is not there yet. In
+    this combination of stream modes LangGraph reports an update before saving it.
+    """
+    saver = InMemorySaver()
+    crashing, _ = _graph(saver, _call_echo())
+    question = new_question(HumanMessage("q", id="ask-100"))
+    parts: Any = crashing.astream(question, CONFIG, stream_mode=["messages", "updates"])
+    async with aclosing(parts):
+        async for mode, _ in parts:
+            if mode == "updates":
+                break
     graph, model = _graph(saver, AIMessage("done"))
 
     await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)

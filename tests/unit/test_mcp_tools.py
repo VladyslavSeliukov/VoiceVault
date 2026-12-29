@@ -1,14 +1,12 @@
 import asyncio
 import os
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
 
 import pytest
-import uvicorn
 from fastmcp import Client
 from fastmcp.utilities.http import find_available_port
 from fastmcp.utilities.tests import asgi_server
@@ -28,6 +26,7 @@ from modules.ai.agent.state import new_question
 from modules.ai.tools import texts
 from modules.ai.tools.mcp import build_mcp_client, load_mcp_tools
 from modules.vector.schemas import NoteHit
+from tests.helpers import serve
 from tests.unit.test_agent_graph import ScriptedChatModel
 
 TOKEN = os.environ["MCP_AUTH_TOKEN"]
@@ -89,32 +88,6 @@ async def _reply(tools: list[BaseTool], name: str, **args: Any) -> dict[str, Any
     message = await next(tool for tool in tools if tool.name == name).ainvoke(call)
     assert isinstance(message, ToolMessage)
     return message.model_dump(exclude={"id"})
-
-
-@asynccontextmanager
-async def _server_on(port: int) -> AsyncGenerator[None, None]:
-    """Run the server on a real port and stop it the way Docker does.
-
-    run_server_async of FastMCP leaves the port taken, so it cannot restart.
-
-    Args:
-        port: Port to listen on.
-
-    Yields:
-        Nothing, once the server accepts connections.
-    """
-    server = uvicorn.Server(
-        uvicorn.Config(mcp.http_app(), port=port, log_level="error")
-    )
-    serving = asyncio.create_task(server.serve())
-    async with asyncio.timeout(5):
-        while not server.started:
-            await asyncio.sleep(0.01)
-    try:
-        yield
-    finally:
-        server.should_exit = True
-        await serving
 
 
 def _call(name: str, **args: Any) -> AIMessage:
@@ -254,12 +227,12 @@ async def test_tools_survive_a_server_restart() -> None:
     have to be restarted with it.
     """
     port = find_available_port()
-    async with _server_on(port):
+    async with serve(mcp.http_app(), port):
         client = Client(f"http://127.0.0.1:{port}/mcp", auth=TOKEN)
         tools = await load_mcp_tools(client)
 
     stopped = await _reply(tools, "get_note", filename="Gym plan.md")
-    async with _server_on(port):
+    async with serve(mcp.http_app(), port):
         back = await _reply(tools, "get_note", filename="Gym plan.md")
 
     assert stopped["status"] == "error"
@@ -276,7 +249,7 @@ async def test_agent_loads_its_tools_from_the_server_in_settings(
     monkeypatch.setattr(settings, "AGENT_TOOLS_SOURCE", "mcp")
     monkeypatch.setattr(settings, "MCP_SERVER_URL", f"http://127.0.0.1:{port}/mcp")
 
-    async with _server_on(port):
+    async with serve(mcp.http_app(), port):
         tools = await load_agent_tools()
 
     assert [tool.name for tool in tools] == [tool.name for tool in AGENT_TOOLS]
@@ -312,7 +285,7 @@ async def test_slow_server_does_not_hold_the_agent(
     monkeypatch.setattr(settings, "MCP_SERVER_URL", f"http://127.0.0.1:{port}/mcp")
     monkeypatch.setattr(settings, "MCP_TIMEOUT", 0.5)
 
-    async with _server_on(port):
+    async with serve(mcp.http_app(), port):
         tools = await load_mcp_tools(build_mcp_client())
         reply = await _reply(tools, "search_notes", query="gym")
 

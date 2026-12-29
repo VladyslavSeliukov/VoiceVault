@@ -11,6 +11,10 @@ scrape_configs:
     static_configs:
       - targets: [ 'worker:9091' ]
 
+  - job_name: 'voicevault_api'
+    static_configs:
+      - targets: [ 'api:9092' ]
+
   - job_name: 'rabbitmq'
     static_configs:
       - targets: [ 'rabbitmq:15692' ]

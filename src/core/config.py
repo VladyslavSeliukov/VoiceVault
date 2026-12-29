@@ -1,4 +1,4 @@
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from urllib.parse import quote
 
 from pydantic import Field, SecretStr, model_validator
@@ -7,6 +7,10 @@ from pydantic_settings import BaseSettings
 ChatProvider = Literal["ollama", "anthropic"]
 McpTransport = Literal["stdio", "http"]
 ToolsSource = Literal["local", "mcp"]
+
+# A secret that another program sends with every request. Nobody types it in, so it
+# can be long enough that guessing makes no sense.
+SharedSecret = Annotated[SecretStr, Field(min_length=32)]
 
 # Graph steps one rewrite adds: rewrite_query, agent, tools, grade_documents.
 AGENT_STEPS_PER_REWRITE = 4
@@ -27,6 +31,8 @@ class Settings(BaseSettings):
             metrics.
         METRICS_PORT_WORKER: The network port on which the background worker exposes
             Prometheus metrics.
+        METRICS_PORT_API: The network port on which the HTTP API exposes Prometheus
+            metrics; not the port that answers questions.
 
         GRAFANA_ADMIN_USER: The initial username for logging into the Grafana dashboard.
         GRAFANA_ADMIN_PASSWORD: The initial password for logging into the Grafana
@@ -85,9 +91,9 @@ class Settings(BaseSettings):
         AGENT_TRANSCRIPT_MAX_TOKENS: The estimated size of a raw transcript the agent
             or an MCP client may open with a note; a longer one is cut.
         AGENT_CHECKPOINT_POOL_MIN_SIZE: The number of Postgres connections the
-            agent checkpointer keeps open in each worker process.
+            agent checkpointer keeps open in each process that runs the agent.
         AGENT_CHECKPOINT_POOL_MAX_SIZE: The maximum number of Postgres connections
-            the agent checkpointer may open in each worker process.
+            the agent checkpointer may open in each process that runs the agent.
         IDEMPOTENCY_TTL_SECONDS: The time-to-live in seconds for idempotency locks to
             prevent duplicate tasks.
 
@@ -135,6 +141,9 @@ class Settings(BaseSettings):
         MCP_SERVER_URL: The address at which the worker finds the MCP server.
         MCP_TIMEOUT: The timeout in seconds for one MCP request, embedding included.
 
+        API_KEY: The secret every client of the HTTP API has to send. Only the API
+            needs it, and it does not start without one.
+
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
         RABBITMQ_URL: Dynamically constructs the AMQP connection string for RabbitMQ.
@@ -149,6 +158,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
     METRICS_PORT_BOT: int = 9090
     METRICS_PORT_WORKER: int = 9091
+    METRICS_PORT_API: int = 9092
 
     GRAFANA_ADMIN_USER: str = "admin"
     GRAFANA_ADMIN_PASSWORD: str = "admin"
@@ -221,9 +231,11 @@ class Settings(BaseSettings):
     MCP_TRANSPORT: McpTransport = "stdio"
     MCP_HOST: str = "127.0.0.1"
     MCP_PORT: int = 8000
-    MCP_AUTH_TOKEN: SecretStr | None = Field(default=None, min_length=32)
+    MCP_AUTH_TOKEN: SharedSecret | None = None
     MCP_SERVER_URL: str = "http://mcp:8000/mcp"
     MCP_TIMEOUT: float = 60.0
+
+    API_KEY: SharedSecret | None = None
 
     @model_validator(mode="after")
     def _check_agent_recursion_limit(self) -> Self:

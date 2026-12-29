@@ -52,8 +52,20 @@ class LLMConfigurationError(VoiceVaultError):
     pass
 
 
+class ApiConfigurationError(VoiceVaultError):
+    """Raised when the HTTP API is started without the settings it needs."""
+
+    pass
+
+
 class AgentError(VoiceVaultError):
     """Raised when the agent fails to answer the user's question."""
+
+    pass
+
+
+class AgentBusyError(AgentError):
+    """Raised when another question of the same conversation is still running."""
 
     pass
 
