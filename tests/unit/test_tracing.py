@@ -103,11 +103,12 @@ async def test_runs_at_the_same_time_stay_apart(traces: Traces) -> None:
     assert {session for _, session in traces_and_sessions} == {"1:0", "2:0", "3:0"}
 
 
-async def test_steps_of_other_libraries_are_not_sent(traces: Traces) -> None:
+def test_steps_of_other_libraries_are_not_sent(traces: Traces) -> None:
     """Verifies FastMCP cannot add traces of its own next to ours."""
     _config()
     resources = tracing.langfuse_client()._resources
-    assert resources and resources.tracer_provider
+    assert resources
+    assert resources.tracer_provider
     other = resources.tracer_provider.get_tracer("fastmcp")
 
     with other.start_as_current_span(
@@ -118,7 +119,8 @@ async def test_steps_of_other_libraries_are_not_sent(traces: Traces) -> None:
     assert traces() == []
 
 
-async def test_stop_sends_what_is_left(mocker: Any, traces: Traces) -> None:
+@pytest.mark.usefixtures("traces")
+async def test_stop_sends_what_is_left(mocker: Any) -> None:
     """Verifies the client is stopped, which also empties its memory."""
     _config()
     shutdown = mocker.patch.object(Langfuse, "shutdown")

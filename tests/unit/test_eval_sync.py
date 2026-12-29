@@ -18,6 +18,7 @@ class FakeLangfuse:
     """
 
     def __init__(self) -> None:
+        """Start with an empty dataset."""
         self.items: dict[str, dict[str, Any]] = {}
         self.writes = 0
 

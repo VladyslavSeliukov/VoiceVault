@@ -1,5 +1,6 @@
 import asyncio
 from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass, field
 from functools import wraps
 from typing import Any
 
@@ -65,6 +66,7 @@ def _in_this_loop[R](
     return call
 
 
+@dataclass(kw_only=True)
 class PromptRun:
     """One pass of all questions through the agent with one version of the prompt.
 
@@ -72,6 +74,9 @@ class PromptRun:
     behind them and the verdicts are kept here, to be saved like those of any eval.
 
     Attributes:
+        graph: The agent graph built with this version of the prompt.
+        judge: The judge, from get_chat_model("judge").
+        cases: The questions the dataset was made from.
         version: Version of the prompt.
         number: Number of the run with this version, from 1.
         answers: What the agent replied.
@@ -79,32 +84,25 @@ class PromptRun:
         usage: How many tokens the judge has used.
     """
 
-    def __init__(
-        self,
-        *,
-        graph: AgentGraph,
-        judge: BaseChatModel,
-        cases: Sequence[EvalCase],
-        version: str,
-        number: int,
-    ) -> None:
-        """Prepare a run.
+    graph: AgentGraph
+    judge: BaseChatModel
+    cases: Sequence[EvalCase]
+    version: str
+    number: int
+    answers: dict[str, SystemAnswer] = field(default_factory=dict, init=False)
+    scores: dict[str, AnswerScore] = field(default_factory=dict, init=False)
+    usage: list[TokenUsage] = field(default_factory=list, init=False)
+
+    def _case_of(self, metadata: dict[str, Any]) -> EvalCase:
+        """Find the question a dataset item was made from.
 
         Args:
-            graph: The agent graph built with this version of the prompt.
-            judge: The judge, from get_chat_model("judge").
-            cases: The questions the dataset was made from.
-            version: Version of the prompt.
-            number: Number of the run with this version, from 1.
+            metadata: Metadata of the item.
+
+        Returns:
+            The question.
         """
-        self.version = version
-        self.number = number
-        self.answers: dict[str, SystemAnswer] = {}
-        self.scores: dict[str, AnswerScore] = {}
-        self.usage: list[TokenUsage] = []
-        self._graph = graph
-        self._judge = judge
-        self._cases = {case.id: case for case in cases}
+        return next(case for case in self.cases if case.id == metadata["case_id"])
 
     async def answer(self, *, item: Any, **_: Any) -> str:
         """Ask the agent the question of a dataset item.
@@ -116,10 +114,10 @@ class PromptRun:
         Returns:
             The answer, or the error the user would get instead of it.
         """
-        case = self._cases[item.metadata["case_id"]]
+        case = self._case_of(item.metadata)
         answer = await record_answer(
             "agent",
-            lambda one: ask_agent(self._graph, one, self.version),
+            lambda one: ask_agent(self.graph, one, self.version),
             case,
             self.number,
         )
@@ -137,9 +135,9 @@ class PromptRun:
             The scores with the reasons for them; a failed question has no
             faithfulness, since there is nothing to check.
         """
-        case = self._cases[metadata["case_id"]]
+        case = self._case_of(metadata)
         with get_usage_metadata_callback() as used:
-            score = await judge_answer(self._judge, case, self.answers[case.id])
+            score = await judge_answer(self.judge, case, self.answers[case.id])
         self.usage = add_usage(self.usage, used.usage_metadata)
         self.scores[case.id] = score
 
@@ -187,7 +185,7 @@ class PromptRun:
             max_concurrency=CONCURRENCY,
             metadata={**metadata, "prompt": self.version},
         )
-        lost = sorted(self._cases.keys() - self.scores.keys())
+        lost = sorted({case.id for case in self.cases} - self.scores.keys())
         if lost:
             raise RuntimeError(f"No verdict on {len(lost)} questions: {lost}")
         url: str | None = result.experiment_url

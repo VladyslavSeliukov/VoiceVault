@@ -96,7 +96,6 @@ async def evaluate[Q: Question](
     *,
     prefix: str = "",
     label: str = "",
-    answers_file: Path | None = None,
     prompt_version: str = PROMPT_VERSION,
 ) -> tuple[ScoresReport, Path]:
     """Collect the answers of all systems, judge them and save both.
@@ -111,19 +110,34 @@ async def evaluate[Q: Question](
         systems: Every system with the way to ask it.
         prefix: Start of the names of the files.
         label: Mark for the end of the names of the files.
-        answers_file: Saved answers to judge instead of collecting new ones.
         prompt_version: Version of the prompt the agent was built with.
 
     Returns:
         The verdicts with the metrics, and the file they are saved in.
     """
     commit = current_commit(EVAL_DIR.parent)
-    if answers_file is None:
-        collected = progress_file(f"{prefix}answers", label)
-        report = resume(collected, new_answers_report(cases, commit, prompt_version))
-        await collect_answers(cases, systems, report, collected)
-        saved_answers = save_report(report, RESULTS, f"{prefix}answers", label)
-        result = await _judge(cases, saved_answers, commit, prefix, label)
-        collected.unlink()
-        return result
+    collected = progress_file(f"{prefix}answers", label)
+    report = resume(collected, new_answers_report(cases, commit, prompt_version))
+    await collect_answers(cases, systems, report, collected)
+    answers_file = save_report(report, RESULTS, f"{prefix}answers", label)
+    result = await _judge(cases, answers_file, commit, prefix, label)
+    collected.unlink()
+    return result
+
+
+async def judge_saved(
+    cases: Sequence[Question], answers_file: Path, *, prefix: str = "", label: str = ""
+) -> tuple[ScoresReport, Path]:
+    """Judge answers saved by an earlier run, without asking the systems again.
+
+    Args:
+        cases: The questions or the dialogs the answers were given to.
+        answers_file: File with the answers.
+        prefix: Start of the name of the file with the verdicts.
+        label: Mark for the end of its name.
+
+    Returns:
+        The verdicts with the metrics, and the file they are saved in.
+    """
+    commit = current_commit(EVAL_DIR.parent)
     return await _judge(cases, answers_file, commit, prefix, label)

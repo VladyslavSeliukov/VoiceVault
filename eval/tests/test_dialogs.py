@@ -5,7 +5,7 @@ from langchain_core.tools import BaseTool
 from langgraph.checkpoint.memory import InMemorySaver
 
 from eval.answers.collect import rag_model
-from eval.answers.evaluate import evaluate
+from eval.answers.evaluate import evaluate, judge_saved
 from eval.answers.scores import format_scores
 from eval.dataset.loader import load_dialogs
 from eval.dialogs.systems import ask_agent_in_dialog, ask_last_turn, ask_with_rewriting
@@ -28,20 +28,24 @@ async def test_dialogs(
     /rag as it is, and with /rag after one model call that rewrites a follow-up.
     With `--answers` saved answers are judged again.
     """
-    model = get_chat_model("agent")
-    graph = build_agent_graph(model, agent_tools, InMemorySaver())
-
-    report, path = await evaluate(
-        load_dialogs(DIALOGS, VAULT).dialogs,
-        {
-            "rag": partial(ask_last_turn, rag_model()),
-            "rag_rewrite": partial(ask_with_rewriting, model, rag_model()),
-            "agent": partial(ask_agent_in_dialog, graph),
-        },
-        prefix="dialog-",
-        label=label,
-        answers_file=request.config.getoption("--answers"),
-    )
+    dialogs = load_dialogs(DIALOGS, VAULT).dialogs
+    if answers_file := request.config.getoption("--answers"):
+        report, path = await judge_saved(
+            dialogs, answers_file, prefix="dialog-", label=label
+        )
+    else:
+        model = get_chat_model("agent")
+        graph = build_agent_graph(model, agent_tools, InMemorySaver())
+        report, path = await evaluate(
+            dialogs,
+            {
+                "rag": partial(ask_last_turn, rag_model()),
+                "rag_rewrite": partial(ask_with_rewriting, model, rag_model()),
+                "agent": partial(ask_agent_in_dialog, graph),
+            },
+            prefix="dialog-",
+            label=label,
+        )
 
     with capsys.disabled():
         print(f"\n\n{format_scores(report.metrics)}\n\n{report.usage}\nSaved to {path}")

@@ -2,23 +2,35 @@ from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from statistics import fmean, median
+from typing import get_args
 
 from eval.answers.evaluate import new_answers_report, new_scores_report
 from eval.answers.scores import coverage, measure_answers
-from eval.dataset.schemas import EvalCase
+from eval.dataset.schemas import CaseKind, EvalCase
 from eval.experiments.run import PromptRun
-from eval.harness.report import add_usage, save_report, share_of_runs
+from eval.harness.report import save_report, share_of_runs, total_usage
+
+type Belongs = Callable[[EvalCase], bool]
+
+
+def _of_kind(kind: CaseKind) -> Belongs:
+    """Build the test for a row with one kind of question.
+
+    Args:
+        kind: The kind.
+
+    Returns:
+        Function that tells whether a question is of this kind.
+    """
+    return lambda case: case.kind == kind
+
 
 # Rows of the table. The third group is hard on purpose and never averaged with the
-# others, so the kinds of question are those of the first two.
-_ROWS: dict[str, Callable[[EvalCase], bool]] = {
+# others: its questions are of a kind of their own.
+_ROWS: dict[str, Belongs] = {
     "first group": lambda case: case.group == "first",
     "second group": lambda case: case.group == "second",
-    **{
-        f"  {kind}": lambda case, kind=kind: case.kind == kind  # type: ignore[misc]
-        for kind in ("processed", "raw_only", "unanswerable", "get_note", "list_tags")
-    },
-    "several notes": lambda case: case.group == "third",
+    **{f"  {kind}": _of_kind(kind) for kind in get_args(CaseKind)},
 }
 
 
@@ -161,17 +173,6 @@ def save_runs(
         scores = new_scores_report(answers_file, commit)
         scores.scores = [run.scores[case.id] for run in group for case in cases]
         scores.metrics = measure_answers(cases, answers.answers, scores.scores)
-        for run in group:
-            scores.usage = add_usage(
-                scores.usage,
-                {
-                    one.model: {
-                        "input_tokens": one.input_tokens,
-                        "output_tokens": one.output_tokens,
-                        "total_tokens": one.input_tokens + one.output_tokens,
-                    }
-                    for one in run.usage
-                },
-            )
+        scores.usage = total_usage(part for run in group for part in run.usage)
         paths.append(save_report(scores, folder, "scores", name))
     return paths
