@@ -15,6 +15,7 @@ from eval.dialogs.systems import (
     rewrite_question,
 )
 from modules.ai.agent.graph import build_agent_graph
+from tests.helpers import Traces, trace_attribute
 from tests.unit.test_agent_graph import ScriptedChatModel
 
 
@@ -125,3 +126,19 @@ async def test_dialogs_do_not_see_each_other(dialog: EvalDialog) -> None:
 
     _, question = model.seen[3]
     assert question.text == "How much in April?"
+
+
+async def test_dialog_is_one_session_in_langfuse(
+    dialog: EvalDialog, traces: Traces
+) -> None:
+    """Every turn is a trace, and all of them are found by the dialog's ID."""
+    model = ScriptedChatModel(replies=[AIMessage(text) for text in "abc"])
+    graph = build_agent_graph(model, TOOLS, InMemorySaver())
+
+    await ask_agent_in_dialog(graph, dialog)
+
+    runs = [step for step in traces() if step.parent is None]
+    assert len(runs) == 3
+    [session] = {trace_attribute(run, "session.id") for run in runs}
+    assert session.startswith("eval:services:")
+    assert all("eval" in trace_attribute(run, "langfuse.trace.tags") for run in runs)

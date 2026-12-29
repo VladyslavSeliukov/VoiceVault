@@ -2,6 +2,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from itertools import product
 from pathlib import Path
+from uuid import uuid4
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import (
@@ -10,6 +11,7 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
+from langchain_core.runnables import RunnableConfig
 
 from core.config import settings
 from core.exceptions import AgentModelUnavailableError, VoiceVaultError
@@ -17,6 +19,7 @@ from core.logger import logger
 from eval.answers.schemas import AnswersReport, Question, Reply, System, SystemAnswer
 from eval.harness.environment import RUNS
 from eval.harness.progress import save_progress
+from modules.agent.runs import run_config
 from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
@@ -78,20 +81,34 @@ def agent_reply(messages: Sequence[AnyMessage]) -> Reply:
     return Reply(text=messages[-1].text, notes="\n\n".join(results))
 
 
-async def ask_agent(graph: AgentGraph, question: str) -> Reply:
+def eval_config(case: Question) -> RunnableConfig:
+    """Build the config of a new conversation with the agent.
+
+    It is the config the bot uses. The ID of the question or dialog is a part of the
+    conversation's name, which makes its trace easy to find in Langfuse.
+
+    Args:
+        case: The question or the dialog.
+
+    Returns:
+        A config no other conversation has, so runs do not remember each other.
+    """
+    return run_config(f"eval:{case.id}:{uuid4().hex[:8]}", source="eval")
+
+
+async def ask_agent(graph: AgentGraph, case: Question) -> Reply:
     """Answer a question the way the /ask command does, in a new dialog.
 
     Args:
         graph: The agent graph, without a checkpointer.
-        question: What the user asks.
+        case: The question.
 
     Returns:
         The answer and everything the agent's tools returned.
     """
     with agent_errors():
         state = await graph.ainvoke(
-            new_question(HumanMessage(question)),
-            {"recursion_limit": settings.AGENT_RECURSION_LIMIT},
+            new_question(HumanMessage(case.question)), eval_config(case)
         )
     return agent_reply(state["messages"])
 

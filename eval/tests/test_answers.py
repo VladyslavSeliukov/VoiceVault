@@ -1,3 +1,5 @@
+from functools import partial
+
 import pytest
 from langchain_core.tools import BaseTool
 
@@ -41,7 +43,7 @@ async def test_answers(
         cases,
         {
             "rag": lambda case: ask_rag(case.question, answer_model),
-            "agent": lambda case: ask_agent(graph, case.question),
+            "agent": partial(ask_agent, graph),
         },
         label=label,
         answers_file=answers_file,

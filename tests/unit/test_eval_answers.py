@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
@@ -97,7 +98,7 @@ def _systems(graph: AsyncMock) -> dict[System, Ask[EvalCase]]:
     """Return both systems, the way the eval asks them."""
     return {
         "rag": lambda case: ask_rag(case.question),
-        "agent": lambda case: ask_agent(graph, case.question),
+        "agent": partial(ask_agent, graph),
     }
 
 
@@ -143,7 +144,7 @@ async def test_rag_without_notes(find: AsyncMock, generate: AsyncMock) -> None:
     generate.assert_not_awaited()
 
 
-async def test_agent_answer() -> None:
+async def test_agent_answer(cases: list[EvalCase]) -> None:
     """The last message is the answer; the notes are what the tools returned."""
     messages = [
         HumanMessage("How much?"),
@@ -155,18 +156,20 @@ async def test_agent_answer() -> None:
     ]
     graph = _graph(return_value={"messages": messages})
 
-    reply = await ask_agent(graph, "How much?")
+    reply = await ask_agent(graph, cases[0])
 
     assert reply == Reply(text="It's $4,200", notes="- Brakes.md\n\nCost: $4,200")
     state, config = graph.ainvoke.await_args.args
-    assert state["messages"][0].text == "How much?"
-    assert config == {"recursion_limit": settings.AGENT_RECURSION_LIMIT}
+    assert state["messages"][0].text == cases[0].question
+    assert config["recursion_limit"] == settings.AGENT_RECURSION_LIMIT
+    assert config["configurable"]["thread_id"].startswith("eval:brakes:")
+    assert "callbacks" not in config
 
 
-async def test_looping_agent_is_a_known_failure() -> None:
+async def test_looping_agent_is_a_known_failure(cases: list[EvalCase]) -> None:
     """A run out of steps is reported the way the bot reports it."""
     with pytest.raises(AgentLoopError):
-        await ask_agent(_graph(side_effect=GraphRecursionError), "How much?")
+        await ask_agent(_graph(side_effect=GraphRecursionError), cases[0])
 
 
 @pytest.mark.usefixtures("find", "generate")
