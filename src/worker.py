@@ -5,6 +5,7 @@ from core.broker import broker
 from core.config import settings
 from core.logger import logger
 from core.metrics.server import start_metrics_server
+from core.tracing import stop_tracing
 from modules.agent.runtime import (
     create_agent_graph,
     init_agent_metrics,
@@ -41,13 +42,16 @@ async def startup_event(state: TaskiqState) -> None:
 
 @broker.on_event(TaskiqEvents.WORKER_SHUTDOWN)
 async def shutdown_event(state: TaskiqState) -> None:
-    """Close the checkpoint pool so its connections are not left hanging.
+    """Close the checkpoint pool and send the last traces.
+
+    Taskiq calls this after the running tasks have ended, so nothing is traced later.
 
     Args:
         state: Worker-wide storage filled by startup_event.
     """
     logger.info("[worker] Closing the agent checkpoint pool...")
     await state.checkpoint_pool.close()
+    await stop_tracing()
 
 
 import modules.agent.tasks as agent_tasks  # noqa

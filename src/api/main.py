@@ -9,6 +9,7 @@ from core.config import settings
 from core.exceptions import ApiConfigurationError
 from core.logger import logger
 from core.metrics.server import start_metrics_server
+from core.tracing import stop_tracing
 from modules.agent.runtime import (
     create_agent_graph,
     init_agent_metrics,
@@ -25,7 +26,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     The pool is closed even if the graph cannot be built, for example because the
     MCP server does not answer. Requests that the server has cancelled finish their
-    clean-up before that, see track_request.
+    clean-up before that, see track_request. The traces go last: a cancelled run
+    completes its trace during that clean-up.
 
     Args:
         app: The application; its state keeps the graph for the requests, and the
@@ -51,6 +53,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     finally:
         logger.info("[api] Closing the agent checkpoint pool...")
         await pool.close()
+        await stop_tracing()
 
 
 def create_app() -> FastAPI:
