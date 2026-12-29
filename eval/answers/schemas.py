@@ -83,6 +83,8 @@ class AnswersReport(Report):
         score_threshold: Lowest similarity of a note for /rag, None in reports older
             than this field.
         tools_source: Where the agent got its tools from.
+        prompt_version: Version of the agent's prompts, None in reports older than this
+            field.
         cases: Ids of the questions, empty in reports older than this field.
         answers: Every answer of every run.
     """
@@ -95,6 +97,7 @@ class AnswersReport(Report):
     small_to_big: bool = False
     score_threshold: float | None = None
     tools_source: ToolsSource = "local"
+    prompt_version: str | None = None
     cases: list[str] = Field(default_factory=list)
     answers: list[SystemAnswer]
 

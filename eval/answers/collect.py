@@ -121,7 +121,7 @@ async def ask_agent(
     return agent_reply(state["messages"])
 
 
-async def _record[Q: Question](
+async def record_answer[Q: Question](
     system: System, ask: Ask[Q], case: Q, run: int
 ) -> SystemAnswer:
     """Ask one system one question and note how long it took or why it failed.
@@ -190,5 +190,5 @@ async def collect_answers[Q: Question](
     for run, case, system in product(range(1, RUNS + 1), cases, systems):
         if (run, case.id, system) in answered:
             continue
-        report.answers.append(await _record(system, systems[system], case, run))
+        report.answers.append(await record_answer(system, systems[system], case, run))
         save_progress(progress, report)

@@ -58,6 +58,8 @@ def traces(
     monkeypatch.setattr(settings, "LANGFUSE_ENABLED", True)
     monkeypatch.setattr(settings, "LANGFUSE_PUBLIC_KEY", f"pk-{uuid4()}")
     monkeypatch.setattr(settings, "LANGFUSE_SECRET_KEY", SecretStr("sk"))
+    # Nothing listens there: scores do not go through the exporter.
+    monkeypatch.setattr(settings, "LANGFUSE_HOST", "http://127.0.0.1:9")
     tracing.langfuse_client.cache_clear()
 
     def sent() -> list[ReadableSpan]:
