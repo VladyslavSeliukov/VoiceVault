@@ -18,13 +18,9 @@ from eval.answers.schemas import (
     System,
     SystemAnswer,
 )
-from eval.dataset.schemas import CaseKind, DialogKind
+from eval.dataset.schemas import NO_ANSWER_FACT, CaseKind, DialogKind
 from eval.harness.progress import save_progress
 from eval.harness.report import add_usage, share_of_runs
-
-# What a correct answer states when the notes do not hold the answer. Judged
-# like any other fact, so these questions need no metric of their own.
-NO_ANSWER_FACT = "The answer says that the notes do not contain this information"
 
 
 async def _judge_answer(

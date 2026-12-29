@@ -15,12 +15,11 @@ from eval.answers.schemas import (
     SystemAnswer,
 )
 from eval.answers.scores import (
-    NO_ANSWER_FACT,
     format_scores,
     judge_answers,
     measure_answers,
 )
-from eval.dataset.schemas import EvalCase
+from eval.dataset.schemas import NO_ANSWER_FACT, EvalCase
 from eval.harness.progress import resume
 from eval.harness.schemas import TokenUsage
 from tests.helpers import eval_case
