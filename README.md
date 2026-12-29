@@ -120,8 +120,8 @@ graph LR;
 * **What metrics cannot show**: why the agent gave a wrong answer. A run can be sent to
   [Langfuse](https://langfuse.com) as one trace with every prompt, tool call, token count
   and price. Traces are grouped by dialog and marked with the source of the question and
-  the version of the prompts. [An example](eval/README.md#the-agent-opens-the-note-with-the-right-title-not-the-right-note)
-  of a mistake found this way is in the eval.
+  the version of the prompts. The eval has
+  [two mistakes found this way](eval/README.md#two-wrong-answers-followed-through-their-traces).
 * **Privacy**: A trace holds the text of the notes, so tracing is off by default, and the
   process writes a warning to the log when it is on. `/rag` and voice processing are
   never traced.

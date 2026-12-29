@@ -102,6 +102,8 @@ LANGFUSE_ENABLED=true AGENT_PROVIDER=anthropic uv run pytest eval/tests/test_ans
 
 A question is a trace in the session `eval:<question id>:<random part>`, and a dialog is a session with a trace per turn. The tags are `eval` and the version of the prompts, such as `prompt:v1`. `/rag`, the judge and the tool eval are not traced.
 
+The 80 runs of the agent on the first group are 1,898 steps in Langfuse and cost $0.08, which is about $0.001 for a question. A typical question takes 4 model calls, one whose search fails takes 9. For the local model Langfuse shows the tokens and no cost.
+
 Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
 
 ```bash
@@ -303,21 +305,31 @@ An empty query is now rejected as well ([#94](https://github.com/VladyslavSeliuk
 
 It answers that the brakes were replaced on May 16, but the note gives no date. May 16 is the day it was recorded: the search results show it as `created`, and the agent repeats it as a fact.
 
-#### The agent opens the note with the right title, not the right note
+#### Two wrong answers, followed through their traces
 
-"Which storage unit are the summer wheels in?" is answered with "no notes about it" in every run, by Qwen and by Haiku. The trace of one run on Qwen shows where it goes wrong:
+On the first group the agent misses two facts in every saved run, on Qwen and on Haiku. Both are only in transcripts, and `/rag` states both in every run since small-to-big. The traces of two runs on `claude-haiku-5-5` ([answers](results/2026-12-30_answers-langfuse.json), [scores](results/2026-12-30_scores-langfuse.json)) show that they fail at different steps.
+
+"Which storage unit are the summer wheels in?" The unit, B14, is named in the note about the *winter* tires: that day the summer set was driven to the storage.
 
 | Step | What happened | |
 |---|---|---|
-| Search for "summer wheels" | Five notes, the right one is fourth: `Winter tires for the 911.md` | Right |
-| Grading | Relevant, but for an invented reason: a note about the summer tires is said to be about storing them | Right by luck |
-| Choice of a note | The agent opens `Summer tires back on the 911.md`, without the transcript | **Wrong** |
-| Search for "storage unit" | The right note is not among the results any more | A consequence |
-| Answer | "There's no record of their storage location" | Honest, but wrong |
+| Search | Five notes, `Winter tires for the 911.md` is fourth | Right |
+| Grading | Relevant: the rest of the text may name the unit | Right |
+| Choice of a note | Opens only `Summer tires back on the 911.md`, with its transcript | **Wrong** |
+| Answer | "I found no notes" about the storage | A consequence |
 
-The unit, B14, is named in the transcript of the note about the winter tires, because that day the summer set was driven to the storage. So neither the search nor the writing fails here, but the decision which note to read. A stronger model does not help: Haiku reads the transcript, but of the same wrong note.
+"What is the internal name of the reporting product we are killing off?" The name, Sunbeam, is in the transcript of the note about the roadmap.
 
-`/rag` answers this question in every run since small-to-big. It searches with the whole question instead of two words, which puts the right note among the first three, and it always gets their transcripts.
+| Step | What happened | |
+|---|---|---|
+| Search | Two searches at once, which find `Roadmap priorities for next year.md` | Right |
+| Grading | "None of the notes mention a reporting product". The grader sees the first 200 characters of a note, and the reporting module comes after them | **Wrong** |
+| Two rewrites | In one run the note is found again and rejected again; nothing is opened | A consequence |
+| Answer | "I found no notes" about it | A consequence |
+
+So the search is not the problem. The agent decides by the beginning of a note whether it is worth opening, while `/rag` always gets the full text and the transcripts of the first three.
+
+In a trial run before these, which is not saved, the agent also wrote about the first question that the winter note "doesn't mention storage either", although it had never opened it.
 
 ## Dialogs
 
