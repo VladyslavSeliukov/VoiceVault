@@ -12,7 +12,7 @@ from core.logger import logger
 
 
 @cache
-def _client() -> Langfuse:
+def langfuse_client() -> Langfuse:
     """Start the client that sends the traces in the background.
 
     It starts with the first traced run, so a process that traces nothing has no
@@ -57,7 +57,7 @@ def trace_config(
     if not settings.LANGFUSE_ENABLED:
         return {}
 
-    _client()
+    langfuse_client()
     metadata: dict[str, Any] = {
         "langfuse_session_id": session_id,
         "langfuse_tags": tags,
@@ -77,5 +77,5 @@ async def stop_tracing() -> None:
     lost. The client waits for the network, hence the thread. If Langfuse does not
     answer, it gives up after 5 seconds per batch.
     """
-    if _client.cache_info().currsize:
-        await asyncio.to_thread(_client().shutdown)
+    if langfuse_client.cache_info().currsize:
+        await asyncio.to_thread(langfuse_client().shutdown)

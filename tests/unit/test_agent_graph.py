@@ -299,6 +299,16 @@ async def test_model_gets_trimmed_history_while_checkpoint_keeps_all(
     assert [m.content for m in state["messages"]] == ["q1", long, "q2", "second"]
 
 
+async def test_other_system_prompt_replaces_the_default_one() -> None:
+    """Verifies the eval can compare versions of the prompt on the same graph."""
+    model = ScriptedChatModel(replies=[AIMessage("hi")])
+    graph = build_agent_graph(model, TOOLS, system_prompt="Be brief. Today is {today}.")
+
+    await graph.ainvoke(_question("q"))
+
+    assert model.seen[0][0].text == f"Be brief. Today is {date.today().isoformat()}."
+
+
 async def test_recursion_limit_stops_model_stuck_on_a_tool() -> None:
     """Verifies a model that never stops calling tools is cut off."""
     model = ScriptedChatModel(replies=[_call_echo(f"call-{i}") for i in range(20)])

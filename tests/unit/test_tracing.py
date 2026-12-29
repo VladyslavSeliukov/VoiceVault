@@ -106,7 +106,7 @@ async def test_runs_at_the_same_time_stay_apart(traces: Traces) -> None:
 async def test_steps_of_other_libraries_are_not_sent(traces: Traces) -> None:
     """Verifies FastMCP cannot add traces of its own next to ours."""
     _config()
-    resources = tracing._client()._resources
+    resources = tracing.langfuse_client()._resources
     assert resources and resources.tracer_provider
     other = resources.tracer_provider.get_tracer("fastmcp")
 

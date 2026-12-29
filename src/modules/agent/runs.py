@@ -59,7 +59,11 @@ async def thread_lock(
 
 
 def run_config(
-    thread_id: str, *, source: RunSource, user_id: int | None = None
+    thread_id: str,
+    *,
+    source: RunSource,
+    user_id: int | None = None,
+    prompt_version: str = PROMPT_VERSION,
 ) -> RunnableConfig:
     """Build the config every run of a conversation uses.
 
@@ -70,6 +74,7 @@ def run_config(
         thread_id: Conversation the question belongs to.
         source: Where the question came from.
         user_id: Telegram user who asked; None where there are no users.
+        prompt_version: Version of the prompts the graph was built with.
 
     Returns:
         Config with the conversation and the step limit, and with the tracing of
@@ -81,7 +86,7 @@ def run_config(
         **trace_config(
             thread_id,
             user_id=None if user_id is None else str(user_id),
-            tags=[source, f"prompt:{PROMPT_VERSION}"],
+            tags=[source, f"prompt:{prompt_version}"],
         ),
     }
 

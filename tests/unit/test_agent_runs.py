@@ -33,6 +33,14 @@ def test_config_with_tracing_describes_the_run() -> None:
     }
 
 
+@pytest.mark.usefixtures("traces")
+def test_config_names_the_prompts_of_an_experiment() -> None:
+    """Verifies runs with a candidate prompt are not mixed up with the bot's."""
+    config = run_config("eval:1", source="eval", prompt_version="v9")
+
+    assert config["metadata"]["langfuse_tags"] == ["eval", "prompt:v9"]
+
+
 def test_changed_prompts_get_a_new_version() -> None:
     """Verifies traces of different prompts are never marked with one version."""
     text = "\n".join([

@@ -58,13 +58,13 @@ def traces(
     monkeypatch.setattr(settings, "LANGFUSE_ENABLED", True)
     monkeypatch.setattr(settings, "LANGFUSE_PUBLIC_KEY", f"pk-{uuid4()}")
     monkeypatch.setattr(settings, "LANGFUSE_SECRET_KEY", SecretStr("sk"))
-    tracing._client.cache_clear()
+    tracing.langfuse_client.cache_clear()
 
     def sent() -> list[ReadableSpan]:
         """Return the steps sent so far."""
-        tracing._client().flush()
+        tracing.langfuse_client().flush()
         return list(exporter.get_finished_spans())
 
     yield sent
-    tracing._client().shutdown()
-    tracing._client.cache_clear()
+    tracing.langfuse_client().shutdown()
+    tracing.langfuse_client.cache_clear()

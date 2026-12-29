@@ -24,7 +24,7 @@ from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
 from modules.ai.llm.client import generate_rag_response
-from modules.ai.llm.prompts import RAG_SYSTEM_PROMPT
+from modules.ai.llm.prompts import PROMPT_VERSION, RAG_SYSTEM_PROMPT
 from modules.ai.providers import get_chat_model
 from modules.rag.service import find_context
 from modules.telegram.templates import UI
@@ -81,7 +81,7 @@ def agent_reply(messages: Sequence[AnyMessage]) -> Reply:
     return Reply(text=messages[-1].text, notes="\n\n".join(results))
 
 
-def eval_config(case: Question) -> RunnableConfig:
+def eval_config(case: Question, prompt_version: str = PROMPT_VERSION) -> RunnableConfig:
     """Build the config of a new conversation with the agent.
 
     It is the config the bot uses. The ID of the question or dialog is a part of the
@@ -89,26 +89,34 @@ def eval_config(case: Question) -> RunnableConfig:
 
     Args:
         case: The question or the dialog.
+        prompt_version: Version of the prompts the graph was built with.
 
     Returns:
         A config no other conversation has, so runs do not remember each other.
     """
-    return run_config(f"eval:{case.id}:{uuid4().hex[:8]}", source="eval")
+    return run_config(
+        f"eval:{case.id}:{uuid4().hex[:8]}",
+        source="eval",
+        prompt_version=prompt_version,
+    )
 
 
-async def ask_agent(graph: AgentGraph, case: Question) -> Reply:
+async def ask_agent(
+    graph: AgentGraph, case: Question, prompt_version: str = PROMPT_VERSION
+) -> Reply:
     """Answer a question the way the /ask command does, in a new dialog.
 
     Args:
         graph: The agent graph, without a checkpointer.
         case: The question.
+        prompt_version: Version of the prompts the graph was built with.
 
     Returns:
         The answer and everything the agent's tools returned.
     """
     with agent_errors():
         state = await graph.ainvoke(
-            new_question(HumanMessage(case.question)), eval_config(case)
+            new_question(HumanMessage(case.question)), eval_config(case, prompt_version)
         )
     return agent_reply(state["messages"])
 
