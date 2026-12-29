@@ -7,6 +7,8 @@ from modules.voice.schema import UIEventBase
 AgentErrorType = Literal[
     "busy", "loop", "timeout", "model_unavailable", "internal", "critical"
 ]
+# Where a question came from; traces are marked with it.
+RunSource = Literal["telegram", "api", "eval"]
 
 
 class AgentAnswerEvent(UIEventBase):

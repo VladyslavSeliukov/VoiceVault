@@ -1,8 +1,15 @@
+from collections.abc import Callable, Generator
+from functools import partial
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from dotenv import load_dotenv
+from langfuse import Langfuse
+from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from pydantic import SecretStr
 
 load_dotenv(".env.test", override=True)
 
@@ -28,3 +35,36 @@ def isolate_filesystem(tmp_path: Path, monkeypatch: Any) -> Path:
     monkeypatch.setattr(settings, "VOICES_DIR", str(voices_dir))
 
     return tmp_path
+
+
+@pytest.fixture
+def traces(
+    monkeypatch: pytest.MonkeyPatch,
+) -> Generator[Callable[[], list[ReadableSpan]], None, None]:
+    """Turn tracing on, with the real Langfuse client but without its server.
+
+    The client gets a key and a provider of its own, since Langfuse keeps the clients
+    of a process by their keys and shares the provider between them.
+
+    Yields:
+        Function that returns every step Langfuse would have got so far.
+    """
+    from core import tracing
+    from core.config import settings
+
+    exporter = InMemorySpanExporter()
+    client = partial(Langfuse, span_exporter=exporter, tracer_provider=TracerProvider())
+    monkeypatch.setattr(tracing, "Langfuse", client)
+    monkeypatch.setattr(settings, "LANGFUSE_ENABLED", True)
+    monkeypatch.setattr(settings, "LANGFUSE_PUBLIC_KEY", f"pk-{uuid4()}")
+    monkeypatch.setattr(settings, "LANGFUSE_SECRET_KEY", SecretStr("sk"))
+    tracing._client.cache_clear()
+
+    def sent() -> list[ReadableSpan]:
+        """Return the steps sent so far."""
+        tracing._client().flush()
+        return list(exporter.get_finished_spans())
+
+    yield sent
+    tracing._client().shutdown()
+    tracing._client.cache_clear()

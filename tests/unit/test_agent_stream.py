@@ -22,7 +22,7 @@ from modules.agent.schemas import (
 )
 from modules.agent.stream import stream_answer
 from modules.ai.agent.graph import AgentGraph, build_agent_graph
-from tests.helpers import metric_value
+from tests.helpers import Traces, metric_value, trace_attribute
 from tests.unit.test_agent_graph import ScriptedChatModel, _grade, _search
 
 THREAD = "api:test"
@@ -288,3 +288,17 @@ async def test_question_after_an_abandoned_one_starts_clean() -> None:
 
     assert events_after[-1] == StreamDone(answer="a3 ", sources=[])
     assert [m.text for m in model.seen[-1][1:]] == ["q1", "a1 ", "q3"]
+
+
+async def test_abandoned_answer_is_still_traced(traces: Traces) -> None:
+    """Verifies a trace is complete and marked when the client leaves half-way."""
+    graph, _ = _graph(AIMessage("one two three"), hang_after=1)
+
+    async with stream_answer(graph, THREAD, "q") as events:
+        await anext(events)
+
+    [run] = [step for step in traces() if step.parent is None]
+    assert trace_attribute(run, "langfuse.observation.level") == "ERROR"
+    assert trace_attribute(run, "session.id") == THREAD
+    assert trace_attribute(run, "user.id") is None
+    assert "api" in trace_attribute(run, "langfuse.trace.tags")

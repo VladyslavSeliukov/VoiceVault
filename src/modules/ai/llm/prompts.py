@@ -28,6 +28,10 @@ in the provided notes."
 Context from user notes:
 {context}"""
 
+# Version of the agent's prompts below, one for all of them. Traces are marked with it,
+# so raise it with every change of their text.
+PROMPT_VERSION: str = "v1"
+
 AGENT_SYSTEM_PROMPT: str = """You are an assistant that answers questions about \
 the user's personal voice notes. Today is {today}.
 

@@ -17,8 +17,10 @@ from core.exceptions import (
 )
 from core.logger import logger
 from core.redis import RedisKeys, redis_client
-from modules.agent.schemas import AgentErrorType
+from core.tracing import trace_config
+from modules.agent.schemas import AgentErrorType, RunSource
 from modules.ai.agent.graph import AgentGraph
+from modules.ai.llm.prompts import PROMPT_VERSION
 
 
 @asynccontextmanager
@@ -56,18 +58,31 @@ async def thread_lock(
             logger.warning(f"[agent] Lock of thread {thread_id} expired before release")
 
 
-def run_config(thread_id: str) -> RunnableConfig:
+def run_config(
+    thread_id: str, *, source: RunSource, user_id: int | None = None
+) -> RunnableConfig:
     """Build the config every run of a conversation uses.
+
+    Build a new one for every question: with tracing on it holds the handler that
+    follows this run.
 
     Args:
         thread_id: Conversation the question belongs to.
+        source: Where the question came from.
+        user_id: Telegram user who asked; None where there are no users.
 
     Returns:
-        Config with the conversation and the step limit.
+        Config with the conversation and the step limit, and with the tracing of
+        the run if it is on.
     """
     return {
         "configurable": {"thread_id": thread_id},
         "recursion_limit": settings.AGENT_RECURSION_LIMIT,
+        **trace_config(
+            thread_id,
+            user_id=None if user_id is None else str(user_id),
+            tags=[source, f"prompt:{PROMPT_VERSION}"],
+        ),
     }
 
 
@@ -113,9 +128,12 @@ async def skip_broken_run(
             return {**config, "configurable": earlier.config["configurable"]}
 
     # The broken run was the first one, so there is no history worth keeping.
-    # as_node="tools" records the clean-up without routing on empty messages.
+    # as_node="tools" records the clean-up without routing on empty messages. It gets
+    # only the conversation: with the whole config it would be traced as a run.
     await graph.aupdate_state(
-        config, {"messages": [RemoveMessage(id=REMOVE_ALL_MESSAGES)]}, as_node="tools"
+        {"configurable": config["configurable"]},
+        {"messages": [RemoveMessage(id=REMOVE_ALL_MESSAGES)]},
+        as_node="tools",
     )
     return config
 
