@@ -14,7 +14,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Message Broker:** RabbitMQ 4 (quorum queues, Dead Letter Queue)
 * **Background Jobs:** Taskiq (taskiq-aio-pika)
 * **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
-* **Observability:** Prometheus, Grafana
+* **Observability:** Prometheus, Grafana, Langfuse (optional tracing of agent runs)
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
   Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude),
   FastMCP (MCP server)
@@ -36,6 +36,7 @@ graph LR;
     bot & worker & api & mcp --> ollama["Ollama on the host"];
     worker --> whisper["whisper.cpp on the host"];
     prometheus -- metrics --> bot & worker & api & rabbitmq;
+    worker & api -. "LANGFUSE_ENABLED=true" .-> langfuse(["Langfuse, off by default"]);
     grafana --> prometheus;
 ```
 
@@ -116,6 +117,14 @@ graph LR;
 * **Solution**: Instrumented every stage - voice processing, LLM duration/errors, vector
   indexing, worker task duration/status, dead-lettered tasks, DB connection pool, agent
   runs - with Prometheus metrics, visualized via provisioned Grafana dashboards.
+* **What metrics cannot show**: why the agent gave a wrong answer. A run can be sent to
+  [Langfuse](https://langfuse.com) as one trace with every prompt, tool call, token count
+  and price. Traces are grouped by dialog and marked with the source of the question and
+  the version of the prompts. [An example](eval/README.md#the-agent-opens-the-note-with-the-right-title-not-the-right-note)
+  of a mistake found this way is in the eval.
+* **Privacy**: A trace holds the text of the notes, so tracing is off by default, and the
+  process writes a warning to the log when it is on. `/rag` and voice processing are
+  never traced.
 
 ### 7. Small-to-Big Retrieval (Search Summaries, Answer from Transcripts)
 
@@ -457,6 +466,8 @@ data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on t
   Desktop, over HTTP with a token to services in the Docker network, the agent included.
 - [x] **Phase 17: HTTP API.** Ask the agent over HTTP with an API key and stream tokens and
   tool calls as Server-Sent Events.
+- [ ] **Phase 18: LLM Tracing.** Send agent runs to Langfuse and compare versions of the
+  prompts on the eval dataset.
 
 ---
 
