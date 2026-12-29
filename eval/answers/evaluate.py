@@ -97,6 +97,7 @@ async def evaluate[Q: Question](
     prefix: str = "",
     label: str = "",
     answers_file: Path | None = None,
+    prompt_version: str = PROMPT_VERSION,
 ) -> tuple[ScoresReport, Path]:
     """Collect the answers of all systems, judge them and save both.
 
@@ -111,6 +112,7 @@ async def evaluate[Q: Question](
         prefix: Start of the names of the files.
         label: Mark for the end of the names of the files.
         answers_file: Saved answers to judge instead of collecting new ones.
+        prompt_version: Version of the prompt the agent was built with.
 
     Returns:
         The verdicts with the metrics, and the file they are saved in.
@@ -118,7 +120,7 @@ async def evaluate[Q: Question](
     commit = current_commit(EVAL_DIR.parent)
     if answers_file is None:
         collected = progress_file(f"{prefix}answers", label)
-        report = resume(collected, new_answers_report(cases, commit))
+        report = resume(collected, new_answers_report(cases, commit, prompt_version))
         await collect_answers(cases, systems, report, collected)
         saved_answers = save_report(report, RESULTS, f"{prefix}answers", label)
         result = await _judge(cases, saved_answers, commit, prefix, label)

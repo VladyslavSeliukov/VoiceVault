@@ -38,6 +38,21 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         help="ask only the questions of this group; can be repeated",
     )
     parser.addoption(
+        "--kind",
+        action="append",
+        help="ask only the questions of this kind, e.g. raw_only; can be repeated",
+    )
+    parser.addoption(
+        "--system",
+        action="append",
+        choices=["rag", "agent"],
+        help="ask only this system; can be repeated",
+    )
+    parser.addoption(
+        "--prompt",
+        help="give the agent this version of its prompt instead of the bot's",
+    )
+    parser.addoption(
         "--provider",
         action="append",
         choices=["ollama", "anthropic"],
