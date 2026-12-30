@@ -120,7 +120,8 @@ graph LR;
 * **What metrics cannot show**: why the agent gave a wrong answer. A run can be sent to
   [Langfuse](https://langfuse.com) as one trace with every prompt, tool call, token count
   and price. Traces are grouped by dialog and marked with the source of the question and
-  the version of the prompts. The eval has
+  the version of the prompts. Prompts are chosen by
+  [experiments on the eval dataset](eval/README.md#prompts), not by feeling. The eval has
   [two mistakes found this way](eval/README.md#two-wrong-answers-followed-through-their-traces).
 * **Privacy**: A trace holds the text of the notes, so tracing is off by default, and the
   process writes a warning to the log when it is on. `/rag` and voice processing are
@@ -466,8 +467,8 @@ data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on t
   Desktop, over HTTP with a token to services in the Docker network, the agent included.
 - [x] **Phase 17: HTTP API.** Ask the agent over HTTP with an API key and stream tokens and
   tool calls as Server-Sent Events.
-- [ ] **Phase 18: LLM Tracing.** Send agent runs to Langfuse and compare versions of the
-  prompts on the eval dataset.
+- [x] **Phase 18: LLM Tracing.** Send agent runs to Langfuse and compare versions of the
+  prompt on the eval dataset; the bot runs on the one that won.
 
 ---
 

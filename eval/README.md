@@ -470,12 +470,12 @@ The [traces](#two-wrong-answers-followed-through-their-traces) show that the age
 
 ![Three questions on which v1 misses facts, side by side with v2 and v3 in Langfuse](results/2026-12-30_prompts-in-langfuse.png)
 
-Two runs each on 2026-12-30, **facts** as the average with the range in brackets. The bold version is the best of its row, if the ranges do not overlap.
+Two runs each on 2026-12-30, **facts** as the average with the range in brackets. Bold: better than `v1`, and the ranges do not overlap.
 
 | Model | Questions | v1 | v2 | v3 |
 |---|---|---|---|---|
-| Haiku | Single (100) | 98% (97-98) | 99% | 98% (98-99) |
-| | of these `raw_only` (18) | 86% (83-89) | 94% | 92% (89-94) |
+| Haiku | Single (100) | 98% (97-98) | **99%** | 98% (98-99) |
+| | of these `raw_only` (18) | 86% (83-89) | **94%** | 92% (89-94) |
 | | of these `unanswerable` (20) | 100% | 100% | 100% |
 | | Several notes (15) | 98% | 98% | 93% (89-98) |
 | Qwen | `raw_only` (18) | 25% (22-28)* | **72%** | **75%** (72-78) |
@@ -484,6 +484,8 @@ Two runs each on 2026-12-30, **facts** as the average with the range in brackets
 | | Several notes (15) | 82% (79-85) | 84% (82-86) | 76% (70-81) |
 
 \* From the run of 2026-12-26: the prompt and the tools were the same.
+
+One of the 40 `unanswerable` answers of `v2` is an error of Qdrant on an overloaded machine. It counts as wrong.
 
 ### Findings
 
