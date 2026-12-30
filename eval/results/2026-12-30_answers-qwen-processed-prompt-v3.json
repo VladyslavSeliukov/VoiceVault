@@ -1,0 +1,435 @@
+{
+  "created_at": "2026-12-30T03:00:20.486885+01:00",
+  "commit": "5171002",
+  "llm_model": "qwen3.5:9b",
+  "embedding_model": "qwen3-embedding:0.6b",
+  "num_ctx": 8192,
+  "small_to_big": true,
+  "score_threshold": 0.4,
+  "tools_source": "local",
+  "prompt_version": "v3",
+  "cases": [
+    "brakes-cost",
+    "car-service-september",
+    "car-service-april",
+    "car-services-compared",
+    "series-c-final-terms",
+    "series-c-first-offer",
+    "series-c-goal-vs-result",
+    "migration-deadline-moved",
+    "migration-savings",
+    "outage-july",
+    "outage-april",
+    "priya-latest-goal",
+    "priya-goal-in-may",
+    "race-result",
+    "long-run-june",
+    "knee-cause",
+    "dad-operation-date",
+    "miles-diagnosis",
+    "mortgage-rate",
+    "kitchen-start"
+  ],
+  "answers": [
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "brakes-cost",
+      "seconds": 37.1,
+      "text": "You spent **$4,200** on replacing the brake pads and rotors on both front and rear of your 911 (Brake replacement on the 911.md).\n\nThere was also a service in September for brake fluid that cost $1,340 (Porsche 911 service in September.md).",
+      "notes": "- Brake replacement on the 911.md | created: 2026-05-16 | tags: car | score: 0.67\n  The brake **pads and rotors** on the 911 were replaced, both front and rear, for a total of **$4,200**. The wear came from age and city driving. The new pads need gentle use while they bed in; the…\n- Track day at High Plains Raceway.md | created: 2026-06-20 | tags: car | score: 0.62\n  First track day with the 911, at **High Plains Raceway**. Best lap: **2:11**. Lessons from the instructor: - Brake hard in a straight line and ease off while turning in. - Avoid coasting. - Look much…\n- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.61\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- Winter tires for the 911.md | created: 2026-10-31 | tags: car | score: 0.59\n  A new set of winter tires, **Michelin Pilot Alpin 5**, is on the 911 for **$1,980**, replacing the worn old winter set. They are quieter than expected, with slightly softer cornering, which is…\n- Summer tires back on the 911.md | created: 2026-03-21 | tags: car | score: 0.57\n  The summer tires are back on the 911: **Michelin Pilot Sport 4S**. Mounting and balancing cost **$240**, and the steering feels noticeably sharper than on the winter set. Because mornings are still…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-service-september",
+      "seconds": 39.3,
+      "text": "The garage performed the second service of the year on your Porsche 911 in September 2026. This service covered **spark plugs** and **brake fluid**, with a total cost of **$1,340**. Most of the cost was due to the labor needed to reach the spark plugs (Porsche 911 service in September.md).",
+      "notes": "- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.49\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- Half marathon race recap.md | created: 2026-09-21 | tags: health, running | score: 0.31\n  Finished the half marathon in **1:48:36**, comfortably beating the goal of under 1:50. Conditions were cool and the start was deliberately restrained. A cramp forced a slowdown before it eased.…\n- Team offsite plan in Moab.md | created: 2026-09-29 | tags: work, team, travel | score: 0.24\n  The team offsite will be in **Moab**, starting on **October 19** and lasting three days, with a total budget of **$42,000**. Mornings are for deciding a few big questions; afternoons are outdoors,…\n- One on one with Priya in September.md | created: 2026-09-08 | tags: work, team | score: 0.24\n  Priya now wants to try the **engineering manager** role instead of the staff engineer track discussed in the spring. The migration showed that they enjoy unblocking others more than expected. They…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.22\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-service-april",
+      "seconds": 34.6,
+      "text": "The dealer visit for the Porsche in April 2026 (specifically for an annual service on the 911) cost **$980**, which included an oil change, filters, and a standard inspection (Porsche 911 annual service in April.md).",
+      "notes": "- Porsche 911 annual service in April.md | created: 2026-04-11 | tags: car | score: 0.46\n  The annual service on the 911 is complete, including an **oil change**, filters and the standard inspection, for a total of **$980**. Everything on the checklist passed and nothing serious was found;…\n- Knee pain after the long run.md | created: 2026-04-07 | tags: health, running | score: 0.29\n  The **right knee** started aching near the end of a **10 miles** run and still hurts, especially going down stairs. - Likely cause: distance was increased too quickly. - A physio visit is booked. -…\n- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.28\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…\n- Outage postmortem for the April incident.md | created: 2026-04-22 | tags: work | score: 0.25\n  The whole platform was down for **47 minutes** because of an **expired certificate**. It was a preventable failure rather than an attack or a software bug, and the postmortem should stay blameless.…\n- Taxes and estimated payments.md | created: 2026-04-14 | tags: finance | score: 0.22\n  The tax return is done and **$38,500** is owed with it, mainly because too little was withheld during the year. Nothing is wrong with the filing itself. The accountant recommends setting up estimated…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-services-compared",
+      "seconds": 40.0,
+      "text": "Based on the notes I found about regular services for your car (the Porsche 911):\n\n1. **Annual service in April (April 2026)**: The total cost was **$980**. This included an oil change, filters, and standard inspection.\n\n2. **Service in September (September 2026)**: The total cost was **$1,340**. This covered spark plugs and brake fluid.",
+      "notes": "Invalid arguments: query: Field required; tags: Input should be a valid list. Fix them and call the tool again.\n\n- Porsche 911 annual service in April.md | created: 2026-04-11 | tags: car | score: 0.51\n  The annual service on the 911 is complete, including an **oil change**, filters and the standard inspection, for a total of **$980**. Everything on the checklist passed and nothing serious was found;…\n- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.50\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- Track day at High Plains Raceway.md | created: 2026-06-20 | tags: car | score: 0.42\n  First track day with the 911, at **High Plains Raceway**. Best lap: **2:11**. Lessons from the instructor: - Brake hard in a straight line and ease off while turning in. - Avoid coasting. - Look much…\n- Winter tires for the 911.md | created: 2026-10-31 | tags: car | score: 0.42\n  A new set of winter tires, **Michelin Pilot Alpin 5**, is on the 911 for **$1,980**, replacing the worn old winter set. They are quieter than expected, with slightly softer cornering, which is…\n- Scratch on the 911 rear bumper.md | created: 2026-08-08 | tags: car | score: 0.42\n  Someone scratched the **rear bumper** of the 911 and left no note. There is no dent, but the scratch is deep in the paint. A body shop quoted **$1,150** to sand, repaint and blend it, and the repair…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "series-c-final-terms",
+      "seconds": 37.9,
+      "text": "Based on the notes, we signed Series C investment terms with Harbor Peak for $30M at a $200M valuation (Series C closed.md). These were the final terms received after earlier offers from Harbor Peak and Kestrel Ventures.",
+      "notes": "- Series C term sheet from Harbor Peak.md | created: 2026-07-08 | tags: work, fundraising | score: 0.48\n  **Harbor Peak** sent a Series C term sheet: **$30M** at a **$200M** valuation. - Both numbers beat the original target, and the terms compare far better than the earlier offer. - Their partner asked…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.48\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…\n- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.45\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- Series C target and timeline.md | created: 2026-03-12 | tags: work, fundraising | score: 0.44\n  Agreed with the CEO on the Series C **target**: raise **$25M** at a **$180M** valuation. This is only the goal going in: nothing is signed, no offer has been made and the deck has not been sent. The…\n- Refinancing the house.md | created: 2026-11-03 | tags: finance, home | score: 0.44\n  The refinance papers are signed, and the mortgage rate drops from **6.9%** to **5.6%**. What remains is the follow-up: making sure the old loan is properly paid off and switching the automatic…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "series-c-first-offer",
+      "seconds": 33.1,
+      "text": "Based on the search results, the first fund to make an offer was Kestrel Ventures (First Series C offer.md). They offered $20M at a $170M valuation (First Series C offer.md).",
+      "notes": "- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.48\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.47\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n- Series C target and timeline.md | created: 2026-03-12 | tags: work, fundraising | score: 0.43\n  Agreed with the CEO on the Series C **target**: raise **$25M** at a **$180M** valuation. This is only the goal going in: nothing is signed, no offer has been made and the deck has not been sent. The…\n- Series C term sheet from Harbor Peak.md | created: 2026-07-08 | tags: work, fundraising | score: 0.43\n  **Harbor Peak** sent a Series C term sheet: **$30M** at a **$200M** valuation. - Both numbers beat the original target, and the terms compare far better than the earlier offer. - Their partner asked…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.41\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "series-c-goal-vs-result",
+      "seconds": 41.5,
+      "text": "Based on the notes found:\n\nThe fundraising target for Series C was set at **$25M** (with a target valuation of $180M) as noted in `Series C target and timeline.md` (created 2026-03-12). \n\nThe actual amount raised turned out to be **$30M** at a $200M valuation, as stated in `Series C closed.md` (created 2026-09-17).\n\nSo the company exceeded its target by raising $5M more than planned.",
+      "notes": "- Series C target and timeline.md | created: 2026-03-12 | tags: work, fundraising | score: 0.54\n  Agreed with the CEO on the Series C **target**: raise **$25M** at a **$180M** valuation. This is only the goal going in: nothing is signed, no offer has been made and the deck has not been sent. The…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.51\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…\n- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.50\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.43\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n- Taxes and estimated payments.md | created: 2026-04-14 | tags: finance | score: 0.42\n  The tax return is done and **$38,500** is owed with it, mainly because too little was withheld during the year. Nothing is wrong with the filing itself. The accountant recommends setting up estimated…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "migration-deadline-moved",
+      "seconds": 35.1,
+      "text": "Based on the notes found, here are the dates for the Kubernetes move:\n\n1.  **Original supposed date:** June 30 (from `Q1 platform migration kickoff.md`)\n2.  **Pushed to:** August 15 (from `Migration status and new deadline.md`), as the original deadline was no longer met. Note that the migration was actually finished on August 14, one day ahead of this revised deadline.",
+      "notes": "- Q1 platform migration kickoff.md | created: 2026-03-03 | tags: work | score: 0.64\n  The team has kicked off the move of the whole platform to **Kubernetes**, with a deadline of **June 30**. The timeline is considered tight but realistic. One motivation is to reduce cloud costs by…\n- Platform migration finished.md | created: 2026-08-18 | tags: work | score: 0.45\n  The platform migration was **finished on August 14**, one day ahead of the revised deadline. The old machines are switched off, and the cloud bill is coming in **22% lower**. - Priya did excellent…\n- Migration status and new deadline.md | created: 2026-06-09 | tags: work | score: 0.40\n  The platform migration is **behind schedule**. The new deadline is **August 15**, replacing the original June 30, which can no longer be met. The team reviewed the remaining work realistically,…\n- Switching the on-call tool.md | created: 2026-11-24 | tags: work | score: 0.40\n  The team is moving away from **PagerDuty** to a cheaper tool that covers what is actually used, saving **$9,600** a year. Since the on-call rotation is being redone anyway, schedules will only be…\n- One on one with Priya in September.md | created: 2026-09-08 | tags: work, team | score: 0.37\n  Priya now wants to try the **engineering manager** role instead of the staff engineer track discussed in the spring. The migration showed that they enjoy unblocking others more than expected. They…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "migration-savings",
+      "seconds": 29.6,
+      "text": "According to your notes, after switching platforms, your hosting became **22% lower** than before (Platform migration finished.md) (created: 2026-08-18).",
+      "notes": "- Platform migration finished.md | created: 2026-08-18 | tags: work | score: 0.53\n  The platform migration was **finished on August 14**, one day ahead of the revised deadline. The old machines are switched off, and the cloud bill is coming in **22% lower**. - Priya did excellent…\n- Switching the on-call tool.md | created: 2026-11-24 | tags: work | score: 0.46\n  The team is moving away from **PagerDuty** to a cheaper tool that covers what is actually used, saving **$9,600** a year. Since the on-call rotation is being redone anyway, schedules will only be…\n- Q1 platform migration kickoff.md | created: 2026-03-03 | tags: work | score: 0.44\n  The team has kicked off the move of the whole platform to **Kubernetes**, with a deadline of **June 30**. The timeline is considered tight but realistic. One motivation is to reduce cloud costs by…\n- Outage postmortem for the July incident.md | created: 2026-07-14 | tags: work | score: 0.44\n  The platform was down for **2 hours 10 minutes** after the primary database failed and the **database failover** did not work. The problem was spotted by a person before any alert fired. The root…\n- Migration status and new deadline.md | created: 2026-06-09 | tags: work | score: 0.42\n  The platform migration is **behind schedule**. The new deadline is **August 15**, replacing the original June 30, which can no longer be met. The team reviewed the remaining work realistically,…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outage-july",
+      "seconds": 77.2,
+      "text": "During the service outage in July 2026:\n\n**What went wrong:** The primary database failed, and when the system tried to fail over to the standby database, it didn't work properly. The standby was \"behind and confused\" during the failover attempt, and the application continued to point to the dead database instead of switching to a working one. The monitoring system also wasn't catching it in time - a person (Nikhil) noticed the issue before alerts fired.\n\n**How long it lasted:** The platform was down for **2 hours 10 minutes**.\n\n**Root cause:** The database failover had never been tested under real load conditions - it was only tested once on a quiet afternoon long ago.",
+      "notes": "- Outage postmortem for the July incident.md | created: 2026-07-14 | tags: work | score: 0.57\n  The platform was down for **2 hours 10 minutes** after the primary database failed and the **database failover** did not work. The problem was spotted by a person before any alert fired. The root…\n- Annual checkup results.md | created: 2026-07-21 | tags: health | score: 0.27\n  The annual checkup was mostly good, including blood pressure, blood sugar and resting heart rate. Two things need attention: - **Cholesterol: 212**, slightly high; to be managed with diet rather than…\n- Reading screening results for Miles.md | created: 2026-07-25 | tags: family, health | score: 0.25\n  The screening showed that Miles has **mild dyslexia**. It says nothing about how smart he is, and starting early helps. He will see a reading specialist **twice a week**. The school should get the…\n- Series C term sheet from Harbor Peak.md | created: 2026-07-08 | tags: work, fundraising | score: 0.23\n  **Harbor Peak** sent a Series C term sheet: **$30M** at a **$200M** valuation. - Both numbers beat the original target, and the terms compare far better than the earlier offer. - Their partner asked…\n\n---\ntype: Analysed\ncreated: 2026-07-14T23:30:05+00:00\ntags:\n  - work\nsource: '[[raw_voice_20260714_232910_single.md]]'\n---\n\n## Summary\nThe platform was down for **2 hours 10 minutes** after the primary database failed and the **database failover** did not work. The problem was spotted by a person before any alert fired. The root weakness is that the failover had never been tested under real load.\n\n## Action Points\n- [ ] Schedule regular, real failover drills\n- [ ] Add alerts based on what customers experience\n- [ ] Write a step-by-step runbook for manual failover\n- [ ] Write up the incident and call the most affected customers\n\nFull transcript:\nWell, we had another one. Outage. And this one was worse, 2 hours 10 minutes, the whole thing, down. The primary database fell over, which, fine, things fall over, that's why we have a standby. Except the database failover did not work. It just didn't. It tried to promote the standby and the standby was, it was behind and confused and then the application kept pointing at the dead one. So the thing we built precisely for this moment sat there. And Nikhil noticed first, before any alert, Nikhil just saw the app acting weird and pinged the channel, and the monitoring caught up after. So our monitoring is being outrun by a person with a browser tab, which, love Nikhil, don't love that. The honest bit is we had never actually tested the failover under real load. We tested it once, on a quiet afternoon, a long time ago, and called it good. I signed off on calling it good. So that's mine. Fixes. A failover drill on a regular schedule, a real one, were we pull the plug on purpose. Alerts that fire on what the customer sees, not just on whether the server is breathing. And a runbook, step by step, for doing the failover by hand, because tonight people were reading blog posts while it was down. I'll write it up in the morning and, um, call the loudest customers myself. Ugh. What a night.",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outage-april",
+      "seconds": 75.6,
+      "text": "Based on the notes found from April 2026, customers couldn't get into the product due to an **expired certificate**. This caused the entire platform to be down for **47 minutes**, and it was identified as a preventable failure rather than an attack or software bug (in the note titled *Outage postmortem for the April incident.md*).",
+      "notes": "- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.45\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…\n- Outage postmortem for the April incident.md | created: 2026-04-22 | tags: work | score: 0.40\n  The whole platform was down for **47 minutes** because of an **expired certificate**. It was a preventable failure rather than an attack or a software bug, and the postmortem should stay blameless.…\n- Porsche 911 annual service in April.md | created: 2026-04-11 | tags: car | score: 0.35\n  The annual service on the 911 is complete, including an **oil change**, filters and the standard inspection, for a total of **$980**. Everything on the checklist passed and nothing serious was found;…\n- Taxes and estimated payments.md | created: 2026-04-14 | tags: finance | score: 0.33\n  The tax return is done and **$38,500** is owed with it, mainly because too little was withheld during the year. Nothing is wrong with the filing itself. The accountant recommends setting up estimated…\n- Knee pain after the long run.md | created: 2026-04-07 | tags: health, running | score: 0.30\n  The **right knee** started aching near the end of a **10 miles** run and still hurts, especially going down stairs. - Likely cause: distance was increased too quickly. - A physio visit is booked. -…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-latest-goal",
+      "seconds": 77.7,
+      "text": "Based on the search results, I found information about Priya's career direction:\n\nAccording to \"One on one with Priya in September.md\" (created 2026-09-08), **Priya now wants to try the engineering manager role instead of the staff engineer track**. This is a change from what was discussed earlier.\n\nPreviously, as mentioned in \"One on one with Priya in May.md\" (created 2026-05-05), she wanted to become a **staff engineer** and own hard technical problems across teams without managing people. The decision appears to have changed after experiencing the migration work and realizing she enjoys unblocking others more than expected.",
+      "notes": "- One on one with Priya in September.md | created: 2026-09-08 | tags: work, team | score: 0.58\n  Priya now wants to try the **engineering manager** role instead of the staff engineer track discussed in the spring. The migration showed that they enjoy unblocking others more than expected. They…\n- One on one with Priya in May.md | created: 2026-05-05 | tags: work, team | score: 0.53\n  In the one on one, Priya said they want to become a **staff engineer** and own hard technical problems across teams, without managing people. Their coding is very strong; the gap is in writing and…\n- Migration status and new deadline.md | created: 2026-06-09 | tags: work | score: 0.40\n  The platform migration is **behind schedule**. The new deadline is **August 15**, replacing the original June 30, which can no longer be met. The team reviewed the remaining work realistically,…\n- Platform migration finished.md | created: 2026-08-18 | tags: work | score: 0.40\n  The platform migration was **finished on August 14**, one day ahead of the revised deadline. The old machines are switched off, and the cloud bill is coming in **22% lower**. - Priya did excellent…\n- Roadmap priorities for next year.md | created: 2026-11-10 | tags: work | score: 0.39\n  Next year's priorities are set, in order: 1. **Route optimization**, staffed with the strongest people. It needs clean location data and a way to measure whether suggested routes are better. 2.…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-goal-in-may",
+      "seconds": 71.9,
+      "text": "Based on the note \"One on one with Priya in May.md\" (created on 2026-05-05), Priya said she wants to become a **staff engineer** and own hard technical problems across teams, without managing people. This was mentioned during your one-on-one conversation in May 2026.",
+      "notes": "- One on one with Priya in May.md | created: 2026-05-05 | tags: work, team | score: 0.50\n  In the one on one, Priya said they want to become a **staff engineer** and own hard technical problems across teams, without managing people. Their coding is very strong; the gap is in writing and…\n- Mothers Day brunch and gift for Claire.md | created: 2026-05-10 | tags: family | score: 0.36\n  Mother's Day went well: the family had brunch out, and Claire's gift was a beginner **pottery class**, along with drawings from the boys of what they would like her to make. She was touched.…\n- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.25\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- Kitchen remodel quotes.md | created: 2026-05-30 | tags: home, finance | score: 0.24\n  Two quotes came in for the kitchen remodel with roughly the same scope: **$68,000** and **$81,000**. The decision is to go with the cheaper **$68,000** contractor, who asked practical questions about…\n- Brake replacement on the 911.md | created: 2026-05-16 | tags: car | score: 0.24\n  The brake **pads and rotors** on the 911 were replaced, both front and rear, for a total of **$4,200**. The wear came from age and city driving. The new pads need gentle use while they bed in; the…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "race-result",
+      "seconds": 51.3,
+      "text": "You finished the half marathon in **1:48:36** (Half marathon race recap.md).",
+      "notes": "- Half marathon race recap.md | created: 2026-09-21 | tags: health, running | score: 0.58\n  Finished the half marathon in **1:48:36**, comfortably beating the goal of under 1:50. Conditions were cool and the start was deliberately restrained. A cramp forced a slowdown before it eased.…\n- Long run progress in August.md | created: 2026-08-11 | tags: health, running | score: 0.57\n  The longest training run before the race is done: **13 miles** at **8:25** per mile, in heavy heat. The legs tired late on, but the knee and hips stayed fine. The pace suggests the half marathon goal…\n- Track day at High Plains Raceway.md | created: 2026-06-20 | tags: car | score: 0.55\n  First track day with the 911, at **High Plains Raceway**. Best lap: **2:11**. Lessons from the instructor: - Brake hard in a straight line and ease off while turning in. - Avoid coasting. - Look much…\n- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.49\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Half marathon training plan.md | created: 2026-03-10 | tags: health, running | score: 0.49\n  Registered and paid for a half marathon on **September 20**, with a goal of finishing under **1:50**. The approach is to build up slowly through spring and summer, with one long run each weekend and…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "long-run-june",
+      "seconds": 98.0,
+      "text": "In your running notes from June 2026, you went **12 miles** at an average pace of **8:50 per mile** (from \"Long run progress in June.md\") (created: 2026-06-16) (tags: health, running).",
+      "notes": "- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.48\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Track day at High Plains Raceway.md | created: 2026-06-20 | tags: car | score: 0.39\n  First track day with the 911, at **High Plains Raceway**. Best lap: **2:11**. Lessons from the instructor: - Brake hard in a straight line and ease off while turning in. - Avoid coasting. - Look much…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.35\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n- Reading trouble with Miles.md | created: 2026-06-27 | tags: family | score: 0.34\n  Miles is struggling with reading: he guesses words, mixes things up and has been getting by on memory, which his strong verbal skills had hidden. The teacher noticed the pattern and suggested a…\n- Migration status and new deadline.md | created: 2026-06-09 | tags: work | score: 0.33\n  The platform migration is **behind schedule**. The new deadline is **August 15**, replacing the original June 30, which can no longer be met. The team reviewed the remaining work realistically,…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "knee-cause",
+      "seconds": 72.0,
+      "text": "Based on the notes I found, the real reason your knee started hurting was that your hips were weak, which caused your knee to collapse inward with each step (Physio exercises for the knee.md). Initially, you had thought it might be due to increasing the running distance too quickly (Knee pain after the long run.md).",
+      "notes": "- Knee pain after the long run.md | created: 2026-04-07 | tags: health, running | score: 0.58\n  The **right knee** started aching near the end of a **10 miles** run and still hurts, especially going down stairs. - Likely cause: distance was increased too quickly. - A physio visit is booked. -…\n- Physio exercises for the knee.md | created: 2026-05-27 | tags: health | score: 0.54\n  According to the physio, the knee pain is caused by **weak hips**, which let the knee collapse inward on each step. The remedy is a routine of hip exercises for **15 minutes** a day, every day.…\n- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.45\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Dad knee surgery logistics.md | created: 2026-11-07 | tags: family, health | score: 0.38\n  Dad is having a **knee replacement** on **November 18**, and Ethan will fly in for a few days to help with the surgery day and early recovery. The main worry is that Mom will try to lift him, and Dad…\n- Owen broke his wrist.md | created: 2026-10-03 | tags: family, health | score: 0.37\n  Owen broke his **left wrist** and will wear a cast for **four weeks**. It is a clean break. He is right-handed, so schoolwork is mostly unaffected. He was brave about it once the first shock passed,…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "dad-operation-date",
+      "seconds": 47.4,
+      "text": "Your father is scheduled for knee surgery on November 18, 2026.",
+      "notes": "- Mothers Day brunch and gift for Claire.md | created: 2026-05-10 | tags: family | score: 0.45\n  Mother's Day went well: the family had brunch out, and Claire's gift was a beginner **pottery class**, along with drawings from the boys of what they would like her to make. She was touched.…\n- Dad knee surgery logistics.md | created: 2026-11-07 | tags: family, health | score: 0.44\n  Dad is having a **knee replacement** on **November 18**, and Ethan will fly in for a few days to help with the surgery day and early recovery. The main worry is that Mom will try to lift him, and Dad…\n- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.41\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.38\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n- Twins soccer season sign up.md | created: 2026-03-28 | tags: family | score: 0.37\n  Both boys are signed up for spring soccer for **$310** in total, shirts included. Miles is relaxed about it, while Owen is very keen and has strong opinions. Practices will take up some weekends, so…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "miles-diagnosis",
+      "seconds": 50.0,
+      "text": "Based on the notes I found, specialists concluded that Miles has **mild dyslexia**. His reading difficulties include guessing words and mixing things up, though he has been managing by using his strong verbal skills and memory. Starting early with help is noted as beneficial for him (Reading screening results for Miles.md).",
+      "notes": "- Reading screening results for Miles.md | created: 2026-07-25 | tags: family, health | score: 0.54\n  The screening showed that Miles has **mild dyslexia**. It says nothing about how smart he is, and starting early helps. He will see a reading specialist **twice a week**. The school should get the…\n- Reading trouble with Miles.md | created: 2026-06-27 | tags: family | score: 0.54\n  Miles is struggling with reading: he guesses words, mixes things up and has been getting by on memory, which his strong verbal skills had hidden. The teacher noticed the pattern and suggested a…\n- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.41\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Winter tires for the 911.md | created: 2026-10-31 | tags: car | score: 0.40\n  A new set of winter tires, **Michelin Pilot Alpin 5**, is on the 911 for **$1,980**, replacing the worn old winter set. They are quieter than expected, with slightly softer cornering, which is…\n- Half marathon race recap.md | created: 2026-09-21 | tags: health, running | score: 0.40\n  Finished the half marathon in **1:48:36**, comfortably beating the goal of under 1:50. Conditions were cool and the start was deliberately restrained. A cramp forced a slowdown before it eased.…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "mortgage-rate",
+      "seconds": 62.8,
+      "text": "The home loan interest rate is now 5.6% (down from 6.9%). This change came after refinancing was completed on November 3, 2026.",
+      "notes": "Invalid arguments: tags: Input should be a valid list. Fix them and call the tool again.\n\n- Refinancing the house.md | created: 2026-11-03 | tags: finance, home | score: 0.50\n  The refinance papers are signed, and the mortgage rate drops from **6.9%** to **5.6%**. What remains is the follow-up: making sure the old loan is properly paid off and switching the automatic…\n- Winter tires for the 911.md | created: 2026-10-31 | tags: car | score: 0.38\n  A new set of winter tires, **Michelin Pilot Alpin 5**, is on the 911 for **$1,980**, replacing the worn old winter set. They are quieter than expected, with slightly softer cornering, which is…\n- Kitchen remodel quotes.md | created: 2026-05-30 | tags: home, finance | score: 0.38\n  Two quotes came in for the kitchen remodel with roughly the same scope: **$68,000** and **$81,000**. The decision is to go with the cheaper **$68,000** contractor, who asked practical questions about…\n- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.38\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.37\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n\n---\ntype: Analysed\ncreated: 2026-11-03T21:50:02+00:00\ntags:\n  - finance\n  - home\nsource: '[[raw_voice_20261103_214914_single.md]]'\n---\n\n## Summary\nThe refinance papers are signed, and the mortgage rate drops from **6.9%** to **5.6%**. What remains is the follow-up: making sure the old loan is properly paid off and switching the automatic payment so that nothing gets paid twice or missed.\n\n## Action Points\n- [ ] Confirm the old loan shows as paid off\n- [ ] Update the automatic payment\n- [ ] Decide with Claire how to use the money freed up\n",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "kitchen-start",
+      "seconds": 43.6,
+      "text": "The builders will start on the kitchen on **September 8** (Kitchen remodel delay.md). This is a delay from the original plan in August because the cabinets were late.",
+      "notes": "- Kitchen remodel delay.md | created: 2026-08-04 | tags: home | score: 0.49\n  The kitchen remodel is delayed because the cabinets are late. Work will now start on **September 8** instead of in August. The current kitchen stays usable a bit longer, but the demolition will…\n- Kitchen remodel quotes.md | created: 2026-05-30 | tags: home, finance | score: 0.48\n  Two quotes came in for the kitchen remodel with roughly the same scope: **$68,000** and **$81,000**. The decision is to go with the cheaper **$68,000** contractor, who asked practical questions about…\n- Back to school for the twins.md | created: 2026-08-22 | tags: family | score: 0.36\n  The boys start **second grade** on **August 24**, and for the first time they will be in **different classrooms**. Miles's teacher has already read the screening report. Having two classrooms means…\n- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.34\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…\n- Mothers Day brunch and gift for Claire.md | created: 2026-05-10 | tags: family | score: 0.33\n  Mother's Day went well: the family had brunch out, and Claire's gift was a beginner **pottery class**, along with drawings from the boys of what they would like her to make. She was touched.…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "brakes-cost",
+      "seconds": 48.1,
+      "text": "You spent $4,200 to get the 911's brakes working properly again by replacing all brake pads and rotors (front and rear) in May 2026 (Brake replacement on the 911.md).",
+      "notes": "- Brake replacement on the 911.md | created: 2026-05-16 | tags: car | score: 0.74\n  The brake **pads and rotors** on the 911 were replaced, both front and rear, for a total of **$4,200**. The wear came from age and city driving. The new pads need gentle use while they bed in; the…\n- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.72\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- Scratch on the 911 rear bumper.md | created: 2026-08-08 | tags: car | score: 0.65\n  Someone scratched the **rear bumper** of the 911 and left no note. There is no dent, but the scratch is deep in the paint. A body shop quoted **$1,150** to sand, repaint and blend it, and the repair…\n- Porsche 911 annual service in April.md | created: 2026-04-11 | tags: car | score: 0.60\n  The annual service on the 911 is complete, including an **oil change**, filters and the standard inspection, for a total of **$980**. Everything on the checklist passed and nothing serious was found;…\n- Winter tires for the 911.md | created: 2026-10-31 | tags: car | score: 0.59\n  A new set of winter tires, **Michelin Pilot Alpin 5**, is on the 911 for **$1,980**, replacing the worn old winter set. They are quieter than expected, with slightly softer cornering, which is…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-service-september",
+      "seconds": 61.6,
+      "text": "Based on the notes found, I can see there's a note about your Porsche 911 service:\n\n**Porsche 911 service in September.md** (created 2026-09-12): The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs.\n\nSo in September 2026, the garage performed a service on your Porsche 911 that included replacing spark plugs and brake fluid, totaling $1,340.",
+      "notes": "- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.49\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- Half marathon race recap.md | created: 2026-09-21 | tags: health, running | score: 0.31\n  Finished the half marathon in **1:48:36**, comfortably beating the goal of under 1:50. Conditions were cool and the start was deliberately restrained. A cramp forced a slowdown before it eased.…\n- Team offsite plan in Moab.md | created: 2026-09-29 | tags: work, team, travel | score: 0.24\n  The team offsite will be in **Moab**, starting on **October 19** and lasting three days, with a total budget of **$42,000**. Mornings are for deciding a few big questions; afternoons are outdoors,…\n- One on one with Priya in September.md | created: 2026-09-08 | tags: work, team | score: 0.24\n  Priya now wants to try the **engineering manager** role instead of the staff engineer track discussed in the spring. The migration showed that they enjoy unblocking others more than expected. They…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.22\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-service-april",
+      "seconds": 50.5,
+      "text": "The dealer visit for the Porsche in April 2026 cost **$980**. This was for an annual service on the Porsche 911, which included an oil change, filters, and a standard inspection (Porsche 911 annual service in April.md) (Porsche 911 annual service in April.md).",
+      "notes": "- Porsche 911 annual service in April.md | created: 2026-04-11 | tags: car | score: 0.46\n  The annual service on the 911 is complete, including an **oil change**, filters and the standard inspection, for a total of **$980**. Everything on the checklist passed and nothing serious was found;…\n- Knee pain after the long run.md | created: 2026-04-07 | tags: health, running | score: 0.29\n  The **right knee** started aching near the end of a **10 miles** run and still hurts, especially going down stairs. - Likely cause: distance was increased too quickly. - A physio visit is booked. -…\n- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.28\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…\n- Outage postmortem for the April incident.md | created: 2026-04-22 | tags: work | score: 0.25\n  The whole platform was down for **47 minutes** because of an **expired certificate**. It was a preventable failure rather than an attack or a software bug, and the postmortem should stay blameless.…\n- Taxes and estimated payments.md | created: 2026-04-14 | tags: finance | score: 0.22\n  The tax return is done and **$38,500** is owed with it, mainly because too little was withheld during the year. Nothing is wrong with the filing itself. The accountant recommends setting up estimated…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-services-compared",
+      "seconds": 72.6,
+      "text": "Based on the notes tagged \"car\", here are the costs of the two regular services:\n\n1. **April 2026 annual service** (Porsche 911 annual service in April.md): The service cost **$980** total, including oil change, filters, and standard inspection.\n\n2. **September 2026 service** (Porsche 911 service in September.md): This second service of the year covered spark plugs and brake fluid and cost **$1,340** in total.",
+      "notes": "Invalid arguments: query: Field required; tags: Input should be a valid list. Fix them and call the tool again.\n\n- Porsche 911 annual service in April.md | created: 2026-04-11 | tags: car | score: 0.43\n  The annual service on the 911 is complete, including an **oil change**, filters and the standard inspection, for a total of **$980**. Everything on the checklist passed and nothing serious was found;…\n- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.42\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- Scratch on the 911 rear bumper.md | created: 2026-08-08 | tags: car | score: 0.35\n  Someone scratched the **rear bumper** of the 911 and left no note. There is no dent, but the scratch is deep in the paint. A body shop quoted **$1,150** to sand, repaint and blend it, and the repair…\n- Summer tires back on the 911.md | created: 2026-03-21 | tags: car | score: 0.34\n  The summer tires are back on the 911: **Michelin Pilot Sport 4S**. Mounting and balancing cost **$240**, and the steering feels noticeably sharper than on the winter set. Because mornings are still…\n- Winter tires for the 911.md | created: 2026-10-31 | tags: car | score: 0.33\n  A new set of winter tires, **Michelin Pilot Alpin 5**, is on the 911 for **$1,980**, replacing the worn old winter set. They are quieter than expected, with slightly softer cornering, which is…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "series-c-final-terms",
+      "seconds": 36.2,
+      "text": "We finalized the investment on terms matching the Harbor Peak Series C offer: **$30M** at a **$200M** valuation (Series C closed.md).",
+      "notes": "- Series C term sheet from Harbor Peak.md | created: 2026-07-08 | tags: work, fundraising | score: 0.48\n  **Harbor Peak** sent a Series C term sheet: **$30M** at a **$200M** valuation. - Both numbers beat the original target, and the terms compare far better than the earlier offer. - Their partner asked…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.48\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…\n- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.45\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- Series C target and timeline.md | created: 2026-03-12 | tags: work, fundraising | score: 0.44\n  Agreed with the CEO on the Series C **target**: raise **$25M** at a **$180M** valuation. This is only the goal going in: nothing is signed, no offer has been made and the deck has not been sent. The…\n- Refinancing the house.md | created: 2026-11-03 | tags: finance, home | score: 0.44\n  The refinance papers are signed, and the mortgage rate drops from **6.9%** to **5.6%**. What remains is the follow-up: making sure the old loan is properly paid off and switching the automatic…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "series-c-first-offer",
+      "seconds": 44.2,
+      "text": "The first fund to make an offer was **Kestrel Ventures**, which offered **$20M** at a $170M valuation (First Series C offer.md).",
+      "notes": "- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.53\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.48\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n- Series C target and timeline.md | created: 2026-03-12 | tags: work, fundraising | score: 0.45\n  Agreed with the CEO on the Series C **target**: raise **$25M** at a **$180M** valuation. This is only the goal going in: nothing is signed, no offer has been made and the deck has not been sent. The…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.43\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…\n- Taxes and estimated payments.md | created: 2026-04-14 | tags: finance | score: 0.41\n  The tax return is done and **$38,500** is owed with it, mainly because too little was withheld during the year. Nothing is wrong with the filing itself. The accountant recommends setting up estimated…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "series-c-goal-vs-result",
+      "seconds": 61.4,
+      "text": "Based on your notes about the Series C fundraising:\n\n- **Goal set:** You targeted to raise **$25M** at a valuation of **$180M** (per Series C target and timeline.md) (Series C target and timeline.md).\n\n- **Money actually raised:** The round closed with **$30M** at a **$200M** valuation (per Series C closed.md) (Series C closed.md).\n\nSo you ended up raising **$5M more** than your original target amount.",
+      "notes": "- Series C target and timeline.md | created: 2026-03-12 | tags: work, fundraising | score: 0.59\n  Agreed with the CEO on the Series C **target**: raise **$25M** at a **$180M** valuation. This is only the goal going in: nothing is signed, no offer has been made and the deck has not been sent. The…\n- Series C closed.md | created: 2026-09-17 | tags: work, fundraising | score: 0.56\n  The Series C round is **closed**: **$30M** at a **$200M** valuation, with the money received. These are the final terms, unchanged after diligence. The team was told in the afternoon and celebrated…\n- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.56\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- Series C term sheet from Harbor Peak.md | created: 2026-07-08 | tags: work, fundraising | score: 0.47\n  **Harbor Peak** sent a Series C term sheet: **$30M** at a **$200M** valuation. - Both numbers beat the original target, and the terms compare far better than the earlier offer. - Their partner asked…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.42\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "migration-deadline-moved",
+      "seconds": 44.3,
+      "text": "The move to Kubernetes was originally supposed to be done by **June 30**, but this deadline could no longer be met. It was pushed to **August 15**. The migration was eventually finished on August 14 (a day ahead of the revised deadline).",
+      "notes": "- Q1 platform migration kickoff.md | created: 2026-03-03 | tags: work | score: 0.67\n  The team has kicked off the move of the whole platform to **Kubernetes**, with a deadline of **June 30**. The timeline is considered tight but realistic. One motivation is to reduce cloud costs by…\n- Platform migration finished.md | created: 2026-08-18 | tags: work | score: 0.54\n  The platform migration was **finished on August 14**, one day ahead of the revised deadline. The old machines are switched off, and the cloud bill is coming in **22% lower**. - Priya did excellent…\n- Migration status and new deadline.md | created: 2026-06-09 | tags: work | score: 0.52\n  The platform migration is **behind schedule**. The new deadline is **August 15**, replacing the original June 30, which can no longer be met. The team reviewed the remaining work realistically,…\n- Kitchen remodel delay.md | created: 2026-08-04 | tags: home | score: 0.45\n  The kitchen remodel is delayed because the cabinets are late. Work will now start on **September 8** instead of in August. The current kitchen stays usable a bit longer, but the demolition will…\n- Switching the on-call tool.md | created: 2026-11-24 | tags: work | score: 0.41\n  The team is moving away from **PagerDuty** to a cheaper tool that covers what is actually used, saving **$9,600** a year. Since the on-call rotation is being redone anyway, schedules will only be…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "migration-savings",
+      "seconds": 42.0,
+      "text": "Based on the notes, after switching platforms, the cloud bill is coming in 22% lower (Platform migration finished.md).",
+      "notes": "- Platform migration finished.md | created: 2026-08-18 | tags: work | score: 0.59\n  The platform migration was **finished on August 14**, one day ahead of the revised deadline. The old machines are switched off, and the cloud bill is coming in **22% lower**. - Priya did excellent…\n- Switching the on-call tool.md | created: 2026-11-24 | tags: work | score: 0.53\n  The team is moving away from **PagerDuty** to a cheaper tool that covers what is actually used, saving **$9,600** a year. Since the on-call rotation is being redone anyway, schedules will only be…\n- What we learned at the offsite.md | created: 2026-10-23 | tags: work, team | score: 0.47\n  The offsite produced open debate and two decisions. **1. Rewrite the pricing engine.** Special cases have made prices hard to explain. Rules must be readable, old and new run side by side, no switch…\n- Podcast notes on pricing.md | created: 2026-10-08 | tags: learning | score: 0.46\n  Takeaways from a podcast on **usage-based pricing**: - Billing by use ties price to value and lets small customers start cheaply. - Pure usage billing worries buyers because they cannot budget for…\n- Team offsite plan in Moab.md | created: 2026-09-29 | tags: work, team, travel | score: 0.43\n  The team offsite will be in **Moab**, starting on **October 19** and lasting three days, with a total budget of **$42,000**. Mornings are for deciding a few big questions; afternoons are outdoors,…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outage-july",
+      "seconds": 96.7,
+      "text": "During the July 2026 service outage:\n\n**Duration:** The platform was down for **2 hours 10 minutes**.\n\n**What went wrong:** \n- The primary database failed and the intended database failover system did not work properly.\n- When attempting to promote the standby database, it was behind and confused.\n- The application continued pointing to the dead primary database instead of switching to the standby.\n- The failover system, which was built specifically for this exact scenario, failed silently without working as expected.\n\nThe root cause was that the failover had never been properly tested under real load conditions - only once on a quiet afternoon in the past. A team member named Nikhil spotted the problem first by manually noticing app issues before any automated alert would have fired, highlighting gaps in both monitoring and failover reliability (Outage postmortem for the July incident.md).",
+      "notes": "- Outage postmortem for the July incident.md | created: 2026-07-14 | tags: work | score: 0.46\n  The platform was down for **2 hours 10 minutes** after the primary database failed and the **database failover** did not work. The problem was spotted by a person before any alert fired. The root…\n- Series C term sheet from Harbor Peak.md | created: 2026-07-08 | tags: work, fundraising | score: 0.36\n  **Harbor Peak** sent a Series C term sheet: **$30M** at a **$200M** valuation. - Both numbers beat the original target, and the terms compare far better than the earlier offer. - Their partner asked…\n- Annual checkup results.md | created: 2026-07-21 | tags: health | score: 0.30\n  The annual checkup was mostly good, including blood pressure, blood sugar and resting heart rate. Two things need attention: - **Cholesterol: 212**, slightly high; to be managed with diet rather than…\n- Reading screening results for Miles.md | created: 2026-07-25 | tags: family, health | score: 0.30\n  The screening showed that Miles has **mild dyslexia**. It says nothing about how smart he is, and starting early helps. He will see a reading specialist **twice a week**. The school should get the…\n\n---\ntype: Analysed\ncreated: 2026-07-14T23:30:05+00:00\ntags:\n  - work\nsource: '[[raw_voice_20260714_232910_single.md]]'\n---\n\n## Summary\nThe platform was down for **2 hours 10 minutes** after the primary database failed and the **database failover** did not work. The problem was spotted by a person before any alert fired. The root weakness is that the failover had never been tested under real load.\n\n## Action Points\n- [ ] Schedule regular, real failover drills\n- [ ] Add alerts based on what customers experience\n- [ ] Write a step-by-step runbook for manual failover\n- [ ] Write up the incident and call the most affected customers\n\nFull transcript:\nWell, we had another one. Outage. And this one was worse, 2 hours 10 minutes, the whole thing, down. The primary database fell over, which, fine, things fall over, that's why we have a standby. Except the database failover did not work. It just didn't. It tried to promote the standby and the standby was, it was behind and confused and then the application kept pointing at the dead one. So the thing we built precisely for this moment sat there. And Nikhil noticed first, before any alert, Nikhil just saw the app acting weird and pinged the channel, and the monitoring caught up after. So our monitoring is being outrun by a person with a browser tab, which, love Nikhil, don't love that. The honest bit is we had never actually tested the failover under real load. We tested it once, on a quiet afternoon, a long time ago, and called it good. I signed off on calling it good. So that's mine. Fixes. A failover drill on a regular schedule, a real one, were we pull the plug on purpose. Alerts that fire on what the customer sees, not just on whether the server is breathing. And a runbook, step by step, for doing the failover by hand, because tonight people were reading blog posts while it was down. I'll write it up in the morning and, um, call the loudest customers myself. Ugh. What a night.",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outage-april",
+      "seconds": 62.4,
+      "text": "The reason customers couldn't get into the product in April 2026 was an **expired certificate** that caused the platform to be down for **47 minutes** (Outage postmortem for the April incident.md) (create: 2026-04-22).",
+      "notes": "- Outage postmortem for the April incident.md | created: 2026-04-22 | tags: work | score: 0.48\n  The whole platform was down for **47 minutes** because of an **expired certificate**. It was a preventable failure rather than an attack or a software bug, and the postmortem should stay blameless.…\n- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.43\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…\n- Knee pain after the long run.md | created: 2026-04-07 | tags: health, running | score: 0.33\n  The **right knee** started aching near the end of a **10 miles** run and still hurts, especially going down stairs. - Likely cause: distance was increased too quickly. - A physio visit is booked. -…\n- Taxes and estimated payments.md | created: 2026-04-14 | tags: finance | score: 0.33\n  The tax return is done and **$38,500** is owed with it, mainly because too little was withheld during the year. Nothing is wrong with the filing itself. The accountant recommends setting up estimated…\n- Porsche 911 annual service in April.md | created: 2026-04-11 | tags: car | score: 0.32\n  The annual service on the 911 is complete, including an **oil change**, filters and the standard inspection, for a total of **$980**. Everything on the checklist passed and nothing serious was found;…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-latest-goal",
+      "seconds": 67.2,
+      "text": "According to the notes found:\n\n**Most recent direction (September 2026):** Priya now wants to try the **engineering manager** role instead of the staff engineer track they originally wanted. This change came after the platform migration showed that they enjoy unblocking others more than expected (One on one with Priya in September.md, created: 2026-09-08).\n\n**Previous direction (May 2026):** Prior to the migration, Priya had said they wanted to become a **staff engineer** and own hard technical problems across teams without managing people (One on one with Priya in May.md, created: 2026-05-05).\n\nSo currently, Priya is looking at engineering management rather than staff engineering.",
+      "notes": "- One on one with Priya in September.md | created: 2026-09-08 | tags: work, team | score: 0.54\n  Priya now wants to try the **engineering manager** role instead of the staff engineer track discussed in the spring. The migration showed that they enjoy unblocking others more than expected. They…\n- One on one with Priya in May.md | created: 2026-05-05 | tags: work, team | score: 0.49\n  In the one on one, Priya said they want to become a **staff engineer** and own hard technical problems across teams, without managing people. Their coding is very strong; the gap is in writing and…\n- Platform migration finished.md | created: 2026-08-18 | tags: work | score: 0.38\n  The platform migration was **finished on August 14**, one day ahead of the revised deadline. The old machines are switched off, and the cloud bill is coming in **22% lower**. - Priya did excellent…\n- Mothers Day brunch and gift for Claire.md | created: 2026-05-10 | tags: family | score: 0.35\n  Mother's Day went well: the family had brunch out, and Claire's gift was a beginner **pottery class**, along with drawings from the boys of what they would like her to make. She was touched.…\n- Migration status and new deadline.md | created: 2026-06-09 | tags: work | score: 0.35\n  The platform migration is **behind schedule**. The new deadline is **August 15**, replacing the original June 30, which can no longer be met. The team reviewed the remaining work realistically,…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-goal-in-may",
+      "seconds": 64.2,
+      "text": "In the one on one meeting in May 2026, Priya was aiming for the role of **staff engineer**, which involves owning hard technical problems across teams without managing people (from \"One on one with Priya in May.md\").",
+      "notes": "- One on one with Priya in May.md | created: 2026-05-05 | tags: work, team | score: 0.41\n  In the one on one, Priya said they want to become a **staff engineer** and own hard technical problems across teams, without managing people. Their coding is very strong; the gap is in writing and…\n- Mothers Day brunch and gift for Claire.md | created: 2026-05-10 | tags: family | score: 0.38\n  Mother's Day went well: the family had brunch out, and Claire's gift was a beginner **pottery class**, along with drawings from the boys of what they would like her to make. She was touched.…\n- Brake replacement on the 911.md | created: 2026-05-16 | tags: car | score: 0.29\n  The brake **pads and rotors** on the 911 were replaced, both front and rear, for a total of **$4,200**. The wear came from age and city driving. The new pads need gentle use while they bed in; the…\n- First Series C offer.md | created: 2026-05-20 | tags: work, fundraising | score: 0.28\n  The first Series C offer arrived from **Kestrel Ventures**: **$20M** at a **$170M** valuation. It is considered too low and falls short of the target on both amount and valuation. Still, it is a real…\n- Kitchen remodel quotes.md | created: 2026-05-30 | tags: home, finance | score: 0.28\n  Two quotes came in for the kitchen remodel with roughly the same scope: **$68,000** and **$81,000**. The decision is to go with the cheaper **$68,000** contractor, who asked practical questions about…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "race-result",
+      "seconds": 48.4,
+      "text": "You finished the half marathon race in **1:48:36**. This information is from your note \"Half marathon race recap.md\" (created on 2026-09-21).",
+      "notes": "- Track day at High Plains Raceway.md | created: 2026-06-20 | tags: car | score: 0.53\n  First track day with the 911, at **High Plains Raceway**. Best lap: **2:11**. Lessons from the instructor: - Brake hard in a straight line and ease off while turning in. - Avoid coasting. - Look much…\n- Half marathon race recap.md | created: 2026-09-21 | tags: health, running | score: 0.53\n  Finished the half marathon in **1:48:36**, comfortably beating the goal of under 1:50. Conditions were cool and the start was deliberately restrained. A cramp forced a slowdown before it eased.…\n- Long run progress in August.md | created: 2026-08-11 | tags: health, running | score: 0.50\n  The longest training run before the race is done: **13 miles** at **8:25** per mile, in heavy heat. The legs tired late on, but the knee and hips stayed fine. The pace suggests the half marathon goal…\n- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.45\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.42\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "long-run-june",
+      "seconds": 51.0,
+      "text": "In your running note from June 2026, you went **12 miles** at an average pace of **8:50 per mile**. This is from the note \"Long run progress in June.md\".",
+      "notes": "- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.48\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Track day at High Plains Raceway.md | created: 2026-06-20 | tags: car | score: 0.39\n  First track day with the 911, at **High Plains Raceway**. Best lap: **2:11**. Lessons from the instructor: - Brake hard in a straight line and ease off while turning in. - Avoid coasting. - Look much…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.35\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n- Reading trouble with Miles.md | created: 2026-06-27 | tags: family | score: 0.34\n  Miles is struggling with reading: he guesses words, mixes things up and has been getting by on memory, which his strong verbal skills had hidden. The teacher noticed the pattern and suggested a…\n- Migration status and new deadline.md | created: 2026-06-09 | tags: work | score: 0.33\n  The platform migration is **behind schedule**. The new deadline is **August 15**, replacing the original June 30, which can no longer be met. The team reviewed the remaining work realistically,…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "knee-cause",
+      "seconds": 63.3,
+      "text": "According to the note \"Physio exercises for the knee.md\", the real reason your knee was hurting was **weak hips**, which let the knee collapse inward on each step. This was identified by a physio visit after you started experiencing pain, particularly when going down stairs, following an increased run distance.",
+      "notes": "- Knee pain after the long run.md | created: 2026-04-07 | tags: health, running | score: 0.58\n  The **right knee** started aching near the end of a **10 miles** run and still hurts, especially going down stairs. - Likely cause: distance was increased too quickly. - A physio visit is booked. -…\n- Physio exercises for the knee.md | created: 2026-05-27 | tags: health | score: 0.54\n  According to the physio, the knee pain is caused by **weak hips**, which let the knee collapse inward on each step. The remedy is a routine of hip exercises for **15 minutes** a day, every day.…\n- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.45\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Dad knee surgery logistics.md | created: 2026-11-07 | tags: family, health | score: 0.38\n  Dad is having a **knee replacement** on **November 18**, and Ethan will fly in for a few days to help with the surgery day and early recovery. The main worry is that Mom will try to lift him, and Dad…\n- Owen broke his wrist.md | created: 2026-10-03 | tags: family, health | score: 0.37\n  Owen broke his **left wrist** and will wear a cast for **four weeks**. It is a clean break. He is right-handed, so schoolwork is mostly unaffected. He was brave about it once the first shock passed,…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "dad-operation-date",
+      "seconds": 49.7,
+      "text": "Based on your notes, your father is having a knee replacement surgery on **November 18**. (Dad knee surgery logistics.md)",
+      "notes": "- Mothers Day brunch and gift for Claire.md | created: 2026-05-10 | tags: family | score: 0.45\n  Mother's Day went well: the family had brunch out, and Claire's gift was a beginner **pottery class**, along with drawings from the boys of what they would like her to make. She was touched.…\n- Dad knee surgery logistics.md | created: 2026-11-07 | tags: family, health | score: 0.44\n  Dad is having a **knee replacement** on **November 18**, and Ethan will fly in for a few days to help with the surgery day and early recovery. The main worry is that Mom will try to lift him, and Dad…\n- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.41\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.38\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…\n- Twins soccer season sign up.md | created: 2026-03-28 | tags: family | score: 0.37\n  Both boys are signed up for spring soccer for **$310** in total, shirts included. Miles is relaxed about it, while Owen is very keen and has strong opinions. Practices will take up some weekends, so…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "miles-diagnosis",
+      "seconds": 85.9,
+      "text": "The specialists concluded that Miles has **mild dyslexia**. This condition is related to how his brain processes the sounds in words, not his intelligence. Starting early treatment is beneficial. (Reading screening results for Miles.md)",
+      "notes": "- Reading trouble with Miles.md | created: 2026-06-27 | tags: family | score: 0.51\n  Miles is struggling with reading: he guesses words, mixes things up and has been getting by on memory, which his strong verbal skills had hidden. The teacher noticed the pattern and suggested a…\n- Reading screening results for Miles.md | created: 2026-07-25 | tags: family, health | score: 0.50\n  The screening showed that Miles has **mild dyslexia**. It says nothing about how smart he is, and starting early helps. He will see a reading specialist **twice a week**. The school should get the…\n- Half marathon race recap.md | created: 2026-09-21 | tags: health, running | score: 0.42\n  Finished the half marathon in **1:48:36**, comfortably beating the goal of under 1:50. Conditions were cool and the start was deliberately restrained. A cramp forced a slowdown before it eased.…\n- Long run progress in June.md | created: 2026-06-16 | tags: health, running | score: 0.41\n  A strong long run: **12 miles** at an average of **8:50** per mile, with **no knee pain** during or after. The daily hip exercises appear to be working. Holding back instead of sprinting at the end…\n- Long run progress in August.md | created: 2026-08-11 | tags: health, running | score: 0.39\n  The longest training run before the race is done: **13 miles** at **8:25** per mile, in heavy heat. The legs tired late on, but the knee and hips stayed fine. The pace suggests the half marathon goal…\n\n---\ntype: Analysed\ncreated: 2026-06-27T20:40:31+00:00\ntags:\n  - family\nsource: '[[raw_voice_20260627_203912_single.md]]'\n---\n\n## Summary\nMiles is struggling with reading: he guesses words, mixes things up and has been getting by on memory, which his strong verbal skills had hidden. The teacher noticed the pattern and suggested a dyslexia screening, now booked for **July 22**. Until then the aim is to keep reading light and pressure-free and not to treat it as a problem in front of the boys.\n\n## Action Points\n- [ ] Gather samples of Miles's school work for the screening\n- [ ] Prepare questions with Claire\n- [ ] Keep reading to Miles and let him choose the books\n\nFull transcript:\nUm. This one's about Miles. His teacher, Ms. Alvarez, sent us a note before the year wrapped up and we finally sat down and talked with her properly on the phone today. She's noticed he's struggling with reading. Not behind a little, she said it's a pattern, he guesses words from the first letter, he flips things, he'll read a word on one line and then not know it two lines down. And he's so sharp out loud that it hid it. That's what gets me. I thought he just didn't like books. He's been, I think he's been covering, he memorizes the ones we read at bedtime and recites them back and I was so proud. So she suggested a dyslexia screening, and we booked it, July 22. It was the soonest decent slot. Claire is handling it better than me, she already has a list of questions. I keep wanting to fix it tonight, which is not a thing. So what we do until then. No pressure, no flash cards at the dinner table, keep reading to him, let him pick. Pull together some of his school work to bring along. And not talk about it like it's a problem in front of him or his brother. He's fine. He's a great kid. I just, I want him to like it.\n\n---\ntype: Analysed\ncreated: 2026-07-25T17:05:39+00:00\ntags:\n  - family\n  - health\nsource: '[[raw_voice_20260725_170358_single.md]]'\n---\n\n## Summary\nThe screening showed that Miles has **mild dyslexia**. It says nothing about how smart he is, and starting early helps. He will see a reading specialist **twice a week**. The school should get the report so he has more time and is not asked to read aloud unprepared.\n\n## Action Points\n- [ ] Book the reading specialist sessions\n- [ ] Send the screening report to the school\n- [ ] Talk to both boys about it in simple terms\n\nFull transcript:\nWe got the screening results for Miles. It was on the twenty second and they talked us through it today. So it's, um, it's mild dyslexia. Mild dyslexia. And weirdly the first thing I felt was relief, because it has a name, and a name means there's a thing to do about it. The woman was really good, she said it's not about how smart he is, at all, it's how his brain handles the sounds in words, and the earlier you work on it the better, and he's early. He'll see a reading specialist twice a week, starting as soon as there's a slot. And each session is $95. So it adds up, but it's not a question, we're doing it. Claire asked about school and they said to share the report with his teacher for the new year so he gets a bit more time and doesn't get called on to read aloud cold. That's important to me, the cold reading, I remember that feeling and I didn't even have this. How we tell him. Simple. Your brain learns reading a different way, we found someone who knows the way. And Owen, Owen needs to not get weird about it, or think his brother's getting a special treat. So, book the sessions, send the report to the school, talk to the boys this weekend. He's going to be okay. He's going to be great.",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "mortgage-rate",
+      "seconds": 48.2,
+      "text": "Based on your note \"Refinancing the house.md\", your home loan interest rate has dropped from 6.9% to **5.6%** after refinancing (created: 2026-11-03, tags: finance, home).",
+      "notes": "Invalid arguments: tags: Input should be a valid list. Fix them and call the tool again.\n\n- Refinancing the house.md | created: 2026-11-03 | tags: finance, home | score: 0.50\n  The refinance papers are signed, and the mortgage rate drops from **6.9%** to **5.6%**. What remains is the follow-up: making sure the old loan is properly paid off and switching the automatic…\n- Winter tires for the 911.md | created: 2026-10-31 | tags: car | score: 0.38\n  A new set of winter tires, **Michelin Pilot Alpin 5**, is on the 911 for **$1,980**, replacing the worn old winter set. They are quieter than expected, with slightly softer cornering, which is…\n- Kitchen remodel quotes.md | created: 2026-05-30 | tags: home, finance | score: 0.38\n  Two quotes came in for the kitchen remodel with roughly the same scope: **$68,000** and **$81,000**. The decision is to go with the cheaper **$68,000** contractor, who asked practical questions about…\n- Porsche 911 service in September.md | created: 2026-09-12 | tags: car | score: 0.38\n  The second service of the year on the 911 covered **spark plugs** and **brake fluid**, for **$1,340** in total. Most of the cost is the labor needed to reach the plugs. The car seems to start more…\n- College fund for the twins.md | created: 2026-06-03 | tags: finance, family | score: 0.37\n  A **529** plan is now open for each of the boys, with an automatic transfer of **$1,500** a month in total, split evenly between them and taken right after payday. The money is in an age-based option…",
+      "error": null,
+      "dialog": []
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "kitchen-start",
+      "seconds": 54.7,
+      "text": "According to the notes found:\n\n- Kitchen remodel delay.md states that the kitchen remodel is delayed because cabinets are late, and work will now start on **September 8** (instead of August) [2026-08-04] (Kitchen remodel delay.md).\n\nThe search results don't specify a year for \"September 8\" in the note itself, but based on context from other dates in the notes (which range from March to August 2026), this likely refers to September 8, 2026.",
+      "notes": "- Kitchen remodel quotes.md | created: 2026-05-30 | tags: home, finance | score: 0.51\n  Two quotes came in for the kitchen remodel with roughly the same scope: **$68,000** and **$81,000**. The decision is to go with the cheaper **$68,000** contractor, who asked practical questions about…\n- Kitchen remodel delay.md | created: 2026-08-04 | tags: home | score: 0.48\n  The kitchen remodel is delayed because the cabinets are late. Work will now start on **September 8** instead of in August. The current kitchen stays usable a bit longer, but the demolition will…\n- Series C target and timeline.md | created: 2026-03-12 | tags: work, fundraising | score: 0.32\n  Agreed with the CEO on the Series C **target**: raise **$25M** at a **$180M** valuation. This is only the goal going in: nothing is signed, no offer has been made and the deck has not been sent. The…\n- Mothers Day brunch and gift for Claire.md | created: 2026-05-10 | tags: family | score: 0.31\n  Mother's Day went well: the family had brunch out, and Claire's gift was a beginner **pottery class**, along with drawings from the boys of what they would like her to make. She was touched.…\n- Twins birthday party plan.md | created: 2026-04-18 | tags: family | score: 0.30\n  The twins are turning seven, and the party is booked for **April 25** at a **climbing gym**. - The gym provides an instructor, harnesses and shoes. - Every parent has to sign a waiver before their…",
+      "error": null,
+      "dialog": []
+    }
+  ]
+}
