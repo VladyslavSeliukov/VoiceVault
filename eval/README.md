@@ -480,7 +480,7 @@ Two runs each on 2026-12-30, **facts** as the average with the range in brackets
 | | Several notes (15) | 98% | 98% | 93% (89-98) |
 | Qwen | `raw_only` (18) | 25% (22-28)* | **72%** | **75%** (72-78) |
 | | `unanswerable` (20) | 88% (85-90)* | 90% | **95%** |
-| | `processed`, first group (20) | 98% (95-100)* | @PROC@ | 100% |
+| | `processed`, first group (20) | 98% (95-100)* | 99% (98-100) | 100% |
 | | Several notes (15) | 82% (79-85) | 84% (82-86) | 76% (70-81) |
 
 \* From the run of 2026-12-26: the prompt and the tools were the same.
