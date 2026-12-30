@@ -3,11 +3,12 @@ from hashlib import sha256
 import pytest
 
 from core.config import settings
+from eval.experiments.prompts import AGENT_PROMPTS
 from modules.agent.runs import run_config
 from modules.ai.llm import prompts
 
 # Put the new hash here together with a new PROMPT_VERSION.
-PROMPTS_OF_VERSION = {"v1": "7a11e6c0f918"}
+PROMPTS_OF_VERSION = {"v2": "68c3646405ee"}
 
 
 def test_config_without_tracing_has_nothing_extra() -> None:
@@ -55,3 +56,9 @@ def test_changed_prompts_get_a_new_version() -> None:
     assert digest == PROMPTS_OF_VERSION[prompts.PROMPT_VERSION], (
         "The agent's prompts have changed: raise PROMPT_VERSION."
     )
+
+
+def test_bot_runs_on_a_measured_prompt() -> None:
+    """Verifies the eval compares other versions with the one the bot really uses."""
+    assert AGENT_PROMPTS[prompts.PROMPT_VERSION] == prompts.AGENT_SYSTEM_PROMPT
+    assert len(set(AGENT_PROMPTS.values())) == len(AGENT_PROMPTS)
