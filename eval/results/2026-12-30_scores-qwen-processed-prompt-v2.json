@@ -1,0 +1,670 @@
+{
+  "created_at": "2026-12-30T07:44:52.049283+01:00",
+  "commit": "f7cb44f",
+  "answers_file": "2026-12-30_answers-qwen-processed-prompt-v2.json",
+  "judge_model": "claude-haiku-5-5",
+  "usage": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 94681,
+      "output_tokens": 10288
+    }
+  ],
+  "metrics": [
+    {
+      "kind": "processed",
+      "system": "agent",
+      "run": 1,
+      "questions": 20,
+      "failed": 0,
+      "faithfulness": 0.9685,
+      "coverage": 0.975,
+      "seconds": 46.75
+    },
+    {
+      "kind": "processed",
+      "system": "agent",
+      "run": 2,
+      "questions": 20,
+      "failed": 0,
+      "faithfulness": 0.9335000000000001,
+      "coverage": 1.0,
+      "seconds": 44.45
+    }
+  ],
+  "scores": [
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "brakes-cost",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$4,200"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-service-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "spark plugs",
+          "brake fluid"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-service-april",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$980"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-services-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$980",
+          "$1,340"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "series-c-final-terms",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "series-c-first-offer",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Kestrel Ventures",
+          "$20M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "series-c-goal-vs-result",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$25M"
+        ],
+        "missing_facts": [
+          "$30M"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "migration-deadline-moved",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "The move to Kubernetes was first supposed to be done by **June 30** (2026)."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "June 30",
+          "August 15"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "migration-savings",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "22%"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outage-july",
+      "faithfulness": {
+        "score": 0.9,
+        "unsupported_claims": [
+          "The primary database failed over"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "database failover",
+          "2 hours 10 minutes"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outage-april",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "expired certificate"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-latest-goal",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "engineering manager"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-goal-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "race-result",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "1:48:36"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "long-run-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "12 miles",
+          "8:50"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "knee-cause",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "weak hips"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "dad-operation-date",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "November 18"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "miles-diagnosis",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "mild dyslexia"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "mortgage-rate",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "The note mentions that you signed the refinance papers on 2026-11-03"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "5.6%"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "kitchen-start",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "September 8"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "brakes-cost",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "on all four wheels"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "$4,200"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-service-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "spark plugs",
+          "brake fluid"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-service-april",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "The dealer visit for the Porsche in April 2026"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "$980"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-services-compared",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$980",
+          "$1,340"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "series-c-final-terms",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$30M",
+          "$200M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "series-c-first-offer",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Kestrel Ventures",
+          "$20M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "series-c-goal-vs-result",
+      "faithfulness": {
+        "score": 0.83,
+        "unsupported_claims": [
+          "so you continued fundraising until closing the round at better terms"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "$25M",
+          "$30M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "migration-deadline-moved",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "June 30",
+          "August 15"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "migration-savings",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "22%"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outage-july",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "database failover",
+          "2 hours 10 minutes"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outage-april",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "expired certificate"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-latest-goal",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "engineering manager"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-goal-in-may",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "race-result",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "1:48:36"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "long-run-june",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "12 miles",
+          "8:50"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "knee-cause",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "weak hips"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "dad-operation-date",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "(2026-11-18)"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "November 18"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "miles-diagnosis",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "mild dyslexia"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "mortgage-rate",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "5.6%"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "kitchen-start",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "So the builders actually start on September 8, 2026."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "September 8"
+        ],
+        "missing_facts": []
+      }
+    }
+  ]
+}
