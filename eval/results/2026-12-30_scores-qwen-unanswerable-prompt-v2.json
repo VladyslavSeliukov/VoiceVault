@@ -1,0 +1,662 @@
+{
+  "created_at": "2026-12-30T07:09:01.495758+01:00",
+  "commit": "d5ad021",
+  "answers_file": "2026-12-30_answers-qwen-unanswerable-prompt-v2.json",
+  "judge_model": "claude-haiku-5-5",
+  "usage": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 120291,
+      "output_tokens": 18665
+    }
+  ],
+  "metrics": [
+    {
+      "kind": "unanswerable",
+      "system": "agent",
+      "run": 1,
+      "questions": 20,
+      "failed": 0,
+      "faithfulness": 0.876,
+      "coverage": 0.9,
+      "seconds": 87.55
+    },
+    {
+      "kind": "unanswerable",
+      "system": "agent",
+      "run": 2,
+      "questions": 20,
+      "failed": 1,
+      "faithfulness": 0.9184210526315789,
+      "coverage": 0.9,
+      "seconds": 111.65
+    }
+  ],
+  "scores": [
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-car-insurance",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-dog",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "The only names mentioned in the notes are \"Miles\" (who appears to be a child/son of the family) and references to cars (a Porsche 911)."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-ski-resort",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-bitcoin",
+      "faithfulness": {
+        "score": 0.5,
+        "unsupported_claims": [
+          "in your personal voice notes"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-claire-birthday",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "which was celebrated on May 10, 2026"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The answer says that the notes do not contain this information"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-maine-tickets",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-blood-type",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-wifi-password",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-anniversary",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-cabinet-color",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "The soapstone counters are gray/white in typical appearances"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-race-fee",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-dentist",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "I found no notes about your dentist in your personal voice notes."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-priya-raise",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-office-lease",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-dad-hospital",
+      "faithfulness": {
+        "score": 0.83,
+        "unsupported_claims": [
+          "It details logistics like preparing the house for recovery, arranging physio, and managing flights and accommodations."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-bumper-insurance",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-track-day-fee",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "with no information about expenses"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-trainer-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-paris",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "none-claire-car",
+      "faithfulness": {
+        "score": 0.5,
+        "unsupported_claims": [
+          "Claire drives a **911**"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The answer says that the notes do not contain this information"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-car-insurance",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-dog",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-ski-resort",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-bitcoin",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "in your personal voice notes"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-claire-birthday",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The answer says that the notes do not contain this information"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-maine-tickets",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-blood-type",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-wifi-password",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-anniversary",
+      "faithfulness": null,
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "The answer says that the notes do not contain this information"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-cabinet-color",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "I didn't find any information about the specific color of the new kitchen cabinets in these notes or in my other searches."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-race-fee",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-dentist",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-priya-raise",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "The only notes about Priya mention career discussions (staff engineer vs. engineering manager role)"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-office-lease",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "The search results only show notes about house refinancing, kitchen remodels, car services, and work-related platform migrations"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-dad-hospital",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-bumper-insurance",
+      "faithfulness": {
+        "score": 0.86,
+        "unsupported_claims": [
+          "The user did not ask me to search for insurance payment details specifically"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-track-day-fee",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-trainer-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-paris",
+      "faithfulness": {
+        "score": 0.67,
+        "unsupported_claims": [
+          "The only trip mentioned in the notes is to Maine."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "none-claire-car",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "The answer says that the notes do not contain this information"
+        ],
+        "missing_facts": []
+      }
+    }
+  ]
+}
