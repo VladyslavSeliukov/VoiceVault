@@ -84,7 +84,7 @@ uv run pytest eval/tests/test_answers.py -m eval --group third --label several-n
 Azure OpenAI is one more provider. It needs the `AZURE_OPENAI_*` settings, and without a key the eval signs in as the account of `az login`. `EMBEDDING_PROVIDER=azure` measures the search with vectors made in Azure; the notes are indexed again when it changes. `QDRANT_SCORE_THRESHOLD` was chosen for the local embedding model, so look at the thresholds in the report of the search first:
 
 ```bash
-EMBEDDING_PROVIDER=azure uv run pytest eval/tests/test_retrieval.py -m eval
+EMBEDDING_PROVIDER=azure uv run pytest eval/tests/test_retrieval.py -m eval --label azure
 uv run pytest eval/tests/test_tools.py -m eval --provider azure --label azure
 AGENT_PROVIDER=azure EMBEDDING_PROVIDER=azure uv run pytest eval/tests/test_answers.py -m eval --label azure
 ```
