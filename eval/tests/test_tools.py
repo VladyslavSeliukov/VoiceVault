@@ -11,7 +11,7 @@ from eval.harness.report import current_commit, save_report
 from eval.tools.choices import choose_tools, format_tools, measure_tools
 from eval.tools.schemas import ToolsReport
 from modules.ai.agent.graph import build_agent_graph
-from modules.ai.providers import get_chat_model
+from modules.ai.providers import chat_model_name, get_chat_model
 
 pytestmark = pytest.mark.eval
 
@@ -29,12 +29,11 @@ async def test_tools(
     not fail the test: this is a measurement.
     """
     dataset = load_dataset(DATASET, VAULT).without_group("third")
-    models: dict[ChatProvider, str] = {
-        "ollama": settings.LLM_MODEL,
-        "anthropic": settings.ANTHROPIC_MODEL,
-    }
-    if providers := request.config.getoption("--provider"):
-        models = {name: model for name, model in models.items() if name in providers}
+    providers: list[ChatProvider] = request.config.getoption("--provider") or [
+        "ollama",
+        "anthropic",
+    ]
+    models = {provider: chat_model_name(provider) for provider in providers}
     progress = progress_file("tools", label)
     report = resume(
         progress,

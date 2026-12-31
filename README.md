@@ -13,11 +13,14 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Caching & Idempotency:** Redis 8
 * **Message Broker:** RabbitMQ 4 (quorum queues, Dead Letter Queue)
 * **Background Jobs:** Taskiq (taskiq-aio-pika)
-* **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
+* **Data Analysis:** pandas
+* **Review Site:** Django, Django REST Framework
+* **Infra & DevOps:** Docker Compose, GitHub Actions (CI), Terraform (Azure Container
+  Apps)
 * **Observability:** Prometheus, Grafana, Langfuse (optional tracing of agent runs)
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
-  Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude),
-  FastMCP (MCP server)
+  Embeddings), LangGraph + LangChain (agent; runs on the local model, on Claude or on
+  Azure OpenAI), FastMCP (MCP server)
 
 ### Services
 
@@ -70,6 +73,7 @@ graph LR;
   is updated. Point IDs are a deterministic UUID5 of the file path, so re-indexing
   overwrites instead of duplicating, and a crash between the two writes only causes a
   re-index on the next run. Indexing is also triggered right after a note is saved.
+  If Qdrant comes back empty, the ledger is cleared and every note is indexed again.
 * **Known gap**: Deleting a note from the vault does not remove its vector from Qdrant.
   Tracked in [#35](https://github.com/VladyslavSeliukov/VoiceVault/issues/35).
 
@@ -123,6 +127,9 @@ graph LR;
   the version of the prompts. Prompts are chosen by
   [experiments on the eval dataset](eval/README.md#prompts), not by feeling. The eval has
   [two mistakes found this way](eval/README.md#two-wrong-answers-followed-through-their-traces).
+* **Who judges the judge**: The answers of the eval are graded by a model. On a small
+  [Django site](review/README.md) a person reviews the same answers without seeing the
+  verdict, and the site counts how often the two agree.
 * **Privacy**: A trace holds the text of the notes, so tracing is off by default, and the
   process writes a warning to the log when it is on. `/rag` and voice processing are
   never traced.
@@ -142,6 +149,24 @@ graph LR;
   seconds. On 10 such questions written later it is 90%.
 * **Trade-off**: `/rag` attaches transcripts itself, while the agent has to ask for them
   and did so in only 10 of 36 runs, so for such details `/rag` is the better choice.
+
+### 8. Note Statistics (pandas in an Async Bot)
+
+* **What it shows**: `/stats` counts the notes of the last eight weeks and the most
+  frequent tags, averages the length of the notes by month and finds the longest row of
+  days with notes.
+* **Problem**: Dates and tags live in the frontmatter of the files, while Postgres knows
+  which notes are indexed and when a file was changed. pandas is synchronous: reading the
+  files and calculating in the handler would stop every other message to the bot.
+* **Solution**: Files and numbers are handled in a thread, and the table is read through
+  `run_sync`, which waits for Postgres without blocking the event loop. Both sides are
+  merged by the path of the note. The calculations take a DataFrame and return plain
+  models, so they are tested without files or a database.
+* **Time zones**: Everything is stored in UTC, but a note made at half past midnight
+  belongs to the new day. Days are counted in `TIMEZONE`, as dates without a zone: with
+  one, the 23-hour day of the spring clock change would break a streak.
+* **Trade-off**: Every `/stats` reads the whole vault again. For a personal vault this is
+  simpler than keeping the numbers in the database.
 
 ---
 
@@ -370,6 +395,81 @@ data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on t
 
 ---
 
+## ☁️ Deploy to Azure
+
+`terraform/azure` describes the HTTP API with its agent on Azure Container Apps. It uses
+the 50 invented notes of the eval, never a real vault. The bot and the voice pipeline stay
+at home: they need Whisper and Ollama on the host.
+
+```mermaid
+graph LR;
+    client([HTTP client]) -- "HTTPS, X-API-Key" --> api;
+    subgraph env ["Container Apps environment"]
+        api["api, 0-2 copies"] --> redis;
+        api --> qdrant;
+        index["job: index, every 15 min"] --> qdrant;
+        migrate["job: migrate, by hand"];
+    end
+    api & index -- "identity, no key" --> openai["Azure OpenAI: chat, embeddings"];
+    api & index & migrate -- "SSL" --> postgres[("PostgreSQL Flexible Server")];
+    api & index -. "read-only" .-> share[("Azure Files: notes")];
+    vault["Key Vault"] -. "secrets by reference" .-> env;
+    acr["Container Registry"] -. "image by commit" .-> env;
+```
+
+```bash
+brew install azure-cli && az login
+cd terraform/azure
+cp example.tfvars terraform.tfvars   # subscription and models, see the comments
+terraform init
+
+# 1. The infrastructure. PostgreSQL alone takes 5 to 15 minutes.
+terraform apply
+
+# 2. The image, under the commit it was built from. Azure runs amd64, a Mac builds arm64.
+TAG=$(git rev-parse --short HEAD)
+REGISTRY=$(terraform output -raw registry)
+az acr login --name "${REGISTRY%%.*}"
+docker buildx build --platform linux/amd64 -t "$REGISTRY/voicevault:$TAG" --push ../..
+
+# 3. The apps, then the tables and the first index. The tag goes into a file, because an
+# apply without it removes the apps again.
+echo "image_tag = \"$TAG\"" > image.auto.tfvars
+terraform apply
+az containerapp job start --name migrate --resource-group rg-voicevault-dev
+az containerapp job start --name index --resource-group rg-voicevault-dev
+
+# 4. Ask it.
+KEY=$(az keyvault secret show --vault-name "$(terraform output -raw key_vault)" \
+  --name api-key --query value -o tsv)
+curl -N "$(terraform output -raw api_url)/api/ask" -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"session_id": "demo", "question": "How much were the new brakes for the 911?"}'
+```
+
+* **No passwords in the code or in the state**: Terraform makes the database password and
+  the API key as ephemeral values and writes them only to Key Vault. The containers get
+  them by reference. The models and the registry accept no keys at all, only the managed
+  identity of the containers. The state still holds the key of the storage account, so it
+  is not in git.
+* **Qdrant may lose its data**: Container Apps can mount only network shares, and Qdrant
+  needs a real disk. It runs without one, and the index job fills it again within 15
+  minutes. Until then the agent answers with an error.
+* **Migrations are a job of their own**: with two copies of the API, both would change the
+  tables at the same start.
+* **What costs money**: the API scales to zero, so the first question after a pause waits
+  for its start. Redis and Qdrant always run and use more than the free monthly grant of
+  Container Apps. The registry, the database and the tokens are paid as well. Set a budget
+  before the first `apply`.
+* **To remove everything**: `terraform destroy`, then check that `az resource list
+  --resource-group rg-voicevault-dev` finds nothing.
+* **If `apply` fails with 403 on a secret**: a new role needs a few minutes to work in Key
+  Vault. Run it again; the database is created only after the secrets.
+* **Without an account**: `terraform validate` checks the arguments and `terraform test`
+  what the containers get, both against the real provider schema. CI runs them.
+
+---
+
 ### 🏗 Implementation Roadmap
 
 <div align="center">
@@ -469,6 +569,12 @@ data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on t
   tool calls as Server-Sent Events.
 - [x] **Phase 18: LLM Tracing.** Send agent runs to Langfuse and compare versions of the
   prompt on the eval dataset; the bot runs on the one that won.
+- [x] **Phase 19: Note Statistics.** Show weekly activity, top tags, note length and the
+  longest streak with `/stats`, calculated with pandas.
+- [ ] **Phase 20: Azure.** Run the agent on Azure OpenAI and its HTTP API on Azure Container
+  Apps, described in Terraform. The code is ready, the first real deployment is not.
+- [x] **Phase 21: Review Site.** Check the verdicts of the eval judge by hand on a Django site
+  with an admin and a REST API.
 
 ---
 

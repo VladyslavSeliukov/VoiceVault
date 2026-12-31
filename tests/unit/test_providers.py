@@ -4,11 +4,12 @@ import pytest
 from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
 from langchain_ollama import ChatOllama
+from langchain_openai import AzureChatOpenAI
 from pydantic import SecretStr
 
 from core.config import ChatProvider, settings
 from core.exceptions import LLMConfigurationError
-from modules.ai.providers import _BUILDERS, ModelRole, get_chat_model
+from modules.ai.providers import _BUILDERS, ModelRole, chat_model_name, get_chat_model
 
 
 @pytest.mark.parametrize(
@@ -17,7 +18,11 @@ from modules.ai.providers import _BUILDERS, ModelRole, get_chat_model
 )
 @pytest.mark.parametrize(
     ("provider", "expected_class"),
-    [("ollama", ChatOllama), ("anthropic", ChatAnthropic)],
+    [
+        ("ollama", ChatOllama),
+        ("anthropic", ChatAnthropic),
+        ("azure", AzureChatOpenAI),
+    ],
 )
 def test_get_chat_model_returns_provider_class_for_role(
     monkeypatch: pytest.MonkeyPatch,
@@ -28,6 +33,9 @@ def test_get_chat_model_returns_provider_class_for_role(
 ) -> None:
     monkeypatch.setattr(settings, setting_name, provider)
     monkeypatch.setattr(settings, "ANTHROPIC_API_KEY", SecretStr("test-key"))
+    monkeypatch.setattr(settings, "AZURE_OPENAI_API_KEY", SecretStr("test-key"))
+    monkeypatch.setattr(settings, "AZURE_OPENAI_ENDPOINT", "https://azure.test")
+    monkeypatch.setattr(settings, "AZURE_OPENAI_API_VERSION", "2026-01-01")
 
     model = get_chat_model(role)
 
@@ -95,3 +103,12 @@ def test_anthropic_without_api_key_raises_configuration_error(
 
 def test_every_provider_has_a_builder() -> None:
     assert set(_BUILDERS) == set(get_args(ChatProvider))
+
+
+def test_every_provider_has_a_model_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verifies the reports of two providers cannot be mixed up."""
+    monkeypatch.setattr(settings, "AZURE_OPENAI_DEPLOYMENT", "my-chat")
+
+    names = {chat_model_name(provider) for provider in get_args(ChatProvider)}
+
+    assert names == {settings.LLM_MODEL, settings.ANTHROPIC_MODEL, "azure/my-chat"}

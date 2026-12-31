@@ -67,9 +67,9 @@ class TestVaultSynchronization:
         test_file.write_text("Hello vector")
 
         mock_embed: Any = mocker.patch(
-            "modules.vector.sync.generate_embedding", return_value=[0.1]
+            "modules.vector.sync.generate_embedding",
+            return_value=[0.1] * settings.QDRANT_VECTOR_SIZE,
         )
-        mocker.patch("modules.vector.sync.upsert_note_vector")
 
         await sync_vault_to_qdrant_task()
         mock_embed.assert_called_once()

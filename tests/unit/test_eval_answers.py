@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock
 import pytest
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_openai import AzureChatOpenAI
 from langgraph.errors import GraphRecursionError
 from pydantic import SecretStr
 from pytest_mock import MockerFixture
@@ -125,15 +126,25 @@ async def test_rag_on_another_model_gets_the_same_prompt(generate: AsyncMock) ->
     generate.assert_not_awaited()
 
 
-@pytest.mark.parametrize(("provider", "is_claude"), [("ollama", 0), ("anthropic", 1)])
-def test_rag_uses_claude_only_together_with_the_agent(
-    monkeypatch: pytest.MonkeyPatch, provider: str, is_claude: int
+@pytest.mark.parametrize(
+    ("provider", "expected"),
+    [
+        ("ollama", type(None)),
+        ("anthropic", ChatAnthropic),
+        ("azure", AzureChatOpenAI),
+    ],
+)
+def test_rag_changes_the_model_only_together_with_the_agent(
+    monkeypatch: pytest.MonkeyPatch, provider: str, expected: type
 ) -> None:
     """By default the eval measures the model the bot really uses."""
     monkeypatch.setattr(settings, "AGENT_PROVIDER", provider)
     monkeypatch.setattr(settings, "ANTHROPIC_API_KEY", SecretStr("test-key"))
+    monkeypatch.setattr(settings, "AZURE_OPENAI_API_KEY", SecretStr("test-key"))
+    monkeypatch.setattr(settings, "AZURE_OPENAI_ENDPOINT", "https://azure.test")
+    monkeypatch.setattr(settings, "AZURE_OPENAI_API_VERSION", "2026-01-01")
 
-    assert isinstance(rag_model(), ChatAnthropic) is bool(is_claude)
+    assert isinstance(rag_model(), expected)
 
 
 async def test_rag_without_notes(find: AsyncMock, generate: AsyncMock) -> None:

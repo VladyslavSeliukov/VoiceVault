@@ -9,3 +9,9 @@ __pycache__/
 
 # Unfinished eval run
 eval/.progress/
+
+# Terraform: the state holds keys, tfvars the subscription
+.terraform/
+*.tfstate*
+*.tfvars
+!example.tfvars

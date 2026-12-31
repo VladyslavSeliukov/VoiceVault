@@ -19,9 +19,9 @@ repos:
     hooks:
       - id: ruff
         args: [ --fix ]
-        exclude: ^migrations/
+        exclude: ^(review/answers/)?migrations/
       - id: ruff-format
-        exclude: ^migrations/
+        exclude: ^(review/answers/)?migrations/
 
   - repo: local
     hooks:
@@ -32,4 +32,11 @@ repos:
         types: [ python ]
         require_serial: true
         args: [ "--config-file=pyproject.toml" ]
-        exclude: ^migrations/
+        exclude: ^(migrations|review)/
+
+      - id: mypy-review
+        name: mypy of the review site (uv)
+        entry: uv run --directory review mypy .
+        language: system
+        files: ^review/.*\.py$
+        pass_filenames: false

@@ -37,12 +37,12 @@ def rag_model() -> BaseChatModel | None:
     """Pick the model that writes the answers of /rag in this run.
 
     In the bot /rag always uses the local model. To compare models, the eval gives it
-    Claude whenever the agent runs on Claude.
+    the model of the agent whenever that is another one.
 
     Returns:
-        Claude, or None for the model the bot uses.
+        The model of the agent, or None for the model the bot uses.
     """
-    return get_chat_model("agent") if settings.AGENT_PROVIDER == "anthropic" else None
+    return None if settings.AGENT_PROVIDER == "ollama" else get_chat_model("agent")
 
 
 async def ask_rag(question: str, model: BaseChatModel | None = None) -> Reply:

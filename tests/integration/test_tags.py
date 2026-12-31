@@ -5,7 +5,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.exceptions import DatabaseError
-from modules.tags.service import add_tag, delete_tag, get_all_tags
+from modules.tags.service import (
+    add_missing_tags,
+    add_tag,
+    delete_tag,
+    get_all_tags,
+)
 
 pytestmark = pytest.mark.asyncio
 
@@ -34,6 +39,33 @@ class TestTagOperations:
 
         second_attempt: bool = await add_tag(db_transaction, "ARCHITECTURE")
         assert second_attempt is False
+
+
+class TestMissingTags:
+    """Tests for adding the tags of a whole vault."""
+
+    async def test_only_unknown_tags_are_added(
+        self, db_transaction: AsyncSession
+    ) -> None:
+        """Verifies known and repeated tags are not an error."""
+        await add_tag(db_transaction, "car")
+
+        await add_missing_tags(db_transaction, ["Car", "health", " health "])
+        await add_missing_tags(db_transaction, [])
+
+        tags = await get_all_tags(db_transaction)
+        assert [tag for tag in tags if tag in {"car", "health"}] == ["car", "health"]
+
+    async def test_database_error(
+        self, db_transaction: AsyncSession, mocker: Any
+    ) -> None:
+        """Verifies DatabaseError is raised when the tags cannot be saved."""
+        mocker.patch.object(
+            db_transaction, "execute", side_effect=SQLAlchemyError("Connection lost")
+        )
+
+        with pytest.raises(DatabaseError, match="Failed to add missing tags"):
+            await add_missing_tags(db_transaction, ["car"])
 
 
 class TestTagDeletion:

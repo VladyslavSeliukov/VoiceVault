@@ -55,6 +55,25 @@ async def init_qdrant(collection_name: str) -> None:
         raise VectorStorageError("Failed to initialize Qdrant collection.") from e
 
 
+async def is_collection_empty(collection_name: str) -> bool:
+    """Tell whether a collection holds no notes at all.
+
+    Args:
+        collection_name: An existing collection.
+
+    Returns:
+        True if there is nothing to find in it.
+
+    Raises:
+        VectorStorageError: If Qdrant does not answer.
+    """
+    try:
+        return (await qdrant_client.count(collection_name, exact=True)).count == 0
+    except Exception as e:
+        logger.exception("[qdrant] Failed to count the notes of a collection.")
+        raise VectorStorageError("Failed to count the notes of a collection.") from e
+
+
 async def upsert_note_vector(collection_name: str, note: NoteVector) -> None:
     """Insert or update a vectorized note in the Qdrant database.
 

@@ -6,6 +6,7 @@ import pytest
 import pytest_asyncio
 
 from core.config import settings
+from core.exceptions import VectorStorageError
 from modules.vector.cron import sync_vault_to_qdrant_task
 from modules.vector.qdrant import qdrant_client
 from modules.vector.sync import sync_vault
@@ -49,6 +50,37 @@ async def test_sync_indexes_given_vault_into_given_collection(
 
     assert await _filepaths(other_collection) == ["only_in_other_vault.md"]
     assert await _filepaths(settings.QDRANT_COLLECTION_NAME) == []
+
+
+async def test_notes_come_back_after_qdrant_lost_them(mocker: Any) -> None:
+    """Verifies the search does not stay empty when Postgres still knows the notes."""
+    vault = Path(settings.OBSIDIAN_DIR)
+    (vault / "Processed" / "note.md").write_text("Fictional note.")
+    mocker.patch(
+        "modules.vector.sync.generate_embedding",
+        return_value=[0.1] * settings.QDRANT_VECTOR_SIZE,
+    )
+    await sync_vault(vault, settings.QDRANT_COLLECTION_NAME)
+    await qdrant_client.delete_collection(settings.QDRANT_COLLECTION_NAME)
+
+    await sync_vault(vault, settings.QDRANT_COLLECTION_NAME)
+
+    assert await _filepaths(settings.QDRANT_COLLECTION_NAME) == ["note.md"]
+
+
+async def test_sync_reports_how_many_notes_failed(mocker: Any) -> None:
+    """Verifies an empty file is no failure, while a note without a vector is one."""
+    processed = Path(settings.OBSIDIAN_DIR) / "Processed"
+    (processed / "empty.md").write_text("\n")
+    (processed / "failing.md").write_text("Text.")
+    mocker.patch(
+        "modules.vector.sync.generate_embedding",
+        side_effect=VectorStorageError("no model"),
+    )
+
+    failed = await sync_vault(processed.parent, settings.QDRANT_COLLECTION_NAME)
+
+    assert failed == 1
 
 
 async def test_cron_task_syncs_main_vault_into_main_collection(mocker: Any) -> None:

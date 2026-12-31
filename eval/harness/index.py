@@ -26,7 +26,7 @@ def index_fingerprint() -> str:
         that indexes notes.
     """
     parts = [
-        settings.EMBEDDING_MODEL,
+        embeddings.embedding_model_name(),
         str(settings.QDRANT_VECTOR_SIZE),
         str(settings.NOTE_SNIPPET_MAX_CHARS),
         *(inspect.getsource(m) for m in (sync, qdrant, embeddings, frontmatter)),

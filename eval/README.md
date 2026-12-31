@@ -81,6 +81,14 @@ AGENT_PROVIDER=anthropic uv run pytest eval/tests/test_dialogs.py -m eval --labe
 uv run pytest eval/tests/test_answers.py -m eval --group third --label several-notes
 ```
 
+Azure OpenAI is one more provider. It needs the `AZURE_OPENAI_*` settings, and without a key the eval signs in as the account of `az login`. `EMBEDDING_PROVIDER=azure` measures the search with vectors made in Azure; the notes are indexed again when it changes. `QDRANT_SCORE_THRESHOLD` was chosen for the local embedding model, so look at the thresholds in the report of the search first:
+
+```bash
+EMBEDDING_PROVIDER=azure uv run pytest eval/tests/test_retrieval.py -m eval --label azure
+uv run pytest eval/tests/test_tools.py -m eval --provider azure --label azure
+AGENT_PROVIDER=azure EMBEDDING_PROVIDER=azure uv run pytest eval/tests/test_answers.py -m eval --label azure
+```
+
 The agent takes its tools from the source in `AGENT_TOOLS_SOURCE`. With `mcp` the suite starts its own MCP server over the eval vault and reaches it over HTTP; `MCP_AUTH_TOKEN` has to be set. The option `--provider` leaves one model in the tool eval:
 
 ```bash
@@ -200,7 +208,7 @@ An error instead of an answer counts as no facts and is left out of **faithful**
 - Before the first run it judged 16 prepared answers with known verdicts, such as an invented name, a wrong number and a false refusal, and got all of them right twice.
 - Its temperature cannot be set to 0: Claude Haiku 5.5 does not accept the parameter. How much its verdicts vary on the same answer is not measured yet.
 
-**Calibration: 5 of 5 answers agree, but not with a human.** Five answers, good and bad, were labelled by hand and compared with the verdicts. Agreement means the same "all supported or not" and the same split of facts. The labels were made with Claude Code, which had already seen the verdicts, and one of the five was debatable. This shows that the verdicts can be justified from the notes, not that a person would agree.
+**Calibration: 5 of 5 answers agree, but not with a human.** Five answers, good and bad, were labelled by hand and compared with the verdicts. Agreement means the same "all supported or not" and the same split of facts. The labels were made with Claude Code, which had already seen the verdicts, and one of the five was debatable. This shows that the verdicts can be justified from the notes, not that a person would agree. The [review site](../review/README.md) is made for that; nobody has reviewed enough answers yet.
 
 **faithful** is probably too low. A review of 20 other claims the judge rejected, also done with Claude Code, found 8 right, 8 wrong and 4 debatable. The wrong ones are mostly words repeated from the question. They hit the agent more often, because its answers say more.
 

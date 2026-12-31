@@ -82,15 +82,17 @@ async def test_shutdown_closes_checkpoint_pool(mocker: Any) -> None:
     state.checkpoint_pool.close.assert_awaited_once()
 
 
-async def test_shutdown_sends_the_last_traces(mocker: Any) -> None:
-    """Verifies traces that are still in memory do not die with the worker."""
+async def test_shutdown_stops_langfuse_and_azure(mocker: Any) -> None:
+    """Verifies traces in memory do not die with the worker, nor a connection leaks."""
     stop = mocker.patch.object(worker, "stop_tracing")
+    close = mocker.patch.object(worker, "close_azure")
     state = TaskiqState()
     state.checkpoint_pool = mocker.AsyncMock()
 
     await _run(worker.shutdown_event, state)
 
     stop.assert_awaited_once_with()
+    close.assert_awaited_once_with()
 
 
 async def test_agent_task_gets_graph_from_worker_state() -> None:

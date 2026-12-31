@@ -147,6 +147,26 @@ services:
       - voicevault
     restart: unless-stopped
 
+  # A site for checking the verdicts of the eval judge by hand, see review/README.md.
+  # Started only on request: docker compose --profile review up -d review
+  review:
+    build: review
+    profiles: [ review ]
+    environment:
+      REVIEW_SECRET_KEY: ${REVIEW_SECRET_KEY:-}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      EVAL_DIR: /eval
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - ./eval:/eval:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - voicevault
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped

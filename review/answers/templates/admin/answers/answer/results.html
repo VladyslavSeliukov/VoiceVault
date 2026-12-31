@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<ol class="breadcrumbs">
+<li><a href="{% url 'admin:index' %}">Home</a></li>
+<li><a href="{% url 'admin:answers_answer_changelist' %}">Answers</a></li>
+<li aria-current="page">Results</li>
+</ol>
+{% endblock %}
+{% block content %}
+<p>
+  Reviewed: {{ summary.reviewed }}, debatable: {{ summary.debatable }}.
+  <a href="{% url 'admin:answers_answer_next' %}">Next answer</a>
+</p>
+<table>
+  <thead>
+    <tr>
+      <th scope="col">You agree on</th>
+      <th scope="col">Accepted by the judge</th>
+      <th scope="col">Rejected by the judge</th>
+      <th scope="col">Expected on all answers</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% include "admin/answers/answer/_agreement.html" with name="which facts are stated" agreement=summary.facts %}
+    {% include "admin/answers/answer/_agreement.html" with name="whether something is made up" agreement=summary.invented %}
+  </tbody>
+</table>
+<p class="help">
+  You see more rejected answers than there are, so the last column counts both halves
+  by their real size.
+</p>
+<h2>Where you disagree</h2>
+<ul>
+  {% for review in disagreements %}
+    <li><a href="{% url 'admin:answers_answer_change' review.answer_id %}">{{ review.answer }}</a></li>
+  {% empty %}
+    <li>Nowhere so far</li>
+  {% endfor %}
+</ul>
+{% endblock %}
