@@ -34,6 +34,7 @@ class FakeAzure:
     """
 
     def __init__(self) -> None:
+        """Start without requests; every request gets an answer."""
         self.requests: list[tuple[Request, dict[str, Any]]] = []
         self.status = 200
         self.app = FastAPI()
@@ -61,6 +62,7 @@ class FakeCredential:
     """An Azure identity that needs no Azure."""
 
     def __init__(self) -> None:
+        """Start as an identity nobody has used."""
         self.scopes: list[str] = []
         self.closed = False
 
@@ -152,7 +154,7 @@ async def test_without_a_key_the_service_signs_in_as_itself(
 
 
 async def test_nothing_is_closed_when_azure_is_not_used(
-    resource: FakeAzure, identity: FakeCredential
+    identity: FakeCredential,
 ) -> None:
     """Verifies the shutdown does not create an identity only to close it."""
     await close_azure()
@@ -179,8 +181,9 @@ async def test_refused_vector_is_a_domain_error(
     assert metric_value("ai_operation_errors_total", **labels) == before + 1
 
 
+@pytest.mark.usefixtures("resource")
 async def test_unreachable_resource_is_a_network_issue(
-    resource: FakeAzure, monkeypatch: pytest.MonkeyPatch
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifies the errors of the OpenAI client are told apart like those of httpx."""
     monkeypatch.setattr(settings, "AZURE_OPENAI_ENDPOINT", "http://127.0.0.1:9")
@@ -200,8 +203,9 @@ async def test_refused_answer_is_an_unavailable_model(
         await get_chat_model("agent").ainvoke("Hello")
 
 
+@pytest.mark.usefixtures("resource")
 async def test_model_name_tells_the_providers_apart(
-    resource: FakeAzure, monkeypatch: pytest.MonkeyPatch
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Verifies reports do not name the local model for vectors made in Azure."""
     assert embedding_model_name() == "azure/my-vectors"

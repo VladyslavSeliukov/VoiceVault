@@ -13,6 +13,11 @@ ModelRole = Literal["agent", "judge"]
 
 
 def _build_ollama() -> ChatOllama:
+    """Build the local chat model from settings.
+
+    Returns:
+        A configured Ollama chat model that answers without reasoning first.
+    """
     return ChatOllama(
         model=settings.LLM_MODEL,
         base_url=settings.OLLAMA_BASE_URL,
