@@ -12,6 +12,7 @@ from core.metrics.server import start_metrics_server
 from modules.telegram.handlers.agent import router as agent
 from modules.telegram.handlers.basic import router as basic
 from modules.telegram.handlers.rag import router as rag
+from modules.telegram.handlers.stats import router as stats
 from modules.telegram.handlers.tags import router as tags
 from modules.telegram.handlers.voice import router as voice
 from modules.telegram.listener import listen_ui_events
@@ -64,6 +65,7 @@ async def main() -> None:
     dp.include_router(tags)
     dp.include_router(rag)
     dp.include_router(agent)
+    dp.include_router(stats)
 
     logger.info("[bot] Configuration loaded. Starting polling...")
     try:
