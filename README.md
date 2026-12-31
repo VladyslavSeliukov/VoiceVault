@@ -14,7 +14,8 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Message Broker:** RabbitMQ 4 (quorum queues, Dead Letter Queue)
 * **Background Jobs:** Taskiq (taskiq-aio-pika)
 * **Data Analysis:** pandas
-* **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
+* **Infra & DevOps:** Docker Compose, GitHub Actions (CI), Terraform (Azure Container
+  Apps)
 * **Observability:** Prometheus, Grafana, Langfuse (optional tracing of agent runs)
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
   Embeddings), LangGraph + LangChain (agent; runs on the local model, on Claude or on
@@ -71,6 +72,7 @@ graph LR;
   is updated. Point IDs are a deterministic UUID5 of the file path, so re-indexing
   overwrites instead of duplicating, and a crash between the two writes only causes a
   re-index on the next run. Indexing is also triggered right after a note is saved.
+  If Qdrant comes back empty, the ledger is cleared and every note is indexed again.
 * **Known gap**: Deleting a note from the vault does not remove its vector from Qdrant.
   Tracked in [#35](https://github.com/VladyslavSeliukov/VoiceVault/issues/35).
 
@@ -389,6 +391,81 @@ data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on t
 
 ---
 
+## ☁️ Deploy to Azure
+
+`terraform/azure` describes the HTTP API with its agent on Azure Container Apps. It uses
+the 50 invented notes of the eval, never a real vault. The bot and the voice pipeline stay
+at home: they need Whisper and Ollama on the host.
+
+```mermaid
+graph LR;
+    client([HTTP client]) -- "HTTPS, X-API-Key" --> api;
+    subgraph env ["Container Apps environment"]
+        api["api, 0-2 copies"] --> redis;
+        api --> qdrant;
+        index["job: index, every 15 min"] --> qdrant;
+        migrate["job: migrate, by hand"];
+    end
+    api & index -- "identity, no key" --> openai["Azure OpenAI: chat, embeddings"];
+    api & index & migrate -- "SSL" --> postgres[("PostgreSQL Flexible Server")];
+    api & index -. "read-only" .-> share[("Azure Files: notes")];
+    vault["Key Vault"] -. "secrets by reference" .-> env;
+    acr["Container Registry"] -. "image by commit" .-> env;
+```
+
+```bash
+brew install azure-cli && az login
+cd terraform/azure
+cp example.tfvars terraform.tfvars   # subscription and models, see the comments
+terraform init
+
+# 1. The infrastructure. PostgreSQL alone takes 5 to 15 minutes.
+terraform apply
+
+# 2. The image, under the commit it was built from. Azure runs amd64, a Mac builds arm64.
+TAG=$(git rev-parse --short HEAD)
+REGISTRY=$(terraform output -raw registry)
+az acr login --name "${REGISTRY%%.*}"
+docker buildx build --platform linux/amd64 -t "$REGISTRY/voicevault:$TAG" --push ../..
+
+# 3. The apps, then the tables and the first index. The tag goes into a file, because an
+# apply without it removes the apps again.
+echo "image_tag = \"$TAG\"" > image.auto.tfvars
+terraform apply
+az containerapp job start --name migrate --resource-group rg-voicevault-dev
+az containerapp job start --name index --resource-group rg-voicevault-dev
+
+# 4. Ask it.
+KEY=$(az keyvault secret show --vault-name "$(terraform output -raw key_vault)" \
+  --name api-key --query value -o tsv)
+curl -N "$(terraform output -raw api_url)/api/ask" -H "X-API-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"session_id": "demo", "question": "How much were the new brakes for the 911?"}'
+```
+
+* **No passwords in the code or in the state**: Terraform makes the database password and
+  the API key as ephemeral values and writes them only to Key Vault. The containers get
+  them by reference. The models and the registry accept no keys at all, only the managed
+  identity of the containers. The state still holds the key of the storage account, so it
+  is not in git.
+* **Qdrant may lose its data**: Container Apps can mount only network shares, and Qdrant
+  needs a real disk. It runs without one, and the index job fills it again within 15
+  minutes. Until then the agent answers with an error.
+* **Migrations are a job of their own**: with two copies of the API, both would change the
+  tables at the same start.
+* **What costs money**: the API scales to zero, so the first question after a pause waits
+  for its start. Redis and Qdrant always run and use more than the free monthly grant of
+  Container Apps. The registry, the database and the tokens are paid as well. Set a budget
+  before the first `apply`.
+* **To remove everything**: `terraform destroy`, then check that `az resource list
+  --resource-group rg-voicevault-dev` finds nothing.
+* **If `apply` fails with 403 on a secret**: a new role needs a few minutes to work in Key
+  Vault. Run it again; the database is created only after the secrets.
+* **Without an account**: `terraform validate` checks the arguments and `terraform test`
+  what the containers get, both against the real provider schema. CI runs them.
+
+---
+
 ### 🏗 Implementation Roadmap
 
 <div align="center">
@@ -490,6 +567,8 @@ data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on t
   prompt on the eval dataset; the bot runs on the one that won.
 - [x] **Phase 19: Note Statistics.** Show weekly activity, top tags, note length and the
   longest streak with `/stats`, calculated with pandas.
+- [ ] **Phase 20: Azure.** Run the agent on Azure OpenAI and its HTTP API on Azure Container
+  Apps, described in Terraform. The code is ready, the first real deployment is not.
 
 ---
 
