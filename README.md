@@ -14,6 +14,7 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Message Broker:** RabbitMQ 4 (quorum queues, Dead Letter Queue)
 * **Background Jobs:** Taskiq (taskiq-aio-pika)
 * **Data Analysis:** pandas
+* **Review Site:** Django, Django REST Framework
 * **Infra & DevOps:** Docker Compose, GitHub Actions (CI), Terraform (Azure Container
   Apps)
 * **Observability:** Prometheus, Grafana, Langfuse (optional tracing of agent runs)
@@ -126,6 +127,9 @@ graph LR;
   the version of the prompts. Prompts are chosen by
   [experiments on the eval dataset](eval/README.md#prompts), not by feeling. The eval has
   [two mistakes found this way](eval/README.md#two-wrong-answers-followed-through-their-traces).
+* **Who judges the judge**: The answers of the eval are graded by a model. On a small
+  [Django site](review/README.md) a person reviews the same answers without seeing the
+  verdict, and the site counts how often the two agree.
 * **Privacy**: A trace holds the text of the notes, so tracing is off by default, and the
   process writes a warning to the log when it is on. `/rag` and voice processing are
   never traced.
@@ -569,6 +573,8 @@ curl -N "$(terraform output -raw api_url)/api/ask" -H "X-API-Key: $KEY" \
   longest streak with `/stats`, calculated with pandas.
 - [ ] **Phase 20: Azure.** Run the agent on Azure OpenAI and its HTTP API on Azure Container
   Apps, described in Terraform. The code is ready, the first real deployment is not.
+- [x] **Phase 21: Review Site.** Check the verdicts of the eval judge by hand on a Django site
+  with an admin and a REST API.
 
 ---
 
