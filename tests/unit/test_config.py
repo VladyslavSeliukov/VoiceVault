@@ -1,4 +1,5 @@
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from psycopg.conninfo import conninfo_to_dict
@@ -165,3 +166,18 @@ def test_langfuse_secret_is_not_printed() -> None:
     )
 
     assert "sk-lf-hidden" not in repr(custom)
+
+
+def test_time_zone_is_read_by_its_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verifies the name from the environment becomes a real time zone."""
+    monkeypatch.setenv("TIMEZONE", "Europe/Warsaw")
+
+    assert Settings().TIMEZONE == ZoneInfo("Europe/Warsaw")
+
+
+def test_unknown_time_zone_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verifies a typo is found at startup and not by the first /stats."""
+    monkeypatch.setenv("TIMEZONE", "Europe/Warszawa")
+
+    with pytest.raises(ValidationError, match="TIMEZONE"):
+        Settings()

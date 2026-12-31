@@ -1,5 +1,6 @@
 from typing import Annotated, Literal, Self
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings
@@ -27,6 +28,8 @@ class Settings(BaseSettings):
     Attributes:
         ENVIRONMENT: The execution environment (e.g., "local", "prod").
         LOG_LEVEL: The global logging level (e.g., "INFO", "DEBUG").
+        TIMEZONE: The time zone of the user, e.g. "Europe/Warsaw". /stats sorts notes
+            into days, weeks and months by it; everything is stored in UTC.
         METRICS_PORT_BOT: The network port on which the Telegram bot exposes Prometheus
             metrics.
         METRICS_PORT_WORKER: The network port on which the background worker exposes
@@ -165,6 +168,7 @@ class Settings(BaseSettings):
 
     ENVIRONMENT: str
     LOG_LEVEL: str = "INFO"
+    TIMEZONE: ZoneInfo = ZoneInfo("UTC")
     METRICS_PORT_BOT: int = 9090
     METRICS_PORT_WORKER: int = 9091
     METRICS_PORT_API: int = 9092

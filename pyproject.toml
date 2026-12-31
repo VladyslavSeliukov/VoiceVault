@@ -33,11 +33,13 @@ dependencies = [
     "fastapi>=0.135,<1",
     "uvicorn[standard]>=0.58,<1",
     "langfuse>=5,<6",
+    "pandas>=3.1.2",
 ]
 
 [dependency-groups]
 dev = [
     "mypy>=1.19.1",
+    "pandas-stubs>=3.1.2.261202",
     "polyfactory>=3.2.0",
     "pre-commit>=4.5.1",
     "pytest>=9.0.2",
