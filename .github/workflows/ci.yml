@@ -62,6 +62,41 @@ jobs:
       - name: Test the modules with a mocked Azure
         run: terraform test
 
+  review:
+    name: Review Site
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: review
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv and setup Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "review/uv.lock"
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Run Ruff
+        run: uv run ruff check . && uv run ruff format --check .
+
+      - name: Run mypy
+        run: uv run mypy .
+
+      - name: Check that no migration is missing
+        run: uv run python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: tests.settings
+
+      - name: Run the tests
+        run: uv run pytest
+
   test:
     name: Run Pytest with Coverage
     runs-on: ubuntu-latest
