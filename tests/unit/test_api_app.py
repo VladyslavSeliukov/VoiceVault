@@ -70,10 +70,11 @@ async def test_pool_is_closed_when_the_agent_cannot_be_built(
 
 
 @pytest.mark.usefixtures("pool")
-async def test_last_traces_are_sent_after_the_cancelled_requests(mocker: Any) -> None:
-    """Verifies the trace of an answer cut off by the shutdown is not lost."""
+async def test_clients_are_closed_after_the_cancelled_requests(mocker: Any) -> None:
+    """Verifies an answer cut off by the shutdown can still end and be traced."""
     order: list[str] = []
     mocker.patch.object(main, "create_agent_graph")
+    mocker.patch.object(main, "close_azure", side_effect=lambda: order.append("azure"))
     mocker.patch.object(
         main, "stop_tracing", side_effect=lambda: order.append("traces")
     )
@@ -87,7 +88,7 @@ async def test_last_traces_are_sent_after_the_cancelled_requests(mocker: Any) ->
     async with app.router.lifespan_context(app):
         app.state.unfinished_requests.add(asyncio.create_task(clean_up()))
 
-    assert order == ["request", "traces"]
+    assert order == ["request", "azure", "traces"]
 
 
 async def test_requests_get_the_graph_from_startup() -> None:

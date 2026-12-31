@@ -7,6 +7,7 @@ from langchain_ollama import ChatOllama
 
 from core.config import ChatProvider, settings
 from core.exceptions import LLMConfigurationError
+from modules.ai.azure import build_azure_chat
 
 ModelRole = Literal["agent", "judge"]
 
@@ -53,7 +54,25 @@ _BUILDERS: dict[ChatProvider, Callable[[ModelRole], BaseChatModel]] = {
     # it and may reject the request once they change. The agent changes them on purpose:
     # it adds a hint for one call, drops old turns and puts today's date in the prompt.
     "anthropic": lambda role: _build_anthropic(think=role != "agent"),
+    "azure": lambda role: build_azure_chat(),
 }
+
+
+def chat_model_name(provider: ChatProvider) -> str:
+    """Name the model behind a provider, for reports.
+
+    Args:
+        provider: One of the providers from the settings.
+
+    Returns:
+        The name of the model, or of its deployment in Azure.
+    """
+    names: dict[ChatProvider, str] = {
+        "ollama": settings.LLM_MODEL,
+        "anthropic": settings.ANTHROPIC_MODEL,
+        "azure": f"azure/{settings.AZURE_OPENAI_DEPLOYMENT}",
+    }
+    return names[provider]
 
 
 def get_chat_model(role: ModelRole) -> BaseChatModel:

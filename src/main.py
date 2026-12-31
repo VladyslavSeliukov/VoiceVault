@@ -9,6 +9,7 @@ from core.broker import broker
 from core.config import settings
 from core.logger import logger
 from core.metrics.server import start_metrics_server
+from modules.ai.azure import close_azure
 from modules.telegram.handlers.agent import router as agent
 from modules.telegram.handlers.basic import router as basic
 from modules.telegram.handlers.rag import router as rag
@@ -41,6 +42,7 @@ async def on_shutdown(dispatcher: Dispatcher) -> None:
         listener_task.cancel()
 
     await broker.shutdown()
+    await close_azure()
 
 
 async def main() -> None:
