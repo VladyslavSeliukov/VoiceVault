@@ -1,4 +1,5 @@
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from psycopg.conninfo import conninfo_to_dict
@@ -165,3 +166,60 @@ def test_langfuse_secret_is_not_printed() -> None:
     )
 
     assert "sk-lf-hidden" not in repr(custom)
+
+
+def test_time_zone_is_read_by_its_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verifies the name from the environment becomes a real time zone."""
+    monkeypatch.setenv("TIMEZONE", "Europe/Warsaw")
+
+    assert Settings().TIMEZONE == ZoneInfo("Europe/Warsaw")
+
+
+def test_unknown_time_zone_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verifies a typo is found at startup and not by the first /stats."""
+    monkeypatch.setenv("TIMEZONE", "Europe/Warszawa")
+
+    with pytest.raises(ValidationError, match="TIMEZONE"):
+        Settings()
+
+
+AZURE_SETTINGS: dict[str, Any] = {
+    "AZURE_OPENAI_ENDPOINT": "https://vault.openai.azure.com/",
+    "AZURE_OPENAI_API_VERSION": "2026-01-01",
+    "AZURE_OPENAI_DEPLOYMENT": "my-chat",
+    "AZURE_OPENAI_EMBEDDING_DEPLOYMENT": "my-vectors",
+}
+
+
+@pytest.mark.parametrize(
+    ("role", "missing"),
+    [
+        ("AGENT_PROVIDER", "AZURE_OPENAI_ENDPOINT"),
+        ("AGENT_PROVIDER", "AZURE_OPENAI_DEPLOYMENT"),
+        ("JUDGE_PROVIDER", "AZURE_OPENAI_DEPLOYMENT"),
+        ("EMBEDDING_PROVIDER", "AZURE_OPENAI_API_VERSION"),
+        ("EMBEDDING_PROVIDER", "AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
+    ],
+)
+def test_azure_needs_its_settings(role: str, missing: str) -> None:
+    """Verifies the error names what is missing, also if it is set but empty."""
+    values = AZURE_SETTINGS | {role: "azure", missing: ""}
+
+    with pytest.raises(ValidationError, match=f"needs {missing}"):
+        Settings(**values)
+
+
+@pytest.mark.parametrize(
+    ("role", "not_needed"),
+    [
+        ("AGENT_PROVIDER", "AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
+        ("EMBEDDING_PROVIDER", "AZURE_OPENAI_DEPLOYMENT"),
+    ],
+)
+def test_azure_needs_no_key_and_only_the_model_in_use(
+    role: str, not_needed: str
+) -> None:
+    """Verifies a service can sign in with its identity and use one model."""
+    values = AZURE_SETTINGS | {role: "azure", not_needed: None}
+
+    assert Settings(**values).AZURE_OPENAI_API_KEY is None

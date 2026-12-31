@@ -13,11 +13,12 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Caching & Idempotency:** Redis 8
 * **Message Broker:** RabbitMQ 4 (quorum queues, Dead Letter Queue)
 * **Background Jobs:** Taskiq (taskiq-aio-pika)
+* **Data Analysis:** pandas
 * **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
 * **Observability:** Prometheus, Grafana, Langfuse (optional tracing of agent runs)
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
-  Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude),
-  FastMCP (MCP server)
+  Embeddings), LangGraph + LangChain (agent; runs on the local model, on Claude or on
+  Azure OpenAI), FastMCP (MCP server)
 
 ### Services
 
@@ -142,6 +143,24 @@ graph LR;
   seconds. On 10 such questions written later it is 90%.
 * **Trade-off**: `/rag` attaches transcripts itself, while the agent has to ask for them
   and did so in only 10 of 36 runs, so for such details `/rag` is the better choice.
+
+### 8. Note Statistics (pandas in an Async Bot)
+
+* **What it shows**: `/stats` counts the notes of the last eight weeks and the most
+  frequent tags, averages the length of the notes by month and finds the longest row of
+  days with notes.
+* **Problem**: Dates and tags live in the frontmatter of the files, while Postgres knows
+  which notes are indexed and when a file was changed. pandas is synchronous: reading the
+  files and calculating in the handler would stop every other message to the bot.
+* **Solution**: Files and numbers are handled in a thread, and the table is read through
+  `run_sync`, which waits for Postgres without blocking the event loop. Both sides are
+  merged by the path of the note. The calculations take a DataFrame and return plain
+  models, so they are tested without files or a database.
+* **Time zones**: Everything is stored in UTC, but a note made at half past midnight
+  belongs to the new day. Days are counted in `TIMEZONE`, as dates without a zone: with
+  one, the 23-hour day of the spring clock change would break a streak.
+* **Trade-off**: Every `/stats` reads the whole vault again. For a personal vault this is
+  simpler than keeping the numbers in the database.
 
 ---
 
@@ -469,6 +488,8 @@ data: {"answer":"The new brakes cost $4,200.","sources":["Brake replacement on t
   tool calls as Server-Sent Events.
 - [x] **Phase 18: LLM Tracing.** Send agent runs to Langfuse and compare versions of the
   prompt on the eval dataset; the bot runs on the one that won.
+- [x] **Phase 19: Note Statistics.** Show weekly activity, top tags, note length and the
+  longest streak with `/stats`, calculated with pandas.
 
 ---
 
