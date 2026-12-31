@@ -76,9 +76,8 @@ class Settings(BaseSettings):
         ANTHROPIC_MODEL: The Claude model name used by the "anthropic" provider.
 
         EMBEDDING_PROVIDER: Who turns texts into vectors ("ollama" or "azure"). Vectors
-            of different models cannot be compared, so a change needs a new collection
-            and an empty index table, and QDRANT_SCORE_THRESHOLD has to be measured
-            again.
+            of different models cannot be compared, so a change needs a new
+            QDRANT_COLLECTION_NAME, and QDRANT_SCORE_THRESHOLD has to be measured again.
         AZURE_OPENAI_ENDPOINT: The address of the Azure OpenAI resource.
         AZURE_OPENAI_API_VERSION: The version of its API.
         AZURE_OPENAI_API_KEY: The key of the resource, for local development. Without
