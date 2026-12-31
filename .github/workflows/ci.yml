@@ -34,6 +34,34 @@ jobs:
       - name: Run mypy
         run: uv run mypy .
 
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform/azure
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.14.8"
+
+      - name: Download the providers
+        run: terraform init -backend=false
+
+      - name: Check the format
+        run: terraform fmt -check -recursive
+
+      - name: Validate
+        run: terraform validate
+
+      - name: Test the modules with a mocked Azure
+        run: terraform test
+
   test:
     name: Run Pytest with Coverage
     runs-on: ubuntu-latest
