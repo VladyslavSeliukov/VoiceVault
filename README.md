@@ -17,8 +17,8 @@ delivery reliability, multi-store consistency, and semantic retrieval.
 * **Infra & DevOps:** Docker Compose, GitHub Actions (CI)
 * **Observability:** Prometheus, Grafana, Langfuse (optional tracing of agent runs)
 * **AI / ML:** whisper.cpp (Local STT), Qwen 3.5 (Local LLM), qwen3-embedding (Local
-  Embeddings), LangGraph + LangChain (agent; runs on the local model or on Claude),
-  FastMCP (MCP server)
+  Embeddings), LangGraph + LangChain (agent; runs on the local model, on Claude or on
+  Azure OpenAI), FastMCP (MCP server)
 
 ### Services
 
