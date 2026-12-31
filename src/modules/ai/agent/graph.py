@@ -136,6 +136,8 @@ def build_agent_graph(
     model: BaseChatModel,
     tools: Sequence[BaseTool],
     checkpointer: Checkpointer = None,
+    *,
+    system_prompt: str = AGENT_SYSTEM_PROMPT,
 ) -> AgentGraph:
     """Build the agent loop: the model calls tools until it can answer.
 
@@ -150,6 +152,8 @@ def build_agent_graph(
         model: Chat model that supports tool calling and structured output.
         tools: Tools the model may call.
         checkpointer: Saves the state per thread_id; None keeps no history.
+        system_prompt: Instructions of the agent node, with a place for {today}. The
+            eval passes other versions to compare them with the current one.
 
     Returns:
         The compiled graph, ready for ainvoke or astream.
@@ -178,7 +182,7 @@ def build_agent_graph(
             Partial state update with the model's reply to append.
         """
         prompt: list[BaseMessage] = [
-            SystemMessage(AGENT_SYSTEM_PROMPT.format(today=date.today().isoformat())),
+            SystemMessage(system_prompt.format(today=date.today().isoformat())),
             *fit_history(state["messages"], settings.AGENT_HISTORY_MAX_TOKENS),
         ]
         hint = _search_hint(state)

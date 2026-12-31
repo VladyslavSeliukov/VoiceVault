@@ -71,6 +71,26 @@ def save_report(report: Report, folder: Path, name: str, label: str = "") -> Pat
     return path
 
 
+def total_usage(parts: Iterable[TokenUsage]) -> list[TokenUsage]:
+    """Add up token counts.
+
+    Args:
+        parts: Counts of any runs and models.
+
+    Returns:
+        One entry per model.
+    """
+    total: dict[str, TokenUsage] = {}
+    for part in parts:
+        before = total.get(part.model)
+        total[part.model] = TokenUsage(
+            model=part.model,
+            input_tokens=part.input_tokens + (before.input_tokens if before else 0),
+            output_tokens=part.output_tokens + (before.output_tokens if before else 0),
+        )
+    return list(total.values())
+
+
 def add_usage(
     spent: Sequence[TokenUsage], usage: dict[str, UsageMetadata]
 ) -> list[TokenUsage]:
@@ -83,17 +103,15 @@ def add_usage(
     Returns:
         One entry per model.
     """
-    total = {one.model: one for one in spent}
-    for model, counts in usage.items():
-        before = total.get(model)
-        total[model] = TokenUsage(
+    new = [
+        TokenUsage(
             model=model,
-            input_tokens=counts["input_tokens"]
-            + (before.input_tokens if before else 0),
-            output_tokens=counts["output_tokens"]
-            + (before.output_tokens if before else 0),
+            input_tokens=counts["input_tokens"],
+            output_tokens=counts["output_tokens"],
         )
-    return list(total.values())
+        for model, counts in usage.items()
+    ]
+    return total_usage([*spent, *new])
 
 
 def share_of_runs(values: Iterable[float | None]) -> str:

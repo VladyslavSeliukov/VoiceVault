@@ -28,6 +28,10 @@ in the provided notes."
 Context from user notes:
 {context}"""
 
+# Version of the agent's prompts below, one for all of them. Traces are marked with it,
+# so raise it with every change of their text.
+PROMPT_VERSION: str = "v2"
+
 AGENT_SYSTEM_PROMPT: str = """You are an assistant that answers questions about \
 the user's personal voice notes. Today is {today}.
 
@@ -38,11 +42,17 @@ use outside knowledge, not even well-known facts.
 understand follow-up questions and to recall what the user told you or what you \
 already found.
 3. Search with search_notes before answering. It shows only the beginning of \
-each note: use get_note to read a note in full when that is not enough.
-4. Cite every note you used by its exact filename, e.g. (Gym plan.md).
-5. If the tools return nothing relevant, say plainly that you found no notes about \
-it. Never guess.
-6. Reply in the language of the user's question."""
+each note, and a note is itself a short summary of a longer voice message. A note \
+on the subject may hold the answer even if you do not see it there.
+4. If the search results do not answer the question, read the notes before you \
+reply: call get_note with include_raw=true for every found note that touches the \
+subject, up to three of them in one step. The title does not tell which of them has \
+the detail.
+5. Cite every note you used by its exact filename, e.g. (Gym plan.md).
+6. If the notes you have read do not have the answer, say plainly that you found no \
+notes about it. Never guess, and never say what is or is not in a note that you have \
+not read in full.
+7. Reply in the language of the user's question."""
 
 GRADE_DOCUMENTS_PROMPT: str = """You check whether notes found by a search can \
 help answer a question about the user's personal voice notes.

@@ -1,0 +1,586 @@
+{
+  "created_at": "2026-12-30T02:02:23.902027+01:00",
+  "commit": "e8f1f88",
+  "answers_file": "2026-12-30_answers-qwen-raw-only-prompt-v3.json",
+  "judge_model": "claude-haiku-5-5",
+  "usage": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 105273,
+      "output_tokens": 7281
+    }
+  ],
+  "metrics": [
+    {
+      "kind": "raw_only",
+      "system": "agent",
+      "run": 1,
+      "questions": 18,
+      "failed": 0,
+      "faithfulness": 0.9722222222222222,
+      "coverage": 0.7222222222222222,
+      "seconds": 64.80000000000001
+    },
+    {
+      "kind": "raw_only",
+      "system": "agent",
+      "run": 2,
+      "questions": 18,
+      "failed": 0,
+      "faithfulness": 0.9388888888888888,
+      "coverage": 0.7777777777777778,
+      "seconds": 58.85
+    }
+  ],
+  "scores": [
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-brakes-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Ron"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-exclusivity-length",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "75 days"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-summer-tires-storage",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "B14"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-maine-cabin-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$2,900"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-july-outage-first",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Nikhil"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-dad-surgeon",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Dr. Feldman"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-refinance-savings",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$612"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-reporting-codename",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Sunbeam"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-kestrel-board-seats",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "two board seats"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-fund-count",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "14 funds"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-cloud-bill",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$18,000"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-physio-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$140"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-reading-session-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$95"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-mileage-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "31,900"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-party-guests",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "18 kids"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-oncall-switch-date",
+      "faithfulness": {
+        "score": 0.5,
+        "unsupported_claims": [
+          "January 12, 2026"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "January 12"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-trainer-name",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Dana"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "raw-owen-teacher",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Mr. Dolan"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-brakes-mechanic",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Ron"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-exclusivity-length",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "75 days"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-summer-tires-storage",
+      "faithfulness": {
+        "score": 0.8,
+        "unsupported_claims": [
+          "The summer tires are currently back on the car"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "B14"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-maine-cabin-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$2,900"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-july-outage-first",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Nikhil"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-dad-surgeon",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Dr. Feldman"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-refinance-savings",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$612"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-reporting-codename",
+      "faithfulness": {
+        "score": 0.5,
+        "unsupported_claims": [
+          "I found no notes in your personal voice notes"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "Sunbeam"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-kestrel-board-seats",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "two board seats"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-fund-count",
+      "faithfulness": {
+        "score": 0.6,
+        "unsupported_claims": [
+          "The notes mention one fund (Harbor Peak) that sent a Series C term sheet",
+          "There's no indication of multiple funds or a list of several investors from which only some were selected."
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "14 funds"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-cloud-bill",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$18,000"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-physio-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$140"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-reading-session-price",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$95"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-mileage-september",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "31,900"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-party-guests",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "18 kids"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-oncall-switch-date",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "January 12"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-trainer-name",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Dana"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "raw-owen-teacher",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Mr. Dolan"
+        ],
+        "missing_facts": []
+      }
+    }
+  ]
+}

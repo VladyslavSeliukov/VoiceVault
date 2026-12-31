@@ -129,3 +129,39 @@ def test_api_key_does_not_show_up_in_printed_settings() -> None:
     key = "k" * 32
 
     assert key not in repr(Settings(API_KEY=SecretStr(key)))
+
+
+def test_tracing_is_off_unless_asked_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verifies notes stay on the machine when nobody has decided otherwise."""
+    monkeypatch.delenv("LANGFUSE_ENABLED", raising=False)
+
+    assert Settings().LANGFUSE_ENABLED is False
+
+
+@pytest.mark.parametrize(
+    ("public", "secret"), [(None, "sk"), ("pk", None), ("", "sk"), ("pk", "")]
+)
+def test_tracing_needs_both_keys(public: str | None, secret: str | None) -> None:
+    """Verifies a missing key stops the start instead of silently losing traces.
+
+    Args:
+        public: The public key.
+        secret: The secret key.
+    """
+    with pytest.raises(ValidationError, match="needs LANGFUSE_PUBLIC_KEY"):
+        Settings(
+            LANGFUSE_ENABLED=True,
+            LANGFUSE_PUBLIC_KEY=public,
+            LANGFUSE_SECRET_KEY=None if secret is None else SecretStr(secret),
+        )
+
+
+def test_langfuse_secret_is_not_printed() -> None:
+    """Verifies the settings can be logged without giving the key away."""
+    custom = Settings(
+        LANGFUSE_ENABLED=True,
+        LANGFUSE_PUBLIC_KEY="pk-lf-1",
+        LANGFUSE_SECRET_KEY=SecretStr("sk-lf-hidden"),
+    )
+
+    assert "sk-lf-hidden" not in repr(custom)

@@ -1,12 +1,9 @@
 import time
-from uuid import uuid4
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage
-from langchain_core.runnables import RunnableConfig
 
-from core.config import settings
-from eval.answers.collect import agent_reply, ask_rag
+from eval.answers.collect import agent_reply, ask_rag, eval_config
 from eval.answers.schemas import Reply
 from eval.dataset.schemas import EvalDialog
 from eval.dialogs.prompts import STANDALONE_QUESTION_PROMPT
@@ -92,10 +89,7 @@ async def ask_agent_in_dialog(graph: AgentGraph, dialog: EvalDialog) -> Reply:
         The answer to the last turn, with everything the tools returned in the
         whole dialog: the agent may answer from the notes of an earlier turn.
     """
-    config: RunnableConfig = {
-        "configurable": {"thread_id": str(uuid4())},
-        "recursion_limit": settings.AGENT_RECURSION_LIMIT,
-    }
+    config = eval_config(dialog)
     log: list[str] = []
     for turn in dialog.turns:
         start = time.perf_counter()

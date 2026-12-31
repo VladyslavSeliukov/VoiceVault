@@ -2,15 +2,19 @@ import asyncio
 import os
 import subprocess
 import sys
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
 import uvicorn
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from opentelemetry.sdk.trace import ReadableSpan
 from prometheus_client import REGISTRY
 from starlette.types import ASGIApp
+
+# What the "traces" fixture gives: every step sent to Langfuse so far.
+Traces = Callable[[], list[ReadableSpan]]
 
 
 def metric_value(name: str, **labels: str) -> float:
@@ -27,6 +31,19 @@ def metric_value(name: str, **labels: str) -> float:
         The current value, or 0 if the series does not exist yet.
     """
     return REGISTRY.get_sample_value(name, labels) or 0.0
+
+
+def trace_attribute(step: ReadableSpan, name: str) -> Any:
+    """Read what Langfuse would show about a step.
+
+    Args:
+        step: The step.
+        name: Name of the attribute.
+
+    Returns:
+        Its value, or None if the step does not have it.
+    """
+    return (step.attributes or {}).get(name)
 
 
 def api_client(app: FastAPI) -> AsyncClient:

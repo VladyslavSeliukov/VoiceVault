@@ -89,7 +89,9 @@ class Settings(BaseSettings):
             sent to the agent model; keep it well below LLM_NUM_CTX to leave room
             for the system prompt, tool schemas and the answer.
         AGENT_TRANSCRIPT_MAX_TOKENS: The estimated size of a raw transcript the agent
-            or an MCP client may open with a note; a longer one is cut.
+            or an MCP client may open with a note; a longer one is cut. The agent may
+            open three at once, which together with its instructions, the notes and the
+            answer have to fit into LLM_NUM_CTX.
         AGENT_CHECKPOINT_POOL_MIN_SIZE: The number of Postgres connections the
             agent checkpointer keeps open in each process that runs the agent.
         AGENT_CHECKPOINT_POOL_MAX_SIZE: The maximum number of Postgres connections
@@ -143,6 +145,13 @@ class Settings(BaseSettings):
 
         API_KEY: The secret every client of the HTTP API has to send. Only the API
             needs it, and it does not start without one.
+
+        LANGFUSE_ENABLED: Whether agent runs are sent to Langfuse. A trace holds the
+            questions, the notes the agent has read and its answers, so this is off
+            unless it is turned on for notes that may leave the machine.
+        LANGFUSE_PUBLIC_KEY: The public key of the Langfuse project, its login.
+        LANGFUSE_SECRET_KEY: The secret key of the Langfuse project.
+        LANGFUSE_HOST: The address of Langfuse; the default is its EU cloud.
 
     Properties:
         WHISPER_URL: Dynamically constructs the full HTTP URL for the whisper server.
@@ -201,7 +210,7 @@ class Settings(BaseSettings):
     AGENT_MAX_REWRITES: int = Field(default=2, ge=0)
     AGENT_GRADE_ATTEMPTS: int = Field(default=3, ge=1)
     AGENT_HISTORY_MAX_TOKENS: int = 1800
-    AGENT_TRANSCRIPT_MAX_TOKENS: int = Field(default=2000, ge=100)
+    AGENT_TRANSCRIPT_MAX_TOKENS: int = Field(default=1500, ge=100)
     AGENT_CHECKPOINT_POOL_MIN_SIZE: int = 1
     AGENT_CHECKPOINT_POOL_MAX_SIZE: int = 10
 
@@ -236,6 +245,11 @@ class Settings(BaseSettings):
     MCP_TIMEOUT: float = 60.0
 
     API_KEY: SharedSecret | None = None
+
+    LANGFUSE_ENABLED: bool = False
+    LANGFUSE_PUBLIC_KEY: str | None = None
+    LANGFUSE_SECRET_KEY: SecretStr | None = None
+    LANGFUSE_HOST: str = "https://cloud.langfuse.com"
 
     @model_validator(mode="after")
     def _check_agent_recursion_limit(self) -> Self:
@@ -274,6 +288,27 @@ class Settings(BaseSettings):
         if over_http and self.MCP_AUTH_TOKEN is None:
             raise ValueError(
                 "MCP_TRANSPORT=http and AGENT_TOOLS_SOURCE=mcp need MCP_AUTH_TOKEN."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _check_langfuse_keys(self) -> Self:
+        """Fail at startup if tracing is on without the keys.
+
+        Langfuse itself would only log a warning and drop every trace.
+
+        Returns:
+            The settings unchanged.
+
+        Raises:
+            ValueError: If tracing is on and a key is missing or empty.
+        """
+        secret = self.LANGFUSE_SECRET_KEY
+        has_keys = self.LANGFUSE_PUBLIC_KEY and secret and secret.get_secret_value()
+        if self.LANGFUSE_ENABLED and not has_keys:
+            raise ValueError(
+                "LANGFUSE_ENABLED=true needs LANGFUSE_PUBLIC_KEY and "
+                "LANGFUSE_SECRET_KEY."
             )
         return self
 

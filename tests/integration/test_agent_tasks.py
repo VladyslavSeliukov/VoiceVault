@@ -20,7 +20,7 @@ from modules.ai.agent.graph import AgentGraph, build_agent_graph
 from modules.ai.agent.state import new_question
 from modules.ai.tools.langchain import get_note_tool, search_notes_tool
 from modules.vector.schemas import NoteHit
-from tests.helpers import metric_value
+from tests.helpers import Traces, metric_value, trace_attribute
 from tests.unit.test_agent_graph import TOOLS, ScriptedChatModel, _call_echo
 
 USER_ID = 7
@@ -419,3 +419,18 @@ async def test_answer_after_a_rejected_search_lists_no_sources(
 
     event = publish.call_args.args[0]
     assert (event.answer, event.sources) == ("Found nothing.", [])
+
+
+@pytest.mark.usefixtures("publish")
+async def test_question_is_one_trace_of_the_user(traces: Traces) -> None:
+    """Verifies cleaning up after a broken run does not add traces to the answer's."""
+    saver = InMemorySaver()
+    await _cut_off_after_agent(saver, "ask-99")
+    graph, _ = _graph(saver, AIMessage("done"))
+
+    await agent_ask_task(USER_ID, THREAD_ID, "q", 100, graph=graph)
+
+    [run] = [step for step in traces() if step.parent is None]
+    assert trace_attribute(run, "session.id") == THREAD_ID
+    assert trace_attribute(run, "user.id") == str(USER_ID)
+    assert "telegram" in trace_attribute(run, "langfuse.trace.tags")

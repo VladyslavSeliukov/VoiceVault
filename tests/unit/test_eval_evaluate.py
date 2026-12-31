@@ -5,7 +5,7 @@ from pytest_mock import MockerFixture
 
 from eval.answers import evaluate as module
 from eval.answers.collect import Ask
-from eval.answers.evaluate import evaluate
+from eval.answers.evaluate import evaluate, judge_saved
 from eval.answers.schemas import (
     AnswerScore,
     CorrectnessVerdict,
@@ -55,7 +55,7 @@ async def test_answers_and_scores_are_saved(
     asked: list[str], tmp_path: Path, mocker: MockerFixture
 ) -> None:
     """Both files get the prefix and the label, and nothing unfinished is left."""
-    mocker.patch("eval.answers.scores._judge_answer", return_value=SCORE)
+    mocker.patch("eval.answers.scores.judge_answer", return_value=SCORE)
 
     report, path = await evaluate(CASES, _systems(asked), prefix="dialog-", label="new")
 
@@ -73,7 +73,7 @@ async def test_stop_during_the_judging_keeps_the_answers(
 ) -> None:
     """Hours of answers are not collected again because of the last minutes."""
     judge = mocker.patch(
-        "eval.answers.scores._judge_answer", side_effect=[SCORE, KeyboardInterrupt]
+        "eval.answers.scores.judge_answer", side_effect=[SCORE, KeyboardInterrupt]
     )
     with pytest.raises(KeyboardInterrupt):
         await evaluate(CASES, _systems(asked))
@@ -90,14 +90,12 @@ async def test_saved_answers_are_only_judged(
     asked: list[str], tmp_path: Path, mocker: MockerFixture
 ) -> None:
     """Judging a file again asks no system."""
-    mocker.patch("eval.answers.scores._judge_answer", return_value=SCORE)
+    mocker.patch("eval.answers.scores.judge_answer", return_value=SCORE)
     await evaluate(CASES, _systems(asked))
     asked.clear()
     [answers] = (tmp_path / "results").glob("*_answers.json")
 
-    report, _ = await evaluate(
-        CASES, _systems(asked), label="again", answers_file=answers
-    )
+    report, _ = await judge_saved(CASES, answers, label="again")
 
     assert asked == []
     assert report.answers_file == answers.name
@@ -108,7 +106,7 @@ async def test_runs_with_different_labels_do_not_mix(
 ) -> None:
     """A run started while another one is unfinished leaves its files alone."""
     judge = mocker.patch(
-        "eval.answers.scores._judge_answer", side_effect=KeyboardInterrupt
+        "eval.answers.scores.judge_answer", side_effect=KeyboardInterrupt
     )
     with pytest.raises(KeyboardInterrupt):
         await evaluate(CASES, _systems(asked), label="qwen")

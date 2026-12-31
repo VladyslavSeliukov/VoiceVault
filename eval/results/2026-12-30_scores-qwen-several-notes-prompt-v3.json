@@ -1,0 +1,589 @@
+{
+  "created_at": "2026-12-30T04:22:40.301697+01:00",
+  "commit": "5171002",
+  "answers_file": "2026-12-30_answers-qwen-several-notes-prompt-v3.json",
+  "judge_model": "claude-haiku-5-5",
+  "usage": [
+    {
+      "model": "claude-haiku-5-5",
+      "input_tokens": 88004,
+      "output_tokens": 14119
+    }
+  ],
+  "metrics": [
+    {
+      "kind": "multi_note",
+      "system": "agent",
+      "run": 1,
+      "questions": 15,
+      "failed": 0,
+      "faithfulness": 0.9403333333333334,
+      "coverage": 0.7033333333333334,
+      "seconds": 73.9
+    },
+    {
+      "kind": "multi_note",
+      "system": "agent",
+      "run": 2,
+      "questions": 15,
+      "failed": 0,
+      "faithfulness": 0.9733333333333333,
+      "coverage": 0.8133333333333332,
+      "seconds": 74.8
+    }
+  ],
+  "scores": [
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "car-expenses",
+      "faithfulness": {
+        "score": 0.5,
+        "unsupported_claims": [
+          "I have searched for notes about expenses paid for 911 in 2025 (your current year)"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "$240",
+          "$980",
+          "$4,200",
+          "$1,340",
+          "$1,980"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "outages-listed",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "47 minutes",
+          "expired certificate",
+          "2 hours 10 minutes",
+          "database failover"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "series-c-amounts",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$25M",
+          "$20M",
+          "$30M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "running-year",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "12 miles",
+          "13 miles",
+          "1:48:36"
+        ],
+        "missing_facts": [
+          "10 miles"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "family-health",
+      "faithfulness": {
+        "score": 0.73,
+        "unsupported_claims": [
+          "Dad ... experienced knee pain after long runs, particularly from increasing distance too quickly",
+          "The physio identified weak hips as the cause of the knee collapse inward during walking (attributed to Dad)",
+          "As he's right-handed, it mainly affected schoolwork initially"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "right knee",
+          "left wrist",
+          "mild dyslexia",
+          "knee replacement"
+        ],
+        "missing_facts": [
+          "cholesterol"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "twins-costs",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$310",
+          "$1,500"
+        ],
+        "missing_facts": [
+          "$95"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "migration-dates",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "June 30",
+          "August 15",
+          "August 14"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "priya-year",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer",
+          "engineering manager"
+        ],
+        "missing_facts": [
+          "hardest part"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "house-decisions",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$68,000",
+          "September 8",
+          "5.6%"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "tire-sets",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Michelin Pilot Sport 4S",
+          "$240",
+          "Michelin Pilot Alpin 5",
+          "$1,980"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "offsite-plan-and-result",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$42,000",
+          "pricing engine",
+          "on-call rotation"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "on-call-history",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "on-call rotation",
+          "PagerDuty"
+        ],
+        "missing_facts": [
+          "rotation is too small"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "knee-story",
+      "faithfulness": {
+        "score": 0.875,
+        "unsupported_claims": [
+          "there's likely more detail in the full transcript"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "10 miles",
+          "weak hips",
+          "no knee pain"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "diligence-result",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "SOC 2",
+          "September 10",
+          "unchanged after diligence"
+        ]
+      }
+    },
+    {
+      "run": 1,
+      "system": "agent",
+      "case_id": "october-notes",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist",
+          "usage-based pricing",
+          "7 hours 20 minutes",
+          "pricing engine",
+          "astronauts",
+          "Michelin Pilot Alpin 5"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "car-expenses",
+      "faithfulness": {
+        "score": 0.85,
+        "unsupported_claims": [
+          "Scratch on the 911 rear bumper.md (created: 2026-08-08): $1,150 – Repair quote for rear bumper scratch (paint blend), listed as an expense paid"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "$980",
+          "$4,200",
+          "$1,340",
+          "$1,980"
+        ],
+        "missing_facts": [
+          "$240"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "outages-listed",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [],
+        "missing_facts": [
+          "47 minutes",
+          "expired certificate",
+          "2 hours 10 minutes",
+          "database failover"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "series-c-amounts",
+      "faithfulness": {
+        "score": 0.75,
+        "unsupported_claims": [
+          "which matched the Harbor Peak term sheet without changes"
+        ]
+      },
+      "correctness": {
+        "covered_facts": [
+          "$25M",
+          "$20M",
+          "$30M"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "running-year",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "10 miles",
+          "12 miles",
+          "13 miles",
+          "1:48:36"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "family-health",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "cholesterol",
+          "mild dyslexia"
+        ],
+        "missing_facts": [
+          "right knee",
+          "left wrist",
+          "knee replacement"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "twins-costs",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$310",
+          "$1,500"
+        ],
+        "missing_facts": [
+          "$95"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "migration-dates",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "June 30",
+          "August 15",
+          "August 14"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "priya-year",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "staff engineer",
+          "engineering manager"
+        ],
+        "missing_facts": [
+          "hardest part"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "house-decisions",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$68,000",
+          "September 8",
+          "5.6%"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "tire-sets",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "Michelin Pilot Sport 4S",
+          "$240",
+          "Michelin Pilot Alpin 5",
+          "$1,980"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "offsite-plan-and-result",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "$42,000",
+          "pricing engine",
+          "on-call rotation"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "on-call-history",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "on-call rotation",
+          "PagerDuty"
+        ],
+        "missing_facts": [
+          "rotation is too small"
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "knee-story",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "10 miles",
+          "weak hips",
+          "no knee pain"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "diligence-result",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "SOC 2",
+          "September 10",
+          "unchanged after diligence"
+        ],
+        "missing_facts": []
+      }
+    },
+    {
+      "run": 2,
+      "system": "agent",
+      "case_id": "october-notes",
+      "faithfulness": {
+        "score": 1.0,
+        "unsupported_claims": []
+      },
+      "correctness": {
+        "covered_facts": [
+          "left wrist",
+          "usage-based pricing",
+          "7 hours 20 minutes",
+          "pricing engine",
+          "astronauts",
+          "Michelin Pilot Alpin 5"
+        ],
+        "missing_facts": []
+      }
+    }
+  ]
+}

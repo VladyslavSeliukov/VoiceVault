@@ -21,6 +21,7 @@ Everything here is synthetic: the notes, the questions and the people in them.
 | `answers/` | Level 2: collecting answers, the judge and its prompts, scores |
 | `dialogs/` | Level 3: how each system goes through a dialog; the judging is that of level 2 |
 | `tools/` | Level 4: the agent's first tool call |
+| `experiments/` | Versions of the agent's prompt, compared as experiments in Langfuse |
 | `tests/` | What starts the evals: one `test_*.py` per level, and the pytest setup |
 | `results/` | Saved runs |
 
@@ -93,6 +94,29 @@ The first run also indexes the notes, which adds up to a minute. Later runs reus
 Each eval prints a table and writes `results/<date>_<name>.json` with the metrics, the commit and every single result. A second run on the same day replaces the file, unless it has another `--label`: `--label small-to-big` adds the label to the file name. Low metrics do not fail the run, only a broken measurement does.
 
 **Every long run can be stopped at any time and started again.** Each answer, verdict and tool choice is saved at once to `eval/.progress/`, and the same command continues after the last one. A question cut off by the stop is asked again. This works as long as the commit, the models and the settings are the same and nothing is uncommitted; otherwise the run starts over, so that results of different code are not mixed.
+
+The agent's runs can be sent to [Langfuse](https://langfuse.com), which shows every step of an answer: the prompts, the tool calls, the tokens and the cost. It is turned on for one command, so that the bot never sends real notes. The keys come from `.env`:
+
+```bash
+LANGFUSE_ENABLED=true AGENT_PROVIDER=anthropic uv run pytest eval/tests/test_answers.py -m eval --group first --label langfuse
+```
+
+A question is a trace in the session `eval:<question id>:<random part>`, and a dialog is a session with a trace per turn. The tags are `eval` and the version of the prompts, such as `prompt:v1`. `/rag`, the judge and the tool eval are not traced.
+
+The 80 runs of the agent on the first group are 1,898 steps in Langfuse and cost $0.08, which is about $0.001 for a question. A typical question takes 4 model calls, one whose search fails takes 9. For the local model Langfuse shows the tokens and no cost.
+
+Versions of the prompt are compared as Langfuse experiments. The first command uploads the 115 questions to a dataset and can be repeated: it changes only what differs. The second does the same and then asks every question twice with every version from `experiments/prompts.py`:
+
+```bash
+uv run python -m eval.experiments.sync
+LANGFUSE_ENABLED=true AGENT_PROVIDER=anthropic uv run pytest eval/tests/test_prompts.py -m eval --label haiku   # 3 minutes
+```
+
+The questions go in parallel, 5 at a time for each run, so this needs a model behind an API. One such run of two versions is about 13,000 steps of the 50,000 a month that are free in Langfuse, and costs about $0.70. On the local model a version is measured with the ordinary eval, one question after another:
+
+```bash
+AGENT_PROVIDER=ollama uv run pytest eval/tests/test_answers.py -m eval --prompt v2 --system agent --kind raw_only --label qwen-prompt-v2
+```
 
 Saved answers can be judged again without collecting them, for example after a change of the judge's prompt:
 
@@ -295,6 +319,32 @@ An empty query is now rejected as well ([#94](https://github.com/VladyslavSeliuk
 
 It answers that the brakes were replaced on May 16, but the note gives no date. May 16 is the day it was recorded: the search results show it as `created`, and the agent repeats it as a fact.
 
+#### Two wrong answers, followed through their traces
+
+On the first group the agent misses two facts in every saved run, on Qwen and on Haiku. Both are only in transcripts, and `/rag` states both in every run since small-to-big. The traces of two runs on `claude-haiku-5-5` ([answers](results/2026-12-30_answers-langfuse.json), [scores](results/2026-12-30_scores-langfuse.json)) show that they fail at different steps.
+
+"Which storage unit are the summer wheels in?" The unit, B14, is named in the note about the *winter* tires: that day the summer set was driven to the storage.
+
+| Step | What happened | |
+|---|---|---|
+| Search | Five notes, `Winter tires for the 911.md` is fourth | Right |
+| Grading | Relevant: the rest of the text may name the unit | Right |
+| Choice of a note | Opens only `Summer tires back on the 911.md`, with its transcript | **Wrong** |
+| Answer | "I found no notes" about the storage | A consequence |
+
+"What is the internal name of the reporting product we are killing off?" The name, Sunbeam, is in the transcript of the note about the roadmap.
+
+| Step | What happened | |
+|---|---|---|
+| Search | Two searches at once, which find `Roadmap priorities for next year.md` | Right |
+| Grading | "None of the notes mention a reporting product". The grader sees the first 200 characters of a note, and the reporting module comes after them | **Wrong** |
+| Two rewrites | In one run the note is found again and rejected again; nothing is opened | A consequence |
+| Answer | "I found no notes" about it | A consequence |
+
+So the search is not the problem. The agent decides by the beginning of a note whether it is worth opening, while `/rag` always gets the full text and the transcripts of the first three.
+
+In a trial run before these, which is not saved, the agent also wrote about the first question that the winter note "doesn't mention storage either", although it had never opened it.
+
 ## Dialogs
 
 25 dialogs, two runs, commit `c9fd21c` ([answers](results/2026-12-26_dialog-answers.json), [scores](results/2026-12-26_dialog-scores.json)). Three systems answer the last turn:
@@ -407,6 +457,63 @@ For looking up one fact `/rag` on the local model is as good as anything here, a
 #### The judge does not favor its own model
 
 Haiku judges answers of Haiku here. As a check, the 904 facts with a number were also looked for in the answers with a plain text search. It agrees with the judge on 97%. Of the 23 differences 8 are on Haiku's answers, and almost all are another form of the same value, such as "10-mile run" for "10 miles".
+
+## Prompts
+
+The [traces](#two-wrong-answers-followed-through-their-traces) show that the agent gives up too early: it opens one note, chosen by its title, or none. Three versions of its system prompt are compared. The other prompts and the code are the same.
+
+- **`v1`**: the prompt until now. "Use `get_note` to read a note in full when that is not enough."
+- **`v2`**: before it gives up, the agent reads every found note that touches the subject, up to three at once, with the transcripts. It must not say what is in a note it has not read.
+- **`v3`**: `v2`, but only about notes on the subject, and the agent must not mention its rules or how it searched.
+
+**Rule, set before the run.** A new version replaces `v1` if it states more facts, by more than its runs differ, does not invent more when there is no answer, and is not worse on the local model, which the bot uses.
+
+![Three questions on which v1 misses facts, side by side with v2 and v3 in Langfuse](results/2026-12-30_prompts-in-langfuse.png)
+
+Two runs each on 2026-12-30, **facts** as the average with the range in brackets. Bold: better than `v1`, and the ranges do not overlap.
+
+| Model | Questions | v1 | v2 | v3 |
+|---|---|---|---|---|
+| Haiku | Single (100) | 98% (97-98) | **99%** | 98% (98-99) |
+| | of these `raw_only` (18) | 86% (83-89) | **94%** | 92% (89-94) |
+| | of these `unanswerable` (20) | 100% | 100% | 100% |
+| | Several notes (15) | 98% | 98% | 93% (89-98) |
+| Qwen | `raw_only` (18) | 25% (22-28)* | **72%** | **75%** (72-78) |
+| | `unanswerable` (20) | 88% (85-90)* | 90% | **95%** |
+| | `processed`, first group (20) | 98% (95-100)* | 99% (98-100) | 100% |
+| | Several notes (15) | 82% (79-85) | 84% (82-86) | 76% (70-81) |
+
+\* From the run of 2026-12-26: the prompt and the tools were the same.
+
+One of the 40 `unanswerable` answers of `v2` is an error of Qdrant on an overloaded machine. It counts as wrong.
+
+### Findings
+
+#### The bot now uses v2
+
+On Qwen the agent finds almost three times as many details from transcripts, and the share of supported claims on these questions grows from 84% to 96%. This is not a fit to the questions the traces came from: on the 10 of the second group it is 25% against 75%. The rule is met.
+
+`v3` is as good on details, but loses facts on questions about several notes, on both models. "For each outage we had, tell me how long it lasted" is wrong in both of its runs and right or almost right in all runs of the others. Why is not known: its traces show worse searches, such as the single word "outage", and no rule of `v3` is about searching.
+
+#### On Haiku alone the choice would have been a guess
+
+There `v1` already states 98% of the facts, so the versions differ by one or two questions of 100. That is noise. A prompt has to be measured on the model it will run on.
+
+#### What v2 costs
+
+- **Time.** Questions about several notes take Qwen 100 seconds instead of 73. Single questions do not get slower.
+- **Money.** On Haiku a question costs $0.00108 instead of $0.00099.
+- **Context.** Three transcripts of 2,000 tokens did not fit into the 8,192 of the local model, so a transcript is now cut at 1,500. The transcripts of the eval are shorter and do not show this.
+
+#### What v2 does not fix
+
+- **The storage unit on Qwen.** The question the prompt was written for is right on Haiku in both runs, and on Qwen still wrong.
+- **"Sunbeam".** The grader rejects the right note before the agent can read it, so a prompt of the agent cannot help.
+- **Its rules can leak.** One of 230 answers on Haiku told the user that "Rule 4 asks me to read the full transcripts". The rule and the hint after the last failed search ask for opposite things there. It did not happen on Qwen.
+
+#### Runs of the same prompt differ more than two of them show
+
+`v1` was measured twice on the questions about several notes: 87% (84-90) on December 26 and 82% (79-85) on December 30. So a difference of 5 points on 15 questions means nothing, even when the ranges do not overlap.
 
 ## Tools
 

@@ -17,6 +17,10 @@ CaseGroup = Literal["first", "second", "third"]
 
 DialogKind = Literal["reference", "swap", "narrow", "about_dialog", "unanswerable"]
 
+# What a correct answer states when the notes do not hold the answer. Judged
+# like any other fact, so these questions need no metric of their own.
+NO_ANSWER_FACT = "The answer says that the notes do not contain this information"
+
 
 def _check_unique(ids: list[str]) -> None:
     """Reject repeated ids, which would mix up results in reports.

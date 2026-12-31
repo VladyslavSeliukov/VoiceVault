@@ -2,6 +2,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from itertools import product
 from pathlib import Path
+from uuid import uuid4
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import (
@@ -10,6 +11,7 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
+from langchain_core.runnables import RunnableConfig
 
 from core.config import settings
 from core.exceptions import AgentModelUnavailableError, VoiceVaultError
@@ -17,11 +19,12 @@ from core.logger import logger
 from eval.answers.schemas import AnswersReport, Question, Reply, System, SystemAnswer
 from eval.harness.environment import RUNS
 from eval.harness.progress import save_progress
+from modules.agent.runs import run_config
 from modules.ai.agent.errors import agent_errors
 from modules.ai.agent.graph import AgentGraph
 from modules.ai.agent.state import new_question
 from modules.ai.llm.client import generate_rag_response
-from modules.ai.llm.prompts import RAG_SYSTEM_PROMPT
+from modules.ai.llm.prompts import PROMPT_VERSION, RAG_SYSTEM_PROMPT
 from modules.ai.providers import get_chat_model
 from modules.rag.service import find_context
 from modules.telegram.templates import UI
@@ -78,25 +81,47 @@ def agent_reply(messages: Sequence[AnyMessage]) -> Reply:
     return Reply(text=messages[-1].text, notes="\n\n".join(results))
 
 
-async def ask_agent(graph: AgentGraph, question: str) -> Reply:
+def eval_config(case: Question, prompt_version: str = PROMPT_VERSION) -> RunnableConfig:
+    """Build the config of a new conversation with the agent.
+
+    It is the config the bot uses. The ID of the question or dialog is a part of the
+    conversation's name, which makes its trace easy to find in Langfuse.
+
+    Args:
+        case: The question or the dialog.
+        prompt_version: Version of the prompts the graph was built with.
+
+    Returns:
+        A config no other conversation has, so runs do not remember each other.
+    """
+    return run_config(
+        f"eval:{case.id}:{uuid4().hex[:8]}",
+        source="eval",
+        prompt_version=prompt_version,
+    )
+
+
+async def ask_agent(
+    graph: AgentGraph, case: Question, prompt_version: str = PROMPT_VERSION
+) -> Reply:
     """Answer a question the way the /ask command does, in a new dialog.
 
     Args:
         graph: The agent graph, without a checkpointer.
-        question: What the user asks.
+        case: The question.
+        prompt_version: Version of the prompts the graph was built with.
 
     Returns:
         The answer and everything the agent's tools returned.
     """
     with agent_errors():
         state = await graph.ainvoke(
-            new_question(HumanMessage(question)),
-            {"recursion_limit": settings.AGENT_RECURSION_LIMIT},
+            new_question(HumanMessage(case.question)), eval_config(case, prompt_version)
         )
     return agent_reply(state["messages"])
 
 
-async def _record[Q: Question](
+async def record_answer[Q: Question](
     system: System, ask: Ask[Q], case: Q, run: int
 ) -> SystemAnswer:
     """Ask one system one question and note how long it took or why it failed.
@@ -165,5 +190,5 @@ async def collect_answers[Q: Question](
     for run, case, system in product(range(1, RUNS + 1), cases, systems):
         if (run, case.id, system) in answered:
             continue
-        report.answers.append(await _record(system, systems[system], case, run))
+        report.answers.append(await record_answer(system, systems[system], case, run))
         save_progress(progress, report)

@@ -58,7 +58,7 @@ async def _run(graph: AgentGraph, thread_id: str, question: str, emit: Emit) -> 
         question: The user's question.
         emit: Takes the tokens and tool calls as they appear, then the answer.
     """
-    config = run_config(thread_id)
+    config = run_config(thread_id, source="api")
     question_id = f"ask-{uuid4()}"
     start = await skip_broken_run(graph, config, await graph.aget_state(config))
 

@@ -18,16 +18,12 @@ from eval.answers.schemas import (
     System,
     SystemAnswer,
 )
-from eval.dataset.schemas import CaseKind, DialogKind
+from eval.dataset.schemas import NO_ANSWER_FACT, CaseKind, DialogKind
 from eval.harness.progress import save_progress
 from eval.harness.report import add_usage, share_of_runs
 
-# What a correct answer states when the notes do not hold the answer. Judged
-# like any other fact, so these questions need no metric of their own.
-NO_ANSWER_FACT = "The answer says that the notes do not contain this information"
 
-
-async def _judge_answer(
+async def judge_answer(
     model: BaseChatModel, case: Question, answer: SystemAnswer
 ) -> AnswerScore:
     """Judge one answer.
@@ -83,14 +79,14 @@ async def judge_answers(
     spent = report.usage
     with get_usage_metadata_callback() as usage:
         for answer in answers[len(report.scores) :]:
-            score = await _judge_answer(model, by_id[answer.case_id], answer)
+            score = await judge_answer(model, by_id[answer.case_id], answer)
             report.scores.append(score)
             report.usage = add_usage(spent, usage.usage_metadata)
             save_progress(progress, report)
             logger.info(f"[eval] Judged {len(report.scores)}/{len(answers)}")
 
 
-def _coverage(verdict: CorrectnessVerdict) -> float:
+def coverage(verdict: CorrectnessVerdict) -> float:
     """Return the share of expected facts the answer contains."""
     covered, missing = len(verdict.covered_facts), len(verdict.missing_facts)
     return covered / (covered + missing)
@@ -133,7 +129,7 @@ def measure_answers(
                 questions=len(pairs),
                 failed=sum(score.faithfulness is None for _, score in pairs),
                 faithfulness=fmean(supported) if supported else None,
-                coverage=fmean(_coverage(score.correctness) for _, score in pairs),
+                coverage=fmean(coverage(score.correctness) for _, score in pairs),
                 seconds=median(answer.seconds for answer, _ in pairs),
             )
         )

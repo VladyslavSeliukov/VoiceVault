@@ -86,12 +86,13 @@ async def _run_graph(
 
 
 async def _answer(
-    graph: AgentGraph, thread_id: str, question: str, question_id: str
+    graph: AgentGraph, user_id: int, thread_id: str, question: str, question_id: str
 ) -> dict[str, Any]:
     """Run the agent for one question, resuming it if an earlier try was cut off.
 
     Args:
         graph: The agent graph.
+        user_id: Telegram user who asked.
         thread_id: Conversation the question belongs to.
         question: The user's question.
         question_id: Id of the question's HumanMessage.
@@ -99,7 +100,7 @@ async def _answer(
     Returns:
         The final graph state; its history ends with the agent's answer.
     """
-    config = run_config(thread_id)
+    config = run_config(thread_id, source="telegram", user_id=user_id)
     snapshot = await graph.aget_state(config)
     messages: list[AnyMessage] = snapshot.values.get("messages", [])
     is_ours = _last_question_id(messages) == question_id
@@ -160,7 +161,7 @@ async def _publish_answer(
         return
 
     question_id = _question_id(status_message_id)
-    state = await _answer(graph, thread_id, question, question_id)
+    state = await _answer(graph, user_id, thread_id, question, question_id)
     messages = state["messages"]
     await publish_ui_event(
         AgentAnswerEvent(

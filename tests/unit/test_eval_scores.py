@@ -15,12 +15,11 @@ from eval.answers.schemas import (
     SystemAnswer,
 )
 from eval.answers.scores import (
-    NO_ANSWER_FACT,
     format_scores,
     judge_answers,
     measure_answers,
 )
-from eval.dataset.schemas import EvalCase
+from eval.dataset.schemas import NO_ANSWER_FACT, EvalCase
 from eval.harness.progress import resume
 from eval.harness.schemas import TokenUsage
 from tests.helpers import eval_case
@@ -144,7 +143,7 @@ async def test_stopped_judging_is_continued(
     answers = [_answer("services", "$980"), _answer("dog", "Rex")]
     verdicts = [_score(answers[0], 1.0, 1, 1), _score(answers[1], 0.0, 0, 1)]
     judge = mocker.patch(
-        "eval.answers.scores._judge_answer",
+        "eval.answers.scores.judge_answer",
         side_effect=[verdicts[0], KeyboardInterrupt],
     )
     progress = tmp_path / "scores.json"

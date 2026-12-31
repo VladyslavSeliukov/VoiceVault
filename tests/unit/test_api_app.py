@@ -1,3 +1,4 @@
+import asyncio
 from typing import Annotated, Any
 from unittest.mock import AsyncMock
 
@@ -66,6 +67,27 @@ async def test_pool_is_closed_when_the_agent_cannot_be_built(
             pytest.fail("The application must not start serving")
 
     pool.close.assert_awaited_once()
+
+
+@pytest.mark.usefixtures("pool")
+async def test_last_traces_are_sent_after_the_cancelled_requests(mocker: Any) -> None:
+    """Verifies the trace of an answer cut off by the shutdown is not lost."""
+    order: list[str] = []
+    mocker.patch.object(main, "create_agent_graph")
+    mocker.patch.object(
+        main, "stop_tracing", side_effect=lambda: order.append("traces")
+    )
+    app = main.create_app()
+
+    async def clean_up() -> None:
+        """Stand for a request that is still stopping its run."""
+        await asyncio.sleep(0.05)
+        order.append("request")
+
+    async with app.router.lifespan_context(app):
+        app.state.unfinished_requests.add(asyncio.create_task(clean_up()))
+
+    assert order == ["request", "traces"]
 
 
 async def test_requests_get_the_graph_from_startup() -> None:
