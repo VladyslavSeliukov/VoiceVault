@@ -6,6 +6,7 @@ from eval.harness.environment import EVAL_DIR
 from eval.harness.report import current_commit
 from eval.retrieval.schemas import RetrievalReport, RetrievalResult, RetrievalVariant
 from eval.retrieval.search import SEARCH_LIMIT, apply_threshold, measure
+from modules.ai.embeddings import embedding_model_name
 
 THRESHOLDS = (0.3, 0.5, 0.7)
 # Compared for /rag on questions that were not used to choose them.
@@ -66,7 +67,7 @@ def build_report(
     return RetrievalReport(
         created_at=datetime.now().astimezone(),
         commit=current_commit(EVAL_DIR.parent),
-        embedding_model=settings.EMBEDDING_MODEL,
+        embedding_model=embedding_model_name(),
         limit=SEARCH_LIMIT,
         variants=[
             _variant("all, no threshold", results),

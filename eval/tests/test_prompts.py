@@ -14,7 +14,7 @@ from eval.experiments.sync import DATASET_NAME, sync_dataset
 from eval.harness.environment import DATASET, EVAL_DIR, RESULTS, RUNS, VAULT
 from eval.harness.report import current_commit
 from modules.ai.agent.graph import build_agent_graph
-from modules.ai.providers import get_chat_model
+from modules.ai.providers import chat_model_name, get_chat_model
 
 pytestmark = pytest.mark.eval
 
@@ -53,7 +53,7 @@ async def test_prompts(
         for number, (version, prompt) in product(range(1, RUNS + 1), prompts.items())
     ]
     commit = current_commit(EVAL_DIR.parent)
-    metadata = {"commit": commit, "model": settings.ANTHROPIC_MODEL}
+    metadata = {"commit": commit, "model": chat_model_name(settings.AGENT_PROVIDER)}
     urls = await asyncio.gather(*(run.execute(dataset, metadata) for run in runs))
 
     paths = save_runs(cases, runs, commit=commit, folder=RESULTS, label=label)

@@ -55,8 +55,9 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
         "--provider",
         action="append",
-        choices=["ollama", "anthropic"],
-        help="let only this provider choose the tools; can be repeated",
+        choices=["ollama", "anthropic", "azure"],
+        help="let only this provider choose the tools; can be repeated. Azure takes "
+        "part only if it is named",
     )
     parser.addoption(
         "--label",
