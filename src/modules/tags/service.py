@@ -1,4 +1,7 @@
+from collections.abc import Iterable
+
 from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -45,6 +48,29 @@ async def add_tag(session: AsyncSession, name: str) -> bool:
         await session.rollback()
         logger.exception(f"[tags_service] Error adding tag '{clean_name}'")
         raise DatabaseError(f"Failed to add tag '{clean_name}'") from e
+
+
+async def add_missing_tags(session: AsyncSession, names: Iterable[str]) -> None:
+    """Adds every given tag that is not in the database yet.
+
+    Args:
+        session: Open database session.
+        names: The raw tag names; repeated ones are fine.
+
+    Raises:
+        DatabaseError: If the tags cannot be saved.
+    """
+    clean_names = sorted({_normalize_tag(name) for name in names})
+    if not clean_names:
+        return
+    stmt = insert(Tag).values([{"name": name} for name in clean_names])
+    try:
+        await session.execute(stmt.on_conflict_do_nothing(index_elements=["name"]))
+        await session.commit()
+    except SQLAlchemyError as e:
+        await session.rollback()
+        logger.exception("[tags_service] Error adding missing tags")
+        raise DatabaseError("Failed to add missing tags") from e
 
 
 async def get_all_tags(session: AsyncSession) -> list[str]:

@@ -11,6 +11,7 @@ from modules.agent.runtime import (
     init_agent_metrics,
     open_checkpoint_pool,
 )
+from modules.ai.azure import close_azure
 from modules.vector.qdrant import init_qdrant
 
 scheduler = TaskiqScheduler(
@@ -51,6 +52,7 @@ async def shutdown_event(state: TaskiqState) -> None:
     """
     logger.info("[worker] Closing the agent checkpoint pool...")
     await state.checkpoint_pool.close()
+    await close_azure()
     await stop_tracing()
 
 

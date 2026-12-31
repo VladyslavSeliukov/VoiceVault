@@ -1,10 +1,12 @@
 from typing import Annotated, Literal, Self
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings
 
-ChatProvider = Literal["ollama", "anthropic"]
+ChatProvider = Literal["ollama", "anthropic", "azure"]
+EmbeddingProvider = Literal["ollama", "azure"]
 McpTransport = Literal["stdio", "http"]
 ToolsSource = Literal["local", "mcp"]
 
@@ -27,6 +29,8 @@ class Settings(BaseSettings):
     Attributes:
         ENVIRONMENT: The execution environment (e.g., "local", "prod").
         LOG_LEVEL: The global logging level (e.g., "INFO", "DEBUG").
+        TIMEZONE: The time zone of the user, e.g. "Europe/Warsaw". /stats sorts notes
+            into days, weeks and months by it; everything is stored in UTC.
         METRICS_PORT_BOT: The network port on which the Telegram bot exposes Prometheus
             metrics.
         METRICS_PORT_WORKER: The network port on which the background worker exposes
@@ -59,17 +63,28 @@ class Settings(BaseSettings):
 
         WHISPER_TIMEOUT: The HTTP timeout in seconds for one transcription request to
             the whisper server.
-        OLLAMA_TIMEOUT_EMBEDDING: The HTTP timeout in seconds for one embedding request
-            to Ollama.
+        OLLAMA_TIMEOUT_EMBEDDING: The HTTP timeout in seconds for one embedding request,
+            also to Azure.
         OLLAMA_TIMEOUT_LLM: The HTTP timeout in seconds for one chat model request;
-            also applied to the "anthropic" provider.
+            also applied to the "anthropic" and "azure" providers.
 
-        AGENT_PROVIDER: The chat model provider used by the agent ("ollama" or
-            "anthropic").
+        AGENT_PROVIDER: The chat model provider used by the agent ("ollama",
+            "anthropic" or "azure").
         JUDGE_PROVIDER: The chat model provider used by the eval judge.
         ANTHROPIC_API_KEY: The Anthropic API key, required only when a role uses the
             "anthropic" provider.
         ANTHROPIC_MODEL: The Claude model name used by the "anthropic" provider.
+
+        EMBEDDING_PROVIDER: Who turns texts into vectors ("ollama" or "azure"). Vectors
+            of different models cannot be compared, so a change needs a new
+            QDRANT_COLLECTION_NAME, and QDRANT_SCORE_THRESHOLD has to be measured again.
+        AZURE_OPENAI_ENDPOINT: The address of the Azure OpenAI resource.
+        AZURE_OPENAI_API_VERSION: The version of its API.
+        AZURE_OPENAI_API_KEY: The key of the resource, for local development. Without
+            it the process signs in with its Azure identity.
+        AZURE_OPENAI_DEPLOYMENT: The name of the chat model's deployment, which is not
+            the name of the model.
+        AZURE_OPENAI_EMBEDDING_DEPLOYMENT: The name of the embedding model's deployment.
 
         REDIS_URL: The connection string for the Redis instance used for buffer state.
         FLUSH_TIMEOUT_MINUTES: The inactivity duration in minutes before triggering an
@@ -165,6 +180,7 @@ class Settings(BaseSettings):
 
     ENVIRONMENT: str
     LOG_LEVEL: str = "INFO"
+    TIMEZONE: ZoneInfo = ZoneInfo("UTC")
     METRICS_PORT_BOT: int = 9090
     METRICS_PORT_WORKER: int = 9091
     METRICS_PORT_API: int = 9092
@@ -198,6 +214,13 @@ class Settings(BaseSettings):
     JUDGE_PROVIDER: ChatProvider = "anthropic"
     ANTHROPIC_API_KEY: SecretStr | None = None
     ANTHROPIC_MODEL: str = "claude-haiku-5-5"
+
+    EMBEDDING_PROVIDER: EmbeddingProvider = "ollama"
+    AZURE_OPENAI_ENDPOINT: str | None = None
+    AZURE_OPENAI_API_VERSION: str | None = None
+    AZURE_OPENAI_API_KEY: SecretStr | None = None
+    AZURE_OPENAI_DEPLOYMENT: str | None = None
+    AZURE_OPENAI_EMBEDDING_DEPLOYMENT: str | None = None
 
     REDIS_URL: str = "redis://localhost:6379/0"
     FLUSH_TIMEOUT_MINUTES: int = 60
@@ -310,6 +333,33 @@ class Settings(BaseSettings):
                 "LANGFUSE_ENABLED=true needs LANGFUSE_PUBLIC_KEY and "
                 "LANGFUSE_SECRET_KEY."
             )
+        return self
+
+    @model_validator(mode="after")
+    def _check_azure_openai(self) -> Self:
+        """Fail at startup if Azure OpenAI is chosen and not described.
+
+        The key is not needed: a service in Azure signs in with its identity.
+
+        Returns:
+            The settings unchanged.
+
+        Raises:
+            ValueError: If a setting that is needed is missing or empty.
+        """
+        for_chat = "azure" in {self.AGENT_PROVIDER, self.JUDGE_PROVIDER}
+        for_embeddings = self.EMBEDDING_PROVIDER == "azure"
+        needed: list[str] = []
+        if for_chat or for_embeddings:
+            needed += ["AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_API_VERSION"]
+        if for_chat:
+            needed.append("AZURE_OPENAI_DEPLOYMENT")
+        if for_embeddings:
+            needed.append("AZURE_OPENAI_EMBEDDING_DEPLOYMENT")
+
+        missing = [name for name in needed if not getattr(self, name)]
+        if missing:
+            raise ValueError(f"The provider 'azure' needs {', '.join(missing)}.")
         return self
 
     @property

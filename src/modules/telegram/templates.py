@@ -42,6 +42,15 @@ class UI:
         "if no answer comes, ask again later."
     )
 
+    # Statistics
+    STATS_EMPTY = "No notes yet. Send a voice message to create the first one."
+    STATS_TOTAL = "📊 <b>Notes:</b> {total}"
+    STATS_NOT_INDEXED = "🔍 <b>Not in the search yet:</b> {count}"
+    STATS_STREAK = "🔥 <b>Longest streak, days:</b> {days} ({start} - {end})"
+    STATS_WEEKS = "📅 <b>Notes per week</b>\n<pre>{weeks}</pre>"
+    STATS_TAGS = "🏷 <b>Top tags</b>\n{tags}"
+    STATS_MONTHS = "📝 <b>Average length, words</b>\n<pre>{months}</pre>"
+
     # Tags
     TAGS_EMPTY = "No tags configured yet. Use /add_tag <name>."
     TAGS_LIST = "🏷 <b>Available tags:</b>\n{tags}"

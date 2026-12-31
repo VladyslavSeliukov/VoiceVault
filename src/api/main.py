@@ -15,6 +15,7 @@ from modules.agent.runtime import (
     init_agent_metrics,
     open_checkpoint_pool,
 )
+from modules.ai.azure import close_azure
 
 # Enough to stop the model and to release a lock in Redis.
 CLEANUP_TIMEOUT_SECONDS = 5
@@ -53,6 +54,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     finally:
         logger.info("[api] Closing the agent checkpoint pool...")
         await pool.close()
+        await close_azure()
         await stop_tracing()
 
 

@@ -9,8 +9,9 @@ from eval.answers.scores import judge_answers, measure_answers
 from eval.harness.environment import EVAL_DIR, RESULTS
 from eval.harness.progress import progress_file, resume
 from eval.harness.report import current_commit, save_report
+from modules.ai.embeddings import embedding_model_name
 from modules.ai.llm.prompts import PROMPT_VERSION
-from modules.ai.providers import get_chat_model
+from modules.ai.providers import chat_model_name, get_chat_model
 
 
 def new_answers_report(
@@ -26,12 +27,11 @@ def new_answers_report(
     Returns:
         The report without answers.
     """
-    on_claude = settings.AGENT_PROVIDER == "anthropic"
     return AnswersReport(
         created_at=datetime.now().astimezone(),
         commit=commit,
-        llm_model=settings.ANTHROPIC_MODEL if on_claude else settings.LLM_MODEL,
-        embedding_model=settings.EMBEDDING_MODEL,
+        llm_model=chat_model_name(settings.AGENT_PROVIDER),
+        embedding_model=embedding_model_name(),
         num_ctx=settings.LLM_NUM_CTX,
         small_to_big=settings.RAG_SMALL_TO_BIG,
         score_threshold=settings.QDRANT_SCORE_THRESHOLD,
@@ -52,12 +52,11 @@ def new_scores_report(answers_file: Path, commit: str) -> ScoresReport:
     Returns:
         The report without verdicts.
     """
-    by_claude = settings.JUDGE_PROVIDER == "anthropic"
     return ScoresReport(
         created_at=datetime.now().astimezone(),
         commit=commit,
         answers_file=answers_file.name,
-        judge_model=settings.ANTHROPIC_MODEL if by_claude else settings.LLM_MODEL,
+        judge_model=chat_model_name(settings.JUDGE_PROVIDER),
         usage=[],
         metrics=[],
         scores=[],
