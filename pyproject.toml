@@ -109,6 +109,8 @@ convention = "google"
 
 [tool.mypy]
 python_version = "3.12"
+# A project of its own with the types of Django: cd review && uv run mypy .
+exclude = ["^review/"]
 strict = true
 check_untyped_defs = true
 disallow_untyped_defs = true
