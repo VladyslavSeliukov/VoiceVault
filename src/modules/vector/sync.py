@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,11 @@ from core.metrics.definitions import BusinessMetrics
 from models.note_index import NoteIndex
 from modules.ai.embeddings import generate_embedding
 from modules.obsidian.frontmatter import make_snippet, parse_note
-from modules.vector.qdrant import init_qdrant, upsert_note_vector
+from modules.vector.qdrant import (
+    init_qdrant,
+    is_collection_empty,
+    upsert_note_vector,
+)
 from modules.vector.schemas import NoteVector
 
 
@@ -65,6 +69,24 @@ async def _mark_indexed(
     await session.execute(stmt)
 
 
+async def _forget_lost_notes(session: AsyncSession, collection_name: str) -> None:
+    """Clear the sync records if Qdrant has lost the notes they are about.
+
+    Qdrant may come back empty, for example without its volume. The records would
+    still call every note indexed, and the search would find nothing until each file
+    is changed.
+
+    Args:
+        session: Open database session; the caller commits.
+        collection_name: Qdrant collection the records are about.
+    """
+    if not await is_collection_empty(collection_name):
+        return
+    if await session.scalar(select(NoteIndex.filepath).limit(1)):
+        logger.warning("[vector] The collection is empty, indexing every note again")
+        await session.execute(delete(NoteIndex))
+
+
 async def _vectorize(content: str, filepath: str, modified_at: datetime) -> NoteVector:
     """Turn the text of a note into a vector with the metadata for search.
 
@@ -89,7 +111,7 @@ async def _vectorize(content: str, filepath: str, modified_at: datetime) -> Note
 
 async def _sync_note(
     session: AsyncSession, notes_dir: Path, path: Path, collection_name: str
-) -> None:
+) -> bool:
     """Index one note if it is new or has changed.
 
     Errors while reading or indexing the note are logged and counted, not
@@ -101,20 +123,24 @@ async def _sync_note(
         notes_dir: The vault's 'Processed' folder.
         path: Markdown file inside that folder.
         collection_name: Qdrant collection to write to.
+
+    Returns:
+        False if the note should be in the index and could not be put there.
     """
     filepath = str(path.relative_to(notes_dir))
     modified_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
     if await _is_up_to_date(session, filepath, modified_at):
-        return
+        return True
 
     logger.info(f"[vector] Indexing changed/new file: {filepath}")
     try:
         content = path.read_text(encoding="utf-8")
         if not content.strip():
-            return
+            return True
         note = await _vectorize(content, filepath, modified_at)
         await upsert_note_vector(collection_name, note)
         await _mark_indexed(session, filepath, modified_at)
+        return True
     except OSError:
         logger.exception(f"[vector] Failed to read file {filepath}")
         _count_error("cron_file_read_error")
@@ -124,9 +150,10 @@ async def _sync_note(
     except Exception:
         logger.exception(f"[vector] Unexpected error processing {filepath}")
         _count_error("cron_unexpected_error")
+    return False
 
 
-async def sync_vault(vault_path: Path, collection_name: str) -> None:
+async def sync_vault(vault_path: Path, collection_name: str) -> int:
     """Synchronize a vault's processed notes with a Qdrant collection.
 
     Scans the vault's 'Processed' folder for '.md' files and compares their
@@ -138,8 +165,8 @@ async def sync_vault(vault_path: Path, collection_name: str) -> None:
     Notes without a 'created' field fall back to the file's modification time.
 
     `NoteIndex` knows a note only by its path inside 'Processed', not by vault or
-    collection. Two vaults must therefore use two databases, and a collection
-    that was recreated stays empty until the table is cleared.
+    collection. Two vaults must therefore use two databases. If the collection is
+    empty, the records are cleared and every note is indexed again.
 
     Individual file processing errors (e.g., read errors or embedding generation
     failures) are caught and logged, allowing the rest of the batch to complete
@@ -148,6 +175,9 @@ async def sync_vault(vault_path: Path, collection_name: str) -> None:
     Args:
         vault_path: Root folder of the vault, the one that contains 'Processed'.
         collection_name: Qdrant collection to write to; created if missing.
+
+    Returns:
+        How many notes could not be indexed; the next sync tries them again.
 
     Raises:
         DatabaseError: If a PostgreSQL database transaction fails during synchronization
@@ -161,11 +191,15 @@ async def sync_vault(vault_path: Path, collection_name: str) -> None:
 
         notes_dir = vault_path / "Processed"
         async with AsyncSessionLocal() as session:
-            for path in notes_dir.rglob("*.md"):
+            await _forget_lost_notes(session, collection_name)
+            indexed = [
                 await _sync_note(session, notes_dir, path, collection_name)
+                for path in notes_dir.rglob("*.md")
+            ]
             await session.commit()
 
         logger.info("[vector] Vault synchronization complete.")
+        return indexed.count(False)
 
     except SQLAlchemyError as e:
         logger.exception("[vector] Database error during vault synchronization")
