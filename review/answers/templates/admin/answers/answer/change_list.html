@@ -1,0 +1,5 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+  <li><a href="{% url 'admin:answers_answer_next' %}">Next answer</a></li>
+  <li><a href="{% url 'admin:answers_answer_results' %}">Results</a></li>
+{% endblock %}

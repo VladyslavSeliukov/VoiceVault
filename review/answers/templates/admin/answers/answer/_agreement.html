@@ -1,0 +1,6 @@
+<tr>
+  <th scope="row">{{ name }}</th>
+  <td>{{ agreement.accepted.agreed }} of {{ agreement.accepted.total }}</td>
+  <td>{{ agreement.rejected.agreed }} of {{ agreement.rejected.total }}</td>
+  <td>{% if agreement.overall is None %}not enough reviews{% else %}{% widthratio agreement.overall 1 100 %}%{% endif %}</td>
+</tr>
